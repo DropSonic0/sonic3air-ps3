@@ -89,7 +89,11 @@ namespace lemon
 				case BaseCastType::DOUBLE_TO_FLOAT: return BaseType::DOUBLE;
 
 				default:
+#if !defined(RMX_PLATFORM_PS3)
 					throw std::runtime_error("Unrecognized cast type");
+#else
+					RMX_ERROR("Unrecognized cast type", return BaseType::UINT_64);
+#endif
 			}
 			return BaseType::UINT_64;
 		}
@@ -170,7 +174,11 @@ namespace lemon
 				case BaseCastType::DOUBLE_TO_FLOAT: return BaseType::FLOAT;
 
 				default:
+#if !defined(RMX_PLATFORM_PS3)
 					throw std::runtime_error("Unrecognized cast type");
+#else
+					RMX_ERROR("Unrecognized cast type", return BaseType::UINT_64);
+#endif
 			}
 			return BaseType::UINT_64;
 		}

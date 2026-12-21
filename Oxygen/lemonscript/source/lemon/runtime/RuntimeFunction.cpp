@@ -9,6 +9,7 @@
 #include "lemon/pch.h"
 #include "lemon/runtime/RuntimeFunction.h"
 #include "lemon/runtime/Runtime.h"
+#include "lemon/runtime/RuntimeOpcodeContext.h"
 #include "lemon/runtime/OpcodeExecUtils.h"
 #include "lemon/runtime/OpcodeProcessor.h"
 #include "lemon/runtime/provider/DefaultOpcodeProvider.h"
@@ -110,8 +111,10 @@ namespace lemon
 
 			mProgramCounterByOpcodeIndex.resize(numOpcodes, 0xffffffff);
 
+#if !defined(RMX_PLATFORM_PS3)
 			try
 			{
+#endif
 				// Let the opcode providers create runtime opcodes
 				//  -> They may choose to merge more than one opcode into a runtime opcode, where that's feasible
 				for (size_t i = 0; i < numOpcodes; )
@@ -126,12 +129,14 @@ namespace lemon
 					}
 					i += numOpcodesConsumed;
 				}
+#if !defined(RMX_PLATFORM_PS3)
 			}
 			catch (const std::exception& e)
 			{
 				RMX_ERROR("Build of lemonscript runtime function \"" << mFunction->getName() << "\" failed due to error: " << e.what(), );
 				return false;
 			}
+#endif
 
 			// Copy the runtime opcodes over into the actual opcode buffer for this function
 			mRuntimeOpcodeBuffer.copyFrom(tempBuffer, runtime.mRuntimeOpcodesPool);
@@ -141,18 +146,41 @@ namespace lemon
 		{
 			// Translation of jumps
 			const std::vector<RuntimeOpcode*>& runtimeOpcodePointers = mRuntimeOpcodeBuffer.getOpcodePointers();
+
+#if defined(RMX_PLATFORM_PS3)
+			auto readTargetIndex = [](const RuntimeOpcode& op, size_t offset) -> uint32
+			{
+				int64 value = 0;
+				memcpy(&value, (const uint8*)&op + RuntimeOpcode::PARAMETER_OFFSET + offset, sizeof(value));
+				return (uint32)value;
+			};
+#endif
+
 			for (size_t i = 0; i < runtimeOpcodePointers.size(); ++i)
 			{
 				RuntimeOpcode& runtimeOpcode = *runtimeOpcodePointers[i];
 				if (runtimeOpcode.mOpcodeType == Opcode::Type::JUMP || runtimeOpcode.mOpcodeType == Opcode::Type::JUMP_SWITCH)
 				{
+#if !defined(RMX_PLATFORM_PS3)
 					runtimeOpcode.setParameter(translateJumpTarget(runtimeOpcode.getParameter<uint32>()));
+#else
+					runtimeOpcode.setParameter(translateJumpTarget(readTargetIndex(runtimeOpcode, 0)));
+#endif
 				}
 				else if (runtimeOpcode.mOpcodeType == Opcode::Type::JUMP_CONDITIONAL)
 				{
+#if !defined(RMX_PLATFORM_PS3)
 					runtimeOpcode.setParameter(translateJumpTarget(runtimeOpcode.getParameter<uint32>(0)), 0);
 				#ifdef USE_JUMP_CONDITIONAL_RUNTIME_EXEC
 					runtimeOpcode.setParameter(translateJumpTarget(runtimeOpcode.getParameter<uint32>(8)), 8);
+				#endif
+#else
+				#ifdef USE_JUMP_CONDITIONAL_RUNTIME_EXEC
+					runtimeOpcode.setParameter(translateJumpTarget(runtimeOpcode.getParameter<uint32>(0)), 0);
+					runtimeOpcode.setParameter(translateJumpTarget(runtimeOpcode.getParameter<uint32>(8)), 8);
+				#else
+					runtimeOpcode.setParameter(translateJumpTarget(readTargetIndex(runtimeOpcode, 0)), 0);
+				#endif
 				#endif
 				}
 			}
@@ -191,7 +219,11 @@ namespace lemon
 					// Take a shortcut by skipping the jump opcode and directly pointing to its target as next opcode
 					//  -> But only do that for jumps forward, otherwise it's possible that script execution can get stuck in an infinite loop
 					//  -> That's because counted steps are only checked in actually executed jumps, but not in those that we optimize away here
+#if !defined(RMX_PLATFORM_PS3)
 					RuntimeOpcode* targetPointer = reinterpret_cast<RuntimeOpcode*>(runtimeOpcode.mNext->getParameter<uint64>());
+#else
+					RuntimeOpcode* targetPointer = reinterpret_cast<RuntimeOpcode*>(static_cast<uintptr_t>(runtimeOpcode.mNext->getParameter<uint64>()));
+#endif
 					RuntimeOpcode* ownPointer = &runtimeOpcode;
 					if (targetPointer <= ownPointer)
 						break;

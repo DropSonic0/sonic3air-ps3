@@ -1,0 +1,927 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <Filter Include="inc">
+      <UniqueIdentifier>{5a69a78a-2717-4d1c-b6c9-1aae14941a1b}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src">
+      <UniqueIdentifier>{09d3eaae-9980-4958-9003-100136abbd52}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\aead">
+      <UniqueIdentifier>{a67baaac-8b38-4ab3-b029-4bb41ae8c67c}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\codec">
+      <UniqueIdentifier>{75ad6454-5dae-4c59-9a10-34e7ed8a4641}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\ec">
+      <UniqueIdentifier>{e4b39de0-3fd2-4249-9d2d-e91b130ca431}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\hash">
+      <UniqueIdentifier>{842f5cd6-ce72-4675-b446-1e13a4df2d36}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\int">
+      <UniqueIdentifier>{86674377-2355-49c4-974a-6772a9ead377}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\kdf">
+      <UniqueIdentifier>{cc1581e5-25d9-4378-ac59-58004f82a075}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\mac">
+      <UniqueIdentifier>{2ebf82e3-c7ad-4a4d-98b6-d35f816a4be6}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\rand">
+      <UniqueIdentifier>{9ef68cbf-4cd9-4a6b-b943-faa4090b84f8}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\rsa">
+      <UniqueIdentifier>{523607bb-0f1c-48cd-aeaf-0a6522ff75b1}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\ssl">
+      <UniqueIdentifier>{34b0e6fb-4df6-48b6-a22f-b949dab8bd20}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\symcipher">
+      <UniqueIdentifier>{c979f03e-215b-46f4-9655-55b8f379c859}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\x509">
+      <UniqueIdentifier>{fd000641-4f8e-4563-9b7a-86c1da98ee9e}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="src\settings.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="src\aead\ccm.c">
+      <Filter>src\aead</Filter>
+    </ClCompile>
+    <ClCompile Include="src\aead\eax.c">
+      <Filter>src\aead</Filter>
+    </ClCompile>
+    <ClCompile Include="src\aead\gcm.c">
+      <Filter>src\aead</Filter>
+    </ClCompile>
+    <ClCompile Include="src\codec\ccopy.c">
+      <Filter>src\codec</Filter>
+    </ClCompile>
+    <ClCompile Include="src\codec\dec16be.c">
+      <Filter>src\codec</Filter>
+    </ClCompile>
+    <ClCompile Include="src\codec\dec16le.c">
+      <Filter>src\codec</Filter>
+    </ClCompile>
+    <ClCompile Include="src\codec\dec32be.c">
+      <Filter>src\codec</Filter>
+    </ClCompile>
+    <ClCompile Include="src\codec\dec32le.c">
+      <Filter>src\codec</Filter>
+    </ClCompile>
+    <ClCompile Include="src\codec\dec64be.c">
+      <Filter>src\codec</Filter>
+    </ClCompile>
+    <ClCompile Include="src\codec\dec64le.c">
+      <Filter>src\codec</Filter>
+    </ClCompile>
+    <ClCompile Include="src\codec\enc16be.c">
+      <Filter>src\codec</Filter>
+    </ClCompile>
+    <ClCompile Include="src\codec\enc16le.c">
+      <Filter>src\codec</Filter>
+    </ClCompile>
+    <ClCompile Include="src\codec\enc32be.c">
+      <Filter>src\codec</Filter>
+    </ClCompile>
+    <ClCompile Include="src\codec\enc32le.c">
+      <Filter>src\codec</Filter>
+    </ClCompile>
+    <ClCompile Include="src\codec\enc64be.c">
+      <Filter>src\codec</Filter>
+    </ClCompile>
+    <ClCompile Include="src\codec\enc64le.c">
+      <Filter>src\codec</Filter>
+    </ClCompile>
+    <ClCompile Include="src\codec\pemdec.c">
+      <Filter>src\codec</Filter>
+    </ClCompile>
+    <ClCompile Include="src\codec\pemenc.c">
+      <Filter>src\codec</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ec\ecdsa_atr.c">
+      <Filter>src\ec</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ec\ecdsa_default_sign_asn1.c">
+      <Filter>src\ec</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ec\ecdsa_default_sign_raw.c">
+      <Filter>src\ec</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ec\ecdsa_default_vrfy_asn1.c">
+      <Filter>src\ec</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ec\ecdsa_default_vrfy_raw.c">
+      <Filter>src\ec</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ec\ecdsa_i15_bits.c">
+      <Filter>src\ec</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ec\ecdsa_i15_sign_asn1.c">
+      <Filter>src\ec</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ec\ecdsa_i15_sign_raw.c">
+      <Filter>src\ec</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ec\ecdsa_i15_vrfy_asn1.c">
+      <Filter>src\ec</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ec\ecdsa_i15_vrfy_raw.c">
+      <Filter>src\ec</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ec\ecdsa_i31_bits.c">
+      <Filter>src\ec</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ec\ecdsa_i31_sign_asn1.c">
+      <Filter>src\ec</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ec\ecdsa_i31_sign_raw.c">
+      <Filter>src\ec</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ec\ecdsa_i31_vrfy_asn1.c">
+      <Filter>src\ec</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ec\ecdsa_i31_vrfy_raw.c">
+      <Filter>src\ec</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ec\ecdsa_rta.c">
+      <Filter>src\ec</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ec\ec_all_m15.c">
+      <Filter>src\ec</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ec\ec_all_m31.c">
+      <Filter>src\ec</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ec\ec_c25519_i15.c">
+      <Filter>src\ec</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ec\ec_c25519_i31.c">
+      <Filter>src\ec</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ec\ec_c25519_m15.c">
+      <Filter>src\ec</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ec\ec_c25519_m31.c">
+      <Filter>src\ec</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ec\ec_curve25519.c">
+      <Filter>src\ec</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ec\ec_default.c">
+      <Filter>src\ec</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ec\ec_keygen.c">
+      <Filter>src\ec</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ec\ec_p256_m15.c">
+      <Filter>src\ec</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ec\ec_p256_m31.c">
+      <Filter>src\ec</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ec\ec_prime_i15.c">
+      <Filter>src\ec</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ec\ec_prime_i31.c">
+      <Filter>src\ec</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ec\ec_pubkey.c">
+      <Filter>src\ec</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ec\ec_secp256r1.c">
+      <Filter>src\ec</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ec\ec_secp384r1.c">
+      <Filter>src\ec</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ec\ec_secp521r1.c">
+      <Filter>src\ec</Filter>
+    </ClCompile>
+    <ClCompile Include="src\hash\dig_oid.c">
+      <Filter>src\hash</Filter>
+    </ClCompile>
+    <ClCompile Include="src\hash\dig_size.c">
+      <Filter>src\hash</Filter>
+    </ClCompile>
+    <ClCompile Include="src\hash\ghash_ctmul.c">
+      <Filter>src\hash</Filter>
+    </ClCompile>
+    <ClCompile Include="src\hash\ghash_ctmul32.c">
+      <Filter>src\hash</Filter>
+    </ClCompile>
+    <ClCompile Include="src\hash\ghash_ctmul64.c">
+      <Filter>src\hash</Filter>
+    </ClCompile>
+    <ClCompile Include="src\hash\ghash_pclmul.c">
+      <Filter>src\hash</Filter>
+    </ClCompile>
+    <ClCompile Include="src\hash\ghash_pwr8.c">
+      <Filter>src\hash</Filter>
+    </ClCompile>
+    <ClCompile Include="src\hash\md5.c">
+      <Filter>src\hash</Filter>
+    </ClCompile>
+    <ClCompile Include="src\hash\md5sha1.c">
+      <Filter>src\hash</Filter>
+    </ClCompile>
+    <ClCompile Include="src\hash\mgf1.c">
+      <Filter>src\hash</Filter>
+    </ClCompile>
+    <ClCompile Include="src\hash\multihash.c">
+      <Filter>src\hash</Filter>
+    </ClCompile>
+    <ClCompile Include="src\hash\sha1.c">
+      <Filter>src\hash</Filter>
+    </ClCompile>
+    <ClCompile Include="src\hash\sha2big.c">
+      <Filter>src\hash</Filter>
+    </ClCompile>
+    <ClCompile Include="src\hash\sha2small.c">
+      <Filter>src\hash</Filter>
+    </ClCompile>
+    <ClCompile Include="src\int\i15_add.c">
+      <Filter>src\int</Filter>
+    </ClCompile>
+    <ClCompile Include="src\int\i15_bitlen.c">
+      <Filter>src\int</Filter>
+    </ClCompile>
+    <ClCompile Include="src\int\i15_decmod.c">
+      <Filter>src\int</Filter>
+    </ClCompile>
+    <ClCompile Include="src\int\i15_decode.c">
+      <Filter>src\int</Filter>
+    </ClCompile>
+    <ClCompile Include="src\int\i15_decred.c">
+      <Filter>src\int</Filter>
+    </ClCompile>
+    <ClCompile Include="src\int\i15_encode.c">
+      <Filter>src\int</Filter>
+    </ClCompile>
+    <ClCompile Include="src\int\i15_fmont.c">
+      <Filter>src\int</Filter>
+    </ClCompile>
+    <ClCompile Include="src\int\i15_iszero.c">
+      <Filter>src\int</Filter>
+    </ClCompile>
+    <ClCompile Include="src\int\i15_moddiv.c">
+      <Filter>src\int</Filter>
+    </ClCompile>
+    <ClCompile Include="src\int\i15_modpow.c">
+      <Filter>src\int</Filter>
+    </ClCompile>
+    <ClCompile Include="src\int\i15_modpow2.c">
+      <Filter>src\int</Filter>
+    </ClCompile>
+    <ClCompile Include="src\int\i15_montmul.c">
+      <Filter>src\int</Filter>
+    </ClCompile>
+    <ClCompile Include="src\int\i15_mulacc.c">
+      <Filter>src\int</Filter>
+    </ClCompile>
+    <ClCompile Include="src\int\i15_muladd.c">
+      <Filter>src\int</Filter>
+    </ClCompile>
+    <ClCompile Include="src\int\i15_ninv15.c">
+      <Filter>src\int</Filter>
+    </ClCompile>
+    <ClCompile Include="src\int\i15_reduce.c">
+      <Filter>src\int</Filter>
+    </ClCompile>
+    <ClCompile Include="src\int\i15_rshift.c">
+      <Filter>src\int</Filter>
+    </ClCompile>
+    <ClCompile Include="src\int\i15_sub.c">
+      <Filter>src\int</Filter>
+    </ClCompile>
+    <ClCompile Include="src\int\i15_tmont.c">
+      <Filter>src\int</Filter>
+    </ClCompile>
+    <ClCompile Include="src\int\i31_add.c">
+      <Filter>src\int</Filter>
+    </ClCompile>
+    <ClCompile Include="src\int\i31_bitlen.c">
+      <Filter>src\int</Filter>
+    </ClCompile>
+    <ClCompile Include="src\int\i31_decmod.c">
+      <Filter>src\int</Filter>
+    </ClCompile>
+    <ClCompile Include="src\int\i31_decode.c">
+      <Filter>src\int</Filter>
+    </ClCompile>
+    <ClCompile Include="src\int\i31_decred.c">
+      <Filter>src\int</Filter>
+    </ClCompile>
+    <ClCompile Include="src\int\i31_encode.c">
+      <Filter>src\int</Filter>
+    </ClCompile>
+    <ClCompile Include="src\int\i31_fmont.c">
+      <Filter>src\int</Filter>
+    </ClCompile>
+    <ClCompile Include="src\int\i31_iszero.c">
+      <Filter>src\int</Filter>
+    </ClCompile>
+    <ClCompile Include="src\int\i31_moddiv.c">
+      <Filter>src\int</Filter>
+    </ClCompile>
+    <ClCompile Include="src\int\i31_modpow.c">
+      <Filter>src\int</Filter>
+    </ClCompile>
+    <ClCompile Include="src\int\i31_modpow2.c">
+      <Filter>src\int</Filter>
+    </ClCompile>
+    <ClCompile Include="src\int\i31_montmul.c">
+      <Filter>src\int</Filter>
+    </ClCompile>
+    <ClCompile Include="src\int\i31_mulacc.c">
+      <Filter>src\int</Filter>
+    </ClCompile>
+    <ClCompile Include="src\int\i31_muladd.c">
+      <Filter>src\int</Filter>
+    </ClCompile>
+    <ClCompile Include="src\int\i31_ninv31.c">
+      <Filter>src\int</Filter>
+    </ClCompile>
+    <ClCompile Include="src\int\i31_reduce.c">
+      <Filter>src\int</Filter>
+    </ClCompile>
+    <ClCompile Include="src\int\i31_rshift.c">
+      <Filter>src\int</Filter>
+    </ClCompile>
+    <ClCompile Include="src\int\i31_sub.c">
+      <Filter>src\int</Filter>
+    </ClCompile>
+    <ClCompile Include="src\int\i31_tmont.c">
+      <Filter>src\int</Filter>
+    </ClCompile>
+    <ClCompile Include="src\int\i32_add.c">
+      <Filter>src\int</Filter>
+    </ClCompile>
+    <ClCompile Include="src\int\i32_bitlen.c">
+      <Filter>src\int</Filter>
+    </ClCompile>
+    <ClCompile Include="src\int\i32_decmod.c">
+      <Filter>src\int</Filter>
+    </ClCompile>
+    <ClCompile Include="src\int\i32_decode.c">
+      <Filter>src\int</Filter>
+    </ClCompile>
+    <ClCompile Include="src\int\i32_decred.c">
+      <Filter>src\int</Filter>
+    </ClCompile>
+    <ClCompile Include="src\int\i32_div32.c">
+      <Filter>src\int</Filter>
+    </ClCompile>
+    <ClCompile Include="src\int\i32_encode.c">
+      <Filter>src\int</Filter>
+    </ClCompile>
+    <ClCompile Include="src\int\i32_fmont.c">
+      <Filter>src\int</Filter>
+    </ClCompile>
+    <ClCompile Include="src\int\i32_iszero.c">
+      <Filter>src\int</Filter>
+    </ClCompile>
+    <ClCompile Include="src\int\i32_modpow.c">
+      <Filter>src\int</Filter>
+    </ClCompile>
+    <ClCompile Include="src\int\i32_montmul.c">
+      <Filter>src\int</Filter>
+    </ClCompile>
+    <ClCompile Include="src\int\i32_mulacc.c">
+      <Filter>src\int</Filter>
+    </ClCompile>
+    <ClCompile Include="src\int\i32_muladd.c">
+      <Filter>src\int</Filter>
+    </ClCompile>
+    <ClCompile Include="src\int\i32_ninv32.c">
+      <Filter>src\int</Filter>
+    </ClCompile>
+    <ClCompile Include="src\int\i32_reduce.c">
+      <Filter>src\int</Filter>
+    </ClCompile>
+    <ClCompile Include="src\int\i32_sub.c">
+      <Filter>src\int</Filter>
+    </ClCompile>
+    <ClCompile Include="src\int\i32_tmont.c">
+      <Filter>src\int</Filter>
+    </ClCompile>
+    <ClCompile Include="src\int\i62_modpow2.c">
+      <Filter>src\int</Filter>
+    </ClCompile>
+    <ClCompile Include="src\kdf\hkdf.c">
+      <Filter>src\kdf</Filter>
+    </ClCompile>
+    <ClCompile Include="src\mac\hmac.c">
+      <Filter>src\mac</Filter>
+    </ClCompile>
+    <ClCompile Include="src\mac\hmac_ct.c">
+      <Filter>src\mac</Filter>
+    </ClCompile>
+    <ClCompile Include="src\rand\aesctr_drbg.c">
+      <Filter>src\rand</Filter>
+    </ClCompile>
+    <ClCompile Include="src\rand\hmac_drbg.c">
+      <Filter>src\rand</Filter>
+    </ClCompile>
+    <ClCompile Include="src\rand\sysrng.c">
+      <Filter>src\rand</Filter>
+    </ClCompile>
+    <ClCompile Include="src\rsa\rsa_default_keygen.c">
+      <Filter>src\rsa</Filter>
+    </ClCompile>
+    <ClCompile Include="src\rsa\rsa_default_modulus.c">
+      <Filter>src\rsa</Filter>
+    </ClCompile>
+    <ClCompile Include="src\rsa\rsa_default_oaep_decrypt.c">
+      <Filter>src\rsa</Filter>
+    </ClCompile>
+    <ClCompile Include="src\rsa\rsa_default_oaep_encrypt.c">
+      <Filter>src\rsa</Filter>
+    </ClCompile>
+    <ClCompile Include="src\rsa\rsa_default_pkcs1_sign.c">
+      <Filter>src\rsa</Filter>
+    </ClCompile>
+    <ClCompile Include="src\rsa\rsa_default_pkcs1_vrfy.c">
+      <Filter>src\rsa</Filter>
+    </ClCompile>
+    <ClCompile Include="src\rsa\rsa_default_priv.c">
+      <Filter>src\rsa</Filter>
+    </ClCompile>
+    <ClCompile Include="src\rsa\rsa_default_privexp.c">
+      <Filter>src\rsa</Filter>
+    </ClCompile>
+    <ClCompile Include="src\rsa\rsa_default_pub.c">
+      <Filter>src\rsa</Filter>
+    </ClCompile>
+    <ClCompile Include="src\rsa\rsa_default_pubexp.c">
+      <Filter>src\rsa</Filter>
+    </ClCompile>
+    <ClCompile Include="src\rsa\rsa_i15_keygen.c">
+      <Filter>src\rsa</Filter>
+    </ClCompile>
+    <ClCompile Include="src\rsa\rsa_i15_modulus.c">
+      <Filter>src\rsa</Filter>
+    </ClCompile>
+    <ClCompile Include="src\rsa\rsa_i15_oaep_decrypt.c">
+      <Filter>src\rsa</Filter>
+    </ClCompile>
+    <ClCompile Include="src\rsa\rsa_i15_oaep_encrypt.c">
+      <Filter>src\rsa</Filter>
+    </ClCompile>
+    <ClCompile Include="src\rsa\rsa_i15_pkcs1_sign.c">
+      <Filter>src\rsa</Filter>
+    </ClCompile>
+    <ClCompile Include="src\rsa\rsa_i15_pkcs1_vrfy.c">
+      <Filter>src\rsa</Filter>
+    </ClCompile>
+    <ClCompile Include="src\rsa\rsa_i15_priv.c">
+      <Filter>src\rsa</Filter>
+    </ClCompile>
+    <ClCompile Include="src\rsa\rsa_i15_privexp.c">
+      <Filter>src\rsa</Filter>
+    </ClCompile>
+    <ClCompile Include="src\rsa\rsa_i15_pub.c">
+      <Filter>src\rsa</Filter>
+    </ClCompile>
+    <ClCompile Include="src\rsa\rsa_i15_pubexp.c">
+      <Filter>src\rsa</Filter>
+    </ClCompile>
+    <ClCompile Include="src\rsa\rsa_i31_keygen.c">
+      <Filter>src\rsa</Filter>
+    </ClCompile>
+    <ClCompile Include="src\rsa\rsa_i31_keygen_inner.c">
+      <Filter>src\rsa</Filter>
+    </ClCompile>
+    <ClCompile Include="src\rsa\rsa_i31_modulus.c">
+      <Filter>src\rsa</Filter>
+    </ClCompile>
+    <ClCompile Include="src\rsa\rsa_i31_oaep_decrypt.c">
+      <Filter>src\rsa</Filter>
+    </ClCompile>
+    <ClCompile Include="src\rsa\rsa_i31_oaep_encrypt.c">
+      <Filter>src\rsa</Filter>
+    </ClCompile>
+    <ClCompile Include="src\rsa\rsa_i31_pkcs1_sign.c">
+      <Filter>src\rsa</Filter>
+    </ClCompile>
+    <ClCompile Include="src\rsa\rsa_i31_pkcs1_vrfy.c">
+      <Filter>src\rsa</Filter>
+    </ClCompile>
+    <ClCompile Include="src\rsa\rsa_i31_priv.c">
+      <Filter>src\rsa</Filter>
+    </ClCompile>
+    <ClCompile Include="src\rsa\rsa_i31_privexp.c">
+      <Filter>src\rsa</Filter>
+    </ClCompile>
+    <ClCompile Include="src\rsa\rsa_i31_pub.c">
+      <Filter>src\rsa</Filter>
+    </ClCompile>
+    <ClCompile Include="src\rsa\rsa_i31_pubexp.c">
+      <Filter>src\rsa</Filter>
+    </ClCompile>
+    <ClCompile Include="src\rsa\rsa_i32_oaep_decrypt.c">
+      <Filter>src\rsa</Filter>
+    </ClCompile>
+    <ClCompile Include="src\rsa\rsa_i32_oaep_encrypt.c">
+      <Filter>src\rsa</Filter>
+    </ClCompile>
+    <ClCompile Include="src\rsa\rsa_i32_pkcs1_sign.c">
+      <Filter>src\rsa</Filter>
+    </ClCompile>
+    <ClCompile Include="src\rsa\rsa_i32_pkcs1_vrfy.c">
+      <Filter>src\rsa</Filter>
+    </ClCompile>
+    <ClCompile Include="src\rsa\rsa_i32_priv.c">
+      <Filter>src\rsa</Filter>
+    </ClCompile>
+    <ClCompile Include="src\rsa\rsa_i32_pub.c">
+      <Filter>src\rsa</Filter>
+    </ClCompile>
+    <ClCompile Include="src\rsa\rsa_i62_keygen.c">
+      <Filter>src\rsa</Filter>
+    </ClCompile>
+    <ClCompile Include="src\rsa\rsa_i62_oaep_decrypt.c">
+      <Filter>src\rsa</Filter>
+    </ClCompile>
+    <ClCompile Include="src\rsa\rsa_i62_oaep_encrypt.c">
+      <Filter>src\rsa</Filter>
+    </ClCompile>
+    <ClCompile Include="src\rsa\rsa_i62_pkcs1_sign.c">
+      <Filter>src\rsa</Filter>
+    </ClCompile>
+    <ClCompile Include="src\rsa\rsa_i62_pkcs1_vrfy.c">
+      <Filter>src\rsa</Filter>
+    </ClCompile>
+    <ClCompile Include="src\rsa\rsa_i62_priv.c">
+      <Filter>src\rsa</Filter>
+    </ClCompile>
+    <ClCompile Include="src\rsa\rsa_i62_pub.c">
+      <Filter>src\rsa</Filter>
+    </ClCompile>
+    <ClCompile Include="src\rsa\rsa_oaep_pad.c">
+      <Filter>src\rsa</Filter>
+    </ClCompile>
+    <ClCompile Include="src\rsa\rsa_oaep_unpad.c">
+      <Filter>src\rsa</Filter>
+    </ClCompile>
+    <ClCompile Include="src\rsa\rsa_pkcs1_sig_pad.c">
+      <Filter>src\rsa</Filter>
+    </ClCompile>
+    <ClCompile Include="src\rsa\rsa_pkcs1_sig_unpad.c">
+      <Filter>src\rsa</Filter>
+    </ClCompile>
+    <ClCompile Include="src\rsa\rsa_ssl_decrypt.c">
+      <Filter>src\rsa</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ssl\prf.c">
+      <Filter>src\ssl</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ssl\prf_md5sha1.c">
+      <Filter>src\ssl</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ssl\prf_sha256.c">
+      <Filter>src\ssl</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ssl\prf_sha384.c">
+      <Filter>src\ssl</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ssl\ssl_ccert_single_ec.c">
+      <Filter>src\ssl</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ssl\ssl_ccert_single_rsa.c">
+      <Filter>src\ssl</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ssl\ssl_client.c">
+      <Filter>src\ssl</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ssl\ssl_client_default_rsapub.c">
+      <Filter>src\ssl</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ssl\ssl_client_full.c">
+      <Filter>src\ssl</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ssl\ssl_engine.c">
+      <Filter>src\ssl</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ssl\ssl_engine_default_aescbc.c">
+      <Filter>src\ssl</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ssl\ssl_engine_default_aesccm.c">
+      <Filter>src\ssl</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ssl\ssl_engine_default_aesgcm.c">
+      <Filter>src\ssl</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ssl\ssl_engine_default_chapol.c">
+      <Filter>src\ssl</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ssl\ssl_engine_default_descbc.c">
+      <Filter>src\ssl</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ssl\ssl_engine_default_ec.c">
+      <Filter>src\ssl</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ssl\ssl_engine_default_ecdsa.c">
+      <Filter>src\ssl</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ssl\ssl_engine_default_rsavrfy.c">
+      <Filter>src\ssl</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ssl\ssl_hashes.c">
+      <Filter>src\ssl</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ssl\ssl_hs_client.c">
+      <Filter>src\ssl</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ssl\ssl_hs_server.c">
+      <Filter>src\ssl</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ssl\ssl_io.c">
+      <Filter>src\ssl</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ssl\ssl_keyexport.c">
+      <Filter>src\ssl</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ssl\ssl_lru.c">
+      <Filter>src\ssl</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ssl\ssl_rec_cbc.c">
+      <Filter>src\ssl</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ssl\ssl_rec_ccm.c">
+      <Filter>src\ssl</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ssl\ssl_rec_chapol.c">
+      <Filter>src\ssl</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ssl\ssl_rec_gcm.c">
+      <Filter>src\ssl</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ssl\ssl_scert_single_ec.c">
+      <Filter>src\ssl</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ssl\ssl_scert_single_rsa.c">
+      <Filter>src\ssl</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ssl\ssl_server.c">
+      <Filter>src\ssl</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ssl\ssl_server_full_ec.c">
+      <Filter>src\ssl</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ssl\ssl_server_full_rsa.c">
+      <Filter>src\ssl</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ssl\ssl_server_mine2c.c">
+      <Filter>src\ssl</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ssl\ssl_server_mine2g.c">
+      <Filter>src\ssl</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ssl\ssl_server_minf2c.c">
+      <Filter>src\ssl</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ssl\ssl_server_minf2g.c">
+      <Filter>src\ssl</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ssl\ssl_server_minr2g.c">
+      <Filter>src\ssl</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ssl\ssl_server_minu2g.c">
+      <Filter>src\ssl</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ssl\ssl_server_minv2g.c">
+      <Filter>src\ssl</Filter>
+    </ClCompile>
+    <ClCompile Include="src\symcipher\aes_big_cbcdec.c">
+      <Filter>src\symcipher</Filter>
+    </ClCompile>
+    <ClCompile Include="src\symcipher\aes_big_cbcenc.c">
+      <Filter>src\symcipher</Filter>
+    </ClCompile>
+    <ClCompile Include="src\symcipher\aes_big_ctr.c">
+      <Filter>src\symcipher</Filter>
+    </ClCompile>
+    <ClCompile Include="src\symcipher\aes_big_ctrcbc.c">
+      <Filter>src\symcipher</Filter>
+    </ClCompile>
+    <ClCompile Include="src\symcipher\aes_big_dec.c">
+      <Filter>src\symcipher</Filter>
+    </ClCompile>
+    <ClCompile Include="src\symcipher\aes_big_enc.c">
+      <Filter>src\symcipher</Filter>
+    </ClCompile>
+    <ClCompile Include="src\symcipher\aes_common.c">
+      <Filter>src\symcipher</Filter>
+    </ClCompile>
+    <ClCompile Include="src\symcipher\aes_ct.c">
+      <Filter>src\symcipher</Filter>
+    </ClCompile>
+    <ClCompile Include="src\symcipher\aes_ct64.c">
+      <Filter>src\symcipher</Filter>
+    </ClCompile>
+    <ClCompile Include="src\symcipher\aes_ct64_cbcdec.c">
+      <Filter>src\symcipher</Filter>
+    </ClCompile>
+    <ClCompile Include="src\symcipher\aes_ct64_cbcenc.c">
+      <Filter>src\symcipher</Filter>
+    </ClCompile>
+    <ClCompile Include="src\symcipher\aes_ct64_ctr.c">
+      <Filter>src\symcipher</Filter>
+    </ClCompile>
+    <ClCompile Include="src\symcipher\aes_ct64_ctrcbc.c">
+      <Filter>src\symcipher</Filter>
+    </ClCompile>
+    <ClCompile Include="src\symcipher\aes_ct64_dec.c">
+      <Filter>src\symcipher</Filter>
+    </ClCompile>
+    <ClCompile Include="src\symcipher\aes_ct64_enc.c">
+      <Filter>src\symcipher</Filter>
+    </ClCompile>
+    <ClCompile Include="src\symcipher\aes_ct_cbcdec.c">
+      <Filter>src\symcipher</Filter>
+    </ClCompile>
+    <ClCompile Include="src\symcipher\aes_ct_cbcenc.c">
+      <Filter>src\symcipher</Filter>
+    </ClCompile>
+    <ClCompile Include="src\symcipher\aes_ct_ctr.c">
+      <Filter>src\symcipher</Filter>
+    </ClCompile>
+    <ClCompile Include="src\symcipher\aes_ct_ctrcbc.c">
+      <Filter>src\symcipher</Filter>
+    </ClCompile>
+    <ClCompile Include="src\symcipher\aes_ct_dec.c">
+      <Filter>src\symcipher</Filter>
+    </ClCompile>
+    <ClCompile Include="src\symcipher\aes_ct_enc.c">
+      <Filter>src\symcipher</Filter>
+    </ClCompile>
+    <ClCompile Include="src\symcipher\aes_pwr8.c">
+      <Filter>src\symcipher</Filter>
+    </ClCompile>
+    <ClCompile Include="src\symcipher\aes_pwr8_cbcdec.c">
+      <Filter>src\symcipher</Filter>
+    </ClCompile>
+    <ClCompile Include="src\symcipher\aes_pwr8_cbcenc.c">
+      <Filter>src\symcipher</Filter>
+    </ClCompile>
+    <ClCompile Include="src\symcipher\aes_pwr8_ctr.c">
+      <Filter>src\symcipher</Filter>
+    </ClCompile>
+    <ClCompile Include="src\symcipher\aes_pwr8_ctrcbc.c">
+      <Filter>src\symcipher</Filter>
+    </ClCompile>
+    <ClCompile Include="src\symcipher\aes_small_cbcdec.c">
+      <Filter>src\symcipher</Filter>
+    </ClCompile>
+    <ClCompile Include="src\symcipher\aes_small_cbcenc.c">
+      <Filter>src\symcipher</Filter>
+    </ClCompile>
+    <ClCompile Include="src\symcipher\aes_small_ctr.c">
+      <Filter>src\symcipher</Filter>
+    </ClCompile>
+    <ClCompile Include="src\symcipher\aes_small_ctrcbc.c">
+      <Filter>src\symcipher</Filter>
+    </ClCompile>
+    <ClCompile Include="src\symcipher\aes_small_dec.c">
+      <Filter>src\symcipher</Filter>
+    </ClCompile>
+    <ClCompile Include="src\symcipher\aes_small_enc.c">
+      <Filter>src\symcipher</Filter>
+    </ClCompile>
+    <ClCompile Include="src\symcipher\aes_x86ni.c">
+      <Filter>src\symcipher</Filter>
+    </ClCompile>
+    <ClCompile Include="src\symcipher\aes_x86ni_cbcdec.c">
+      <Filter>src\symcipher</Filter>
+    </ClCompile>
+    <ClCompile Include="src\symcipher\aes_x86ni_cbcenc.c">
+      <Filter>src\symcipher</Filter>
+    </ClCompile>
+    <ClCompile Include="src\symcipher\aes_x86ni_ctr.c">
+      <Filter>src\symcipher</Filter>
+    </ClCompile>
+    <ClCompile Include="src\symcipher\aes_x86ni_ctrcbc.c">
+      <Filter>src\symcipher</Filter>
+    </ClCompile>
+    <ClCompile Include="src\symcipher\chacha20_ct.c">
+      <Filter>src\symcipher</Filter>
+    </ClCompile>
+    <ClCompile Include="src\symcipher\chacha20_sse2.c">
+      <Filter>src\symcipher</Filter>
+    </ClCompile>
+    <ClCompile Include="src\symcipher\des_ct.c">
+      <Filter>src\symcipher</Filter>
+    </ClCompile>
+    <ClCompile Include="src\symcipher\des_ct_cbcdec.c">
+      <Filter>src\symcipher</Filter>
+    </ClCompile>
+    <ClCompile Include="src\symcipher\des_ct_cbcenc.c">
+      <Filter>src\symcipher</Filter>
+    </ClCompile>
+    <ClCompile Include="src\symcipher\des_support.c">
+      <Filter>src\symcipher</Filter>
+    </ClCompile>
+    <ClCompile Include="src\symcipher\des_tab.c">
+      <Filter>src\symcipher</Filter>
+    </ClCompile>
+    <ClCompile Include="src\symcipher\des_tab_cbcdec.c">
+      <Filter>src\symcipher</Filter>
+    </ClCompile>
+    <ClCompile Include="src\symcipher\des_tab_cbcenc.c">
+      <Filter>src\symcipher</Filter>
+    </ClCompile>
+    <ClCompile Include="src\symcipher\poly1305_ctmul.c">
+      <Filter>src\symcipher</Filter>
+    </ClCompile>
+    <ClCompile Include="src\symcipher\poly1305_ctmul32.c">
+      <Filter>src\symcipher</Filter>
+    </ClCompile>
+    <ClCompile Include="src\symcipher\poly1305_ctmulq.c">
+      <Filter>src\symcipher</Filter>
+    </ClCompile>
+    <ClCompile Include="src\symcipher\poly1305_i15.c">
+      <Filter>src\symcipher</Filter>
+    </ClCompile>
+    <ClCompile Include="src\x509\asn1enc.c">
+      <Filter>src\x509</Filter>
+    </ClCompile>
+    <ClCompile Include="src\x509\encode_ec_pk8der.c">
+      <Filter>src\x509</Filter>
+    </ClCompile>
+    <ClCompile Include="src\x509\encode_ec_rawder.c">
+      <Filter>src\x509</Filter>
+    </ClCompile>
+    <ClCompile Include="src\x509\encode_rsa_pk8der.c">
+      <Filter>src\x509</Filter>
+    </ClCompile>
+    <ClCompile Include="src\x509\encode_rsa_rawder.c">
+      <Filter>src\x509</Filter>
+    </ClCompile>
+    <ClCompile Include="src\x509\skey_decoder.c">
+      <Filter>src\x509</Filter>
+    </ClCompile>
+    <ClCompile Include="src\x509\x509_decoder.c">
+      <Filter>src\x509</Filter>
+    </ClCompile>
+    <ClCompile Include="src\x509\x509_knownkey.c">
+      <Filter>src\x509</Filter>
+    </ClCompile>
+    <ClCompile Include="src\x509\x509_minimal.c">
+      <Filter>src\x509</Filter>
+    </ClCompile>
+    <ClCompile Include="src\x509\x509_minimal_full.c">
+      <Filter>src\x509</Filter>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="inc\bearssl.h">
+      <Filter>inc</Filter>
+    </ClInclude>
+    <ClInclude Include="inc\bearssl_aead.h">
+      <Filter>inc</Filter>
+    </ClInclude>
+    <ClInclude Include="inc\bearssl_block.h">
+      <Filter>inc</Filter>
+    </ClInclude>
+    <ClInclude Include="inc\bearssl_ec.h">
+      <Filter>inc</Filter>
+    </ClInclude>
+    <ClInclude Include="inc\bearssl_hash.h">
+      <Filter>inc</Filter>
+    </ClInclude>
+    <ClInclude Include="inc\bearssl_hmac.h">
+      <Filter>inc</Filter>
+    </ClInclude>
+    <ClInclude Include="inc\bearssl_kdf.h">
+      <Filter>inc</Filter>
+    </ClInclude>
+    <ClInclude Include="inc\bearssl_pem.h">
+      <Filter>inc</Filter>
+    </ClInclude>
+    <ClInclude Include="inc\bearssl_prf.h">
+      <Filter>inc</Filter>
+    </ClInclude>
+    <ClInclude Include="inc\bearssl_rand.h">
+      <Filter>inc</Filter>
+    </ClInclude>
+    <ClInclude Include="inc\bearssl_rsa.h">
+      <Filter>inc</Filter>
+    </ClInclude>
+    <ClInclude Include="inc\bearssl_ssl.h">
+      <Filter>inc</Filter>
+    </ClInclude>
+    <ClInclude Include="inc\bearssl_x509.h">
+      <Filter>inc</Filter>
+    </ClInclude>
+    <ClInclude Include="src\config.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="src\inner.h">
+      <Filter>src</Filter>
+    </ClInclude>
+  </ItemGroup>
+</Project>

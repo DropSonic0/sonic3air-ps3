@@ -36,9 +36,16 @@ SoundEmulation::~SoundEmulation()
 
 bool SoundEmulation::init(int samplerate, double framerate)
 {
+#if defined(RMX_PLATFORM_PS3)
+	if (nullptr == blips[0])
+		blips[0] = blip_new(samplerate / 10);
+	if (nullptr == blips[1])
+		blips[1] = blip_new(samplerate / 10);
+#else
 	// Initialize blip buffers
 	blips[0] = blip_new(samplerate / 10);
 	blips[1] = blip_new(samplerate / 10);
+#endif
 
 	// Initialize FM chip (YM2612)
 	mInternal.mYM2612.init();

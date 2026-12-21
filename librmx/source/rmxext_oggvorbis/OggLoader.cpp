@@ -163,7 +163,13 @@ bool OggLoader::openStreams(InputStream* istream)
 		vorbis_synthesis_init(&mVorbisDspState, &mVorbisInfo);
 		vorbis_block_init(&mVorbisDspState, &mVorbisBlock);
 		mVorbisGranulePos = 0;
+#if defined(RMX_PLATFORM_PS3)
+		mAudioBuffer->lock();
+#endif
 		mAudioBuffer->clear(mVorbisInfo.rate, 2);
+#if defined(RMX_PLATFORM_PS3)
+		mAudioBuffer->unlock();
+#endif
 		mAudioState = OggLoaderState::STREAMING;
 	}
 	else
@@ -192,7 +198,13 @@ bool OggLoader::startVorbisStreaming(AudioBuffer* audiobuffer, InputStream* istr
 	if (nullptr == audiobuffer)
 		return false;
 	mAudioBuffer = audiobuffer;
+#if defined(RMX_PLATFORM_PS3)
+	mAudioBuffer->lock();
+#endif
 	mAudioBuffer->clear();
+#if defined(RMX_PLATFORM_PS3)
+	mAudioBuffer->unlock();
+#endif
 	mIsStreaming = openStreams(istream);
 	if (!mIsStreaming)
 		return false;
@@ -210,6 +222,55 @@ bool OggLoader::updateStreaming()
 	if (nullptr != mAudioBuffer)
 	{
 		// Read fully decoded data if possible
+#if defined(RMX_PLATFORM_PS3)
+		ogg_int32_t** pcm = nullptr;
+		const int memcount = vorbis_synthesis_pcmout(&mVorbisDspState, (float***)&pcm);
+		if (memcount > 0 && nullptr != pcm)
+		{
+			int samples = memcount;
+			ogg_int32_t* source[2];
+			source[0] = pcm[0];
+			source[1] = (mVorbisInfo.channels >= 2) ? pcm[1] : pcm[0];
+
+			if (mSkipAudioSampleOutput >= samples)
+			{
+				mSkipAudioSampleOutput -= samples;
+			}
+			else
+			{
+				if (mSkipAudioSampleOutput > 0)
+				{
+					source[0] += mSkipAudioSampleOutput;
+					source[1] += mSkipAudioSampleOutput;
+					samples -= mSkipAudioSampleOutput;
+					mSkipAudioSampleOutput = 0;
+				}
+
+				mFloatPcm[0].resize(samples);
+				mFloatPcm[1].resize(samples);
+
+				const float invQ24 = 1.0f / (float)(1 << 24);
+				for (int ch = 0; ch < 2; ++ch)
+				{
+					const ogg_int32_t* srcChannel = source[ch];
+					float* dstChannel = &mFloatPcm[ch][0];
+					for (int i = 0; i < samples; ++i)
+					{
+						dstChannel[i] = (float)srcChannel[i] * invQ24;
+					}
+				}
+
+				float* floatSource[2] = { &mFloatPcm[0][0], &mFloatPcm[1][0] };
+
+				mAudioBuffer->lock();
+				mAudioBuffer->addData(floatSource, samples);
+				mAudioBuffer->unlock();
+			}
+
+			vorbis_synthesis_read(&mVorbisDspState, memcount);
+			return true;
+		}
+#else
 		float** pcm;
 		const int memcount = vorbis_synthesis_pcmout(&mVorbisDspState, &pcm);
 		if (memcount > 0)
@@ -242,6 +303,7 @@ bool OggLoader::updateStreaming()
 			vorbis_synthesis_read(&mVorbisDspState, memcount);
 			return true;
 		}
+#endif
 
 		// Decode next Vorbis packet
 		ogg_packet oggPacket;

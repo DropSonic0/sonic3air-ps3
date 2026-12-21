@@ -20,7 +20,13 @@ namespace lowlevel
 	struct PacketBase
 	{
 	public:
+		virtual ~PacketBase() {}
+
+#if !defined(RMX_PLATFORM_PS3)
 		static const constexpr VersionRange<uint8> LOWLEVEL_PROTOCOL_VERSIONS { 1, 1 };
+#else
+		static const VersionRange<uint8> LOWLEVEL_PROTOCOL_VERSIONS;
+#endif
 
 	public:
 		bool serializePacket(VectorBinarySerializer& serializer, uint8 protocolVersion)

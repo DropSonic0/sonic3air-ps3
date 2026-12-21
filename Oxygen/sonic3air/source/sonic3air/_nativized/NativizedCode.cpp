@@ -16,7 +16,11 @@
 
 namespace lemon
 {
-	#include "NativizedCode.inc"
+	#if defined(RMX_PLATFORM_PS3)
+	#include "NativizedCode_Big.inc"
+	#else
+	#include "NativizedCode_Little.inc"
+	#endif
 
 #ifndef NATIVIZED_CODE_AVAILABLE
 	void createNativizedCodeLookup(Nativizer::LookupDictionary& dict) {}

@@ -55,11 +55,16 @@ void RenderPaletteSpriteShader::draw(const renderitems::PaletteSpriteInfo& sprit
 		// Note that this call can internally bind a texture as well, which can mess with previous texture bindings - so we do this before the bindings below
 		const OpenGLTexture& paletteTexture = resources.getPaletteTexture(spriteInfo.mPrimaryPalette, spriteInfo.mSecondaryPalette);
 
+#if defined(RMX_PLATFORM_PS3)
+		mShader.setTexture("SpriteTexture", texture->getTextureHandle(), GL_TEXTURE_2D);
+		mShader.setTexture("PaletteTexture", paletteTexture.getHandle(), GL_TEXTURE_2D);
+#else
 		glActiveTexture(GL_TEXTURE0);
 		texture->bindTexture();
 
 		glActiveTexture(GL_TEXTURE1);
 		glBindTexture(GL_TEXTURE_2D, paletteTexture.getHandle());
+#endif
 	}
 
 	// Update uniforms

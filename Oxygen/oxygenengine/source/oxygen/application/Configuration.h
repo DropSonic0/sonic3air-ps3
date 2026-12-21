@@ -18,6 +18,8 @@ class JsonSerializer;
 class Configuration
 {
 public:
+	virtual ~Configuration() {}
+
 	enum class RenderMethod
 	{
 		UNDEFINED	= 0x00,
@@ -127,6 +129,9 @@ public:
 
 	static const int NUM_PLAYERS = 4;
 
+private:
+	static Configuration* mSingleInstance;
+
 public:
 	inline static bool hasInstance()		 { return (nullptr != mSingleInstance); }
 	inline static Configuration& instance()  { return *mSingleInstance; }
@@ -201,8 +206,13 @@ public:
 #endif
 	Vec2i mGameScreen = Vec2i(400, 224);
 	int   mDisplayIndex = 0;
+#if defined(RMX_PLATFORM_PS3)
+	RenderMethod mRenderMethod = RenderMethod::OPENGL_FULL;
+	bool  mAutoDetectRenderMethod = false;
+#else
 	RenderMethod mRenderMethod = RenderMethod::UNDEFINED;
 	bool  mAutoDetectRenderMethod = true;
+#endif
 	FrameSyncType mFrameSync = FrameSyncType::VSYNC_ON;
 	int   mUpscaling = 0;
 	int   mBackdrop = 0;
@@ -248,6 +258,5 @@ protected:
 	Json::Value mSettingsJsons[3];	// Uses SettingsType as key
 
 private:
-	static inline Configuration* mSingleInstance;
 	bool mSettingsReadOnly = false;
 };

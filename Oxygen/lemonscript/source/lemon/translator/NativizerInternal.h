@@ -46,7 +46,11 @@ namespace lemon
 			size_t add(size_t opcodeIndex, size_t size, ParameterInfo::Semantics semantics, BaseType dataType = BaseType::INT_CONST)
 			{
 				const size_t offset = mTotalSize;
+#if !defined(RMX_PLATFORM_PS3)
 				mParameters.emplace_back(opcodeIndex, size, semantics, dataType);
+#else
+				mParameters.push_back(ParameterInfo(opcodeIndex, size, semantics, dataType));
+#endif
 				mParameters.back().mOffset = offset;
 				mTotalSize += size;
 				return offset;

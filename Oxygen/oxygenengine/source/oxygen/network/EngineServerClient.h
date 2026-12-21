@@ -20,6 +20,7 @@ class EngineServerClient : public ConnectionListenerInterface, public SingleInst
 public:
 	struct Listener
 	{
+		virtual ~Listener() {}
 		virtual void onShutdown() {}
 		virtual bool onReceivedPacket(ReceivedPacketEvaluation& evaluation) = 0;
 	};
@@ -94,6 +95,14 @@ private:
 	bool mUseIPv6 = false;
 	ConnectionState mConnectionState = ConnectionState::NOT_CONNECTED;
 	uint64 mLastConnectionAttemptTimestamp = 0;
+#if defined(RMX_PLATFORM_PS3)
+
+	bool mNetworkUp = true;
+	std::string mCachedServerIP;
+	int mCachedServerIPFailures = 0;
+	uint64 mLastKeepAliveTimestamp = 0;
+	network::GetServerFeaturesRequest mKeepAliveRequest;
+#endif
 
 	network::GetServerFeaturesRequest mGetServerFeaturesRequest;
 };

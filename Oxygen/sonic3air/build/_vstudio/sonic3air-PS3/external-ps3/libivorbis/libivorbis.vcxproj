@@ -1,0 +1,104 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" ToolsVersion="12.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Debug|PS3">
+      <Configuration>Debug</Configuration>
+      <Platform>PS3</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|PS3">
+      <Configuration>Release</Configuration>
+      <Platform>PS3</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="..\..\..\..\..\..\..\framework\external\ogg-vorbis\libvorbis\lib\info.c" />
+    <ClCompile Include="..\..\..\..\..\..\..\framework\external\ps3\tremor\block.c" />
+    <ClCompile Include="..\..\..\..\..\..\..\framework\external\ps3\tremor\codebook.c" />
+    <ClCompile Include="..\..\..\..\..\..\..\framework\external\ps3\tremor\floor0.c" />
+    <ClCompile Include="..\..\..\..\..\..\..\framework\external\ps3\tremor\floor1.c" />
+    <ClCompile Include="..\..\..\..\..\..\..\framework\external\ps3\tremor\info.c" />
+    <ClCompile Include="..\..\..\..\..\..\..\framework\external\ps3\tremor\mapping0.c" />
+    <ClCompile Include="..\..\..\..\..\..\..\framework\external\ps3\tremor\mdct.c" />
+    <ClCompile Include="..\..\..\..\..\..\..\framework\external\ps3\tremor\registry.c" />
+    <ClCompile Include="..\..\..\..\..\..\..\framework\external\ps3\tremor\res012.c" />
+    <ClCompile Include="..\..\..\..\..\..\..\framework\external\ps3\tremor\sharedbook.c" />
+    <ClCompile Include="..\..\..\..\..\..\..\framework\external\ps3\tremor\synthesis.c" />
+    <ClCompile Include="..\..\..\..\..\..\..\framework\external\ps3\tremor\vorbisfile.c" />
+    <ClCompile Include="..\..\..\..\..\..\..\framework\external\ps3\tremor\window.c" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="..\..\..\..\..\..\..\framework\external\ps3\tremor\block.h" />
+    <ClInclude Include="..\..\..\..\..\..\..\framework\external\ps3\tremor\codebook.h" />
+    <ClInclude Include="..\..\..\..\..\..\..\framework\external\ps3\tremor\codec_internal.h" />
+    <ClInclude Include="..\..\..\..\..\..\..\framework\external\ps3\tremor\config_types.h" />
+    <ClInclude Include="..\..\..\..\..\..\..\framework\external\ps3\tremor\ivorbiscodec.h" />
+    <ClInclude Include="..\..\..\..\..\..\..\framework\external\ps3\tremor\ivorbisfile.h" />
+    <ClInclude Include="..\..\..\..\..\..\..\framework\external\ps3\tremor\lsp_lookup.h" />
+    <ClInclude Include="..\..\..\..\..\..\..\framework\external\ps3\tremor\mdct.h" />
+    <ClInclude Include="..\..\..\..\..\..\..\framework\external\ps3\tremor\mdct_lookup.h" />
+    <ClInclude Include="..\..\..\..\..\..\..\framework\external\ps3\tremor\misc.h" />
+    <ClInclude Include="..\..\..\..\..\..\..\framework\external\ps3\tremor\os.h" />
+    <ClInclude Include="..\..\..\..\..\..\..\framework\external\ps3\tremor\registry.h" />
+    <ClInclude Include="..\..\..\..\..\..\..\framework\external\ps3\tremor\window.h" />
+    <ClInclude Include="..\..\..\..\..\..\..\framework\external\ps3\tremor\window_lookup.h" />
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <VCTargetsPath Condition="'$(VCTargetsPath12)' != '' and '$(VSVersion)' == '' and '$(VisualStudioVersion)' == ''">$(VCTargetsPath12)</VCTargetsPath>
+    <ProjectGuid>{366ED5A6-10DA-4F34-95D0-B40616B1A0C9}</ProjectGuid>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|PS3'" Label="Configuration">
+    <ConfigurationType>StaticLibrary</ConfigurationType>
+    <PlatformToolset>SNC</PlatformToolset>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|PS3'" Label="Configuration">
+    <ConfigurationType>StaticLibrary</ConfigurationType>
+    <PlatformToolset>SNC</PlatformToolset>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <PropertyGroup Condition="'$(DebuggerFlavor)'=='PS3Debugger'" Label="OverrideDebuggerDefaults">
+    <!--LocalDebuggerCommand>$(TargetPath)</LocalDebuggerCommand-->
+    <!--LocalDebuggerCommandArguments></LocalDebuggerCommandArguments-->
+    <!--LocalDebuggerCommandLine>-r -e -m</LocalDebuggerCommandLine-->
+    <!--LocalRunCommandLine>-r</LocalRunCommandLine-->
+    <!--LocalTunerCommandLine></LocalTunerCommandLine-->
+    <!--LocalDebuggerFileServingDirectory>$(ProjectDir)</LocalDebuggerFileServingDirectory-->
+    <!--LocalDebuggerHomeDirectory>$(ProjectDir)</LocalDebuggerHomeDirectory-->
+    <!--LocalDebuggerProjectFile></LocalDebuggerProjectFile-->
+    <!--LocalDebuggerResetType>Soft</LocalDebuggerResetType-->
+    <!--LocalDebuggerClearTty>False</LocalDebuggerClearTty-->
+  </PropertyGroup>
+  <ImportGroup Label="ExtensionSettings">
+  </ImportGroup>
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Debug|PS3'">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <PropertyGroup Label="UserMacros" />
+  <PropertyGroup />
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|PS3'">
+    <ClCompile>
+      <PreprocessorDefinitions>PPU;__CELLOS_LV2__;__ppc__;__PPU__;RMX_PLATFORM_PS3;RMX_NO_GLEW;RMX_NO_IMGUI;USE_GLES;IMGUI_DISABLE_DEFAULT_SHELL_FUNCTIONS;JSONCPP_NO_LOCALE_SUPPORT;JSON_USE_EXCEPTION=0;_DEBUG;__CELL_ASSERT__;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <CppLanguageStd>Cpp11</CppLanguageStd>
+      <AdditionalIncludeDirectories>..\..\..\..\..\..\..\framework\external\ps3\tremor\include;..\..\..\..\..\..\..\framework\external\ps3\libogg\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ClCompile>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">
+    <ClCompile>
+      <PreprocessorDefinitions>PPU;__CELLOS_LV2__;__ppc__;__PPU__;RMX_PLATFORM_PS3;RMX_NO_GLEW;RMX_NO_IMGUI;USE_GLES;IMGUI_DISABLE_DEFAULT_SHELL_FUNCTIONS;JSONCPP_NO_LOCALE_SUPPORT;JSON_USE_EXCEPTION=0;_NDEBUG;__CELL_ASSERT__;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <OptimizationLevel>Level2</OptimizationLevel>
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <CppLanguageStd>Cpp03</CppLanguageStd>
+      <AdditionalIncludeDirectories>..\..\..\..\..\..\..\framework\external\ps3\tremor\include;..\..\..\..\..\..\..\framework\external\ps3\libogg\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalOptions>-O3 %(AdditionalOptions)</AdditionalOptions>
+    </ClCompile>
+  </ItemDefinitionGroup>
+  <Import Condition="'$(ConfigurationType)' == 'Makefile' and Exists('$(VCTargetsPath)\Platforms\$(Platform)\SCE.Makefile.$(Platform).targets')" Project="$(VCTargetsPath)\Platforms\$(Platform)\SCE.Makefile.$(Platform).targets" />
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+  <ImportGroup Label="ExtensionTargets">
+  </ImportGroup>
+</Project>

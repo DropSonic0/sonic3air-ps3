@@ -18,7 +18,12 @@ namespace
 		vectorwrapbuf(std::vector<CharT> &vec)
 		{
 			// This is needed here
+#if defined(RMX_PLATFORM_PS3)
+			CharT* p = vec.empty() ? nullptr : &vec[0];
+			this->setg(p, p, p + vec.size());
+#else
 			this->setg(vec.data(), vec.data(), vec.data() + vec.size());
+#endif
 		}
 	};
 }
@@ -58,7 +63,11 @@ namespace rmx
 
 		std::vector<uint8> content;
 		content.resize(size);
+#if defined(RMX_PLATFORM_PS3)
+		stream.read(content.empty() ? nullptr : (char*)&content[0], size);
+#else
 		stream.read((char*)content.data(), size);
+#endif
 
 		return loadFromMemory(content);
 	}

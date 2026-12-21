@@ -54,19 +54,31 @@ namespace lemon
 
 	void Nativizer::LookupDictionary::addEmptyEntries(const uint64* hashes, size_t numHashes)
 	{
+#if !defined(RMX_PLATFORM_PS3)
 		mEntries.reserve(mEntries.size() + numHashes);
+#endif
 		for (size_t i = 0; i < numHashes; ++i)
 		{
+#if !defined(RMX_PLATFORM_PS3)
 			mEntries.emplace(hashes[i], LookupEntry());
+#else
+			mEntries.insert(std::make_pair(hashes[i], LookupEntry()));
+#endif
 		}
 	}
 
 	void Nativizer::LookupDictionary::loadFunctions(const CompactFunctionEntry* entries, size_t numEntries)
 	{
+#if !defined(RMX_PLATFORM_PS3)
 		mEntries.reserve(mEntries.size() + numEntries);
+#endif
 		for (size_t i = 0; i < numEntries; ++i)
 		{
+#if !defined(RMX_PLATFORM_PS3)
 			mEntries.emplace(entries[i].mHash, LookupEntry(entries[i].mFunctionPointer, entries[i].mParameterStart));
+#else
+			mEntries.insert(std::make_pair(entries[i].mHash, LookupEntry(entries[i].mFunctionPointer, entries[i].mParameterStart)));
+#endif
 		}
 	}
 
@@ -218,7 +230,11 @@ namespace lemon
 			mBuiltDictionary.mParameterData.resize(1);
 			mBuiltDictionary.mParameterData[0].mOffset = 0;
 			mBuiltDictionary.mParameterData[0].mOpcodeIndex = 0xff;
+#if !defined(RMX_PLATFORM_PS3)
 			mBuiltDictionary.mParameterData[0].mSemantics = (LookupEntry::ParameterInfo::Semantics)0xff;
+#else
+			mBuiltDictionary.mParameterData[0].mSemantics = LookupEntry::ParameterInfo::Semantics::TERMINATOR;
+#endif
 		}
 
 		// Start writing
@@ -253,7 +269,13 @@ namespace lemon
 				const size_t chunks = (bytes + 0x7fff) / 0x8000;
 				for (size_t i = 0; i < chunks; ++i)
 				{
+#if !defined(RMX_PLATFORM_PS3)
 					const std::string identifier = "emptyEntries" + std::to_string(i);
+#else
+					char buf[32];
+					sprintf(buf, "%d", (int)i);
+					const std::string identifier = std::string("emptyEntries") + buf;
+#endif
 					const size_t restBytes = std::min<size_t>(bytes - i * 0x8000, 0x8000);
 					writeBinaryBlob(writer, identifier, &data[i * 0x8000], restBytes);
 					writer.writeLine("dict.addEmptyEntries(reinterpret_cast<const uint64*>(" + identifier + "), " + rmx::hexString(restBytes / 8, 2) + ");");
@@ -271,7 +293,11 @@ namespace lemon
 					const LookupEntry& lookupEntry = pair.second;
 					if (nullptr != lookupEntry.mExecFunc)
 					{
+#if !defined(RMX_PLATFORM_PS3)
 						functionList.emplace_back(pair.first, pair.second.mParameterStart);
+#else
+						functionList.push_back(std::make_pair(pair.first, pair.second.mParameterStart));
+#endif
 					}
 				}
 
@@ -392,7 +418,11 @@ namespace lemon
 				// Add a terminating entry as well
 				parameterPtr->mOffset = (uint16)nativizerInternal.mParameters.mTotalSize;
 				parameterPtr->mOpcodeIndex = 0xff;
+#if !defined(RMX_PLATFORM_PS3)
 				parameterPtr->mSemantics = (LookupEntry::ParameterInfo::Semantics)0xff;
+#else
+				parameterPtr->mSemantics = LookupEntry::ParameterInfo::Semantics::TERMINATOR;
+#endif
 			}
 		}
 

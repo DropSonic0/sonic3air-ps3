@@ -610,7 +610,11 @@ void ControllerSetupMenu::assignButtonBinding(const InputManager::RealDevice& de
 		if (nullptr != mapping)
 			mTemp = *mapping;
 	}
+#if !defined(RMX_PLATFORM_PS3)
 	mTemp.emplace_back(newAssignment);
+#else
+	mTemp.push_back(newAssignment);
+#endif
 	assignButtonBindings(device, mTemp);
 }
 

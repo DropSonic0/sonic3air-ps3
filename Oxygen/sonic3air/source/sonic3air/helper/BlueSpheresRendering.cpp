@@ -100,10 +100,17 @@ namespace
 
 		position.x = -(float)px / 256.0f;
 		position.y =  (float)py / 256.0f;
+#if !defined(RMX_PLATFORM_PS3)
 		if (isRotating || (rotation & 0x40) == 0)
 			position.x = round(position.x);
 		if (isRotating || (rotation & 0x40) != 0)
 			position.y = round(position.y);
+#else
+		if (isRotating || (rotation & 0x40) == 0)
+			position.x = roundToFloat(position.x);
+		if (isRotating || (rotation & 0x40) != 0)
+			position.y = roundToFloat(position.y);
+#endif
 
 		const float angle = (float)rotation / 128.0f * PI_FLOAT;
 		transform.x =  std::cos(angle);
@@ -270,9 +277,15 @@ void BlueSpheresRendering::writeVisibleSpheresData(uint32 targetAddress, uint32 
 			if (size < 0x1400)
 				continue;
 
+#if defined(RMX_PLATFORM_PS3)
+			*(uint16*)(&outputPtr[0]) = roundToInt(199.5f + viewCoords.x);
+			*(uint16*)(&outputPtr[2]) = roundToInt(111.5f - viewCoords.z);
+			*(uint16*)(&outputPtr[4]) = size;
+#else
 			*(uint16*)(&outputPtr[0]) = swapBytes16(roundToInt(199.5f + viewCoords.x));
 			*(uint16*)(&outputPtr[2]) = swapBytes16(roundToInt(111.5f - viewCoords.z));
 			*(uint16*)(&outputPtr[4]) = swapBytes16(size);
+#endif
 			*(uint8*) (&outputPtr[6]) = sphereType;
 
 			outputPtr += 7;
@@ -280,7 +293,11 @@ void BlueSpheresRendering::writeVisibleSpheresData(uint32 targetAddress, uint32 
 		}
 	}
 
+#if defined(RMX_PLATFORM_PS3)
+	*(uint16*)(&originalOutputPtr[0]) = count;
+#else
 	*(uint16*)(&originalOutputPtr[0]) = swapBytes16(count);
+#endif
 }
 
 bool BlueSpheresRendering::loadLookupData()
@@ -303,7 +320,14 @@ bool BlueSpheresRendering::loadLookupData()
 			return false;
 
 		mNumPureSkyRows = serializer.read<uint8>();
+#if !defined(RMX_PLATFORM_PS3)
 		serializer.read(&mNonOpaquePixelIndent[0], sizeof(mNonOpaquePixelIndent));
+#else
+		for (int row = 0; row < 224; ++row)
+		{
+			mNonOpaquePixelIndent[row] = serializer.read<int32>();
+		}
+#endif
 
 		std::vector<uint8> compressed;
 
@@ -551,7 +575,14 @@ void BlueSpheresRendering::performLookupCalculations()
 		serializer.write<uint16>(LOOKUP_WIDTH);
 		serializer.write<uint16>(LOOKUP_HEIGHT);
 		serializer.write<uint8>(mNumPureSkyRows);
+#if !defined(RMX_PLATFORM_PS3)
 		serializer.write(&mNonOpaquePixelIndent[0], sizeof(mNonOpaquePixelIndent));
+#else
+		for (int row = 0; row < 224; ++row)
+		{
+			serializer.writeAs<int32>(mNonOpaquePixelIndent[row]);
+		}
+#endif
 
 		std::vector<uint8> compressed;
 		for (int i = 0; i < 0x2f; ++i)

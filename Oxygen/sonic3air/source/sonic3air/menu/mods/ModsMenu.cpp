@@ -141,6 +141,83 @@ void ModsMenu::initialize()
 	if (mHasAnyMods)
 	{
 		// Build or re-use mod resources
+	#if defined(RMX_PLATFORM_PS3)
+		{
+			std::vector<ModEntry*> pendingEntries;
+			for (ModEntry& modEntry : mModEntries)
+			{
+				const auto it = mModResources.find(modEntry.mMod);
+				if (it != mModResources.end())
+					modEntry.mModResources = &it->second;
+				else
+					pendingEntries.push_back(&modEntry);
+			}
+
+			std::sort(pendingEntries.begin(), pendingEntries.end(), [](const ModEntry* a, const ModEntry* b)
+			{
+				return ModManager::getZipPathOfMod(*a->mMod) < ModManager::getZipPathOfMod(*b->mMod);
+			});
+
+			std::wstring currentZipPath;
+			ModManager::ScopedModMount* scopedModMount = nullptr;
+
+			for (ModEntry* pendingEntry : pendingEntries)
+			{
+				ModEntry& modEntry = *pendingEntry;
+
+				const std::wstring zipPath = ModManager::getZipPathOfMod(*modEntry.mMod);
+				if (nullptr == scopedModMount || zipPath != currentZipPath)
+				{
+					delete scopedModMount;
+					scopedModMount = new ModManager::ScopedModMount(*modEntry.mMod);
+					currentZipPath = zipPath;
+				}
+
+				ModResources& res = mModResources[modEntry.mMod];
+				modEntry.mModResources = &res;
+
+				Bitmap icon16px;
+				Bitmap icon64px;
+				{
+					FileHelper::loadBitmap(icon16px, modEntry.mMod->mFullPath + L"icon-16px.png", false);
+					FileHelper::loadBitmap(icon64px, modEntry.mMod->mFullPath + L"icon-64px.png", false);
+					if (icon64px.empty())
+						FileHelper::loadBitmap(icon64px, modEntry.mMod->mFullPath + L"icon.png", false);
+				}
+
+				Bitmap* sourceLarge = !icon64px.empty() ? &icon64px : !icon16px.empty() ? &icon16px : nullptr;
+				if (nullptr != sourceLarge)
+				{
+					res.mLargeIcon.accessBitmap().rescale(*sourceLarge, 64, 64);
+					res.mLargeIcon.bitmapUpdated();
+				}
+
+				Bitmap* sourceSmall = !icon16px.empty() ? &icon16px : !icon64px.empty() ? &icon64px : nullptr;
+				if (nullptr != sourceSmall)
+				{
+					res.mSmallIcon.accessBitmap().rescale(*sourceSmall, 16, 16);
+
+					{
+						Bitmap& bitmap = res.mSmallIconGray.accessBitmap();
+						bitmap = res.mSmallIcon.accessBitmap();
+						uint32* data = bitmap.getData();
+
+						const int pixels = bitmap.getPixelCount();
+						for (int i = 0; i < pixels; ++i)
+						{
+							data[i] = (data[i] & 0xff000000) + (roundToInt(Color::fromABGR32(data[i]).getGray() * 255.0f) * 0x10101);
+						}
+						res.mSmallIconGray.bitmapUpdated();
+					}
+
+					res.mSmallIcon.bitmapUpdated();
+				}
+			}
+
+			delete scopedModMount;
+			scopedModMount = nullptr;
+		}
+	#else
 		for (ModEntry& modEntry : mModEntries)
 		{
 			const auto it = mModResources.find(modEntry.mMod);
@@ -192,6 +269,7 @@ void ModsMenu::initialize()
 				}
 			}
 		}
+	#endif
 
 		// Build menu entries
 		{
@@ -991,7 +1069,11 @@ void ModsMenu::goBack()
 
 	if (applyModChanges(true))	// Dry run only to see if there's any change at all
 	{
+	#if defined(RMX_PLATFORM_PS3)
+		mApplyingChangesFrameCounter = 7;
+	#else
 		mApplyingChangesFrameCounter = 4;
+	#endif
 		mState = State::APPLYING_CHANGES;
 	}
 	else

@@ -1,0 +1,37 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="12.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <ClCompile Include="..\..\..\..\..\..\..\framework\external\zlib\zlib\contrib\minizip\ioapi.c" />
+    <ClCompile Include="..\..\..\..\..\..\..\framework\external\zlib\zlib\contrib\minizip\unzip.c" />
+    <ClCompile Include="..\..\..\..\..\..\..\framework\external\ps3\zlib\adler32.c" />
+    <ClCompile Include="..\..\..\..\..\..\..\framework\external\ps3\zlib\compress.c" />
+    <ClCompile Include="..\..\..\..\..\..\..\framework\external\ps3\zlib\crc32.c" />
+    <ClCompile Include="..\..\..\..\..\..\..\framework\external\ps3\zlib\deflate.c" />
+    <ClCompile Include="..\..\..\..\..\..\..\framework\external\ps3\zlib\gzio.c" />
+    <ClCompile Include="..\..\..\..\..\..\..\framework\external\ps3\zlib\infblock.c" />
+    <ClCompile Include="..\..\..\..\..\..\..\framework\external\ps3\zlib\infcodes.c" />
+    <ClCompile Include="..\..\..\..\..\..\..\framework\external\ps3\zlib\inffast.c" />
+    <ClCompile Include="..\..\..\..\..\..\..\framework\external\ps3\zlib\inflate.c" />
+    <ClCompile Include="..\..\..\..\..\..\..\framework\external\ps3\zlib\inftrees.c" />
+    <ClCompile Include="..\..\..\..\..\..\..\framework\external\ps3\zlib\infutil.c" />
+    <ClCompile Include="..\..\..\..\..\..\..\framework\external\ps3\zlib\trees.c" />
+    <ClCompile Include="..\..\..\..\..\..\..\framework\external\ps3\zlib\uncompr.c" />
+    <ClCompile Include="..\..\..\..\..\..\..\framework\external\ps3\zlib\zutil.c" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="..\..\..\..\..\..\..\framework\external\ps3\zlib\crc32.h" />
+    <ClInclude Include="..\..\..\..\..\..\..\framework\external\ps3\zlib\deflate.h" />
+    <ClInclude Include="..\..\..\..\..\..\..\framework\external\ps3\zlib\gzguts.h" />
+    <ClInclude Include="..\..\..\..\..\..\..\framework\external\ps3\zlib\infblock.h" />
+    <ClInclude Include="..\..\..\..\..\..\..\framework\external\ps3\zlib\infcodes.h" />
+    <ClInclude Include="..\..\..\..\..\..\..\framework\external\ps3\zlib\inffast.h" />
+    <ClInclude Include="..\..\..\..\..\..\..\framework\external\ps3\zlib\inffixed.h" />
+    <ClInclude Include="..\..\..\..\..\..\..\framework\external\ps3\zlib\inflate.h" />
+    <ClInclude Include="..\..\..\..\..\..\..\framework\external\ps3\zlib\inftrees.h" />
+    <ClInclude Include="..\..\..\..\..\..\..\framework\external\ps3\zlib\infutil.h" />
+    <ClInclude Include="..\..\..\..\..\..\..\framework\external\ps3\zlib\trees.h" />
+    <ClInclude Include="..\..\..\..\..\..\..\framework\external\ps3\zlib\zconf.h" />
+    <ClInclude Include="..\..\..\..\..\..\..\framework\external\ps3\zlib\zlib.h" />
+    <ClInclude Include="..\..\..\..\..\..\..\framework\external\ps3\zlib\zutil.h" />
+  </ItemGroup>
+</Project>

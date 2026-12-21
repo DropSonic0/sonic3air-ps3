@@ -96,8 +96,10 @@ void Framebuffer::create(int width, int height)
 void Framebuffer::finishCreation()
 {
 	// Just do some final checks
+#if !defined(RMX_PLATFORM_PS3)
 	const GLenum status = glCheckFramebufferStatus(GL_FRAMEBUFFER);
 	RMX_CHECK(status == GL_FRAMEBUFFER_COMPLETE, "Failed to create framebuffer with error: " << rmx::hexString(status, 4) << " (OpenGL error: " << getGLErrorDescription(glGetError()) << ")", );
+#endif
 }
 
 void Framebuffer::destroy()
@@ -159,7 +161,11 @@ void Framebuffer::createRenderbuffer(GLenum attachment, GLenum internalformat)
 	if (nullptr == renderbuffer)
 	{
 		renderbuffer = new Renderbuffer();
+#if !defined(RMX_PLATFORM_PS3)
 		mRenderbuffers.emplace(attachment, renderbuffer);
+#else
+		mRenderbuffers.insert(std::make_pair(attachment, renderbuffer));
+#endif
 	}
 	renderbuffer->create(internalformat, mWidth, mHeight);
 	bind();

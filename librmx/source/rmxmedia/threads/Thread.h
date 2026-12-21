@@ -51,7 +51,11 @@ namespace rmx
 	public:
 		ThreadBase();
 		ThreadBase(const std::string& name);
+#if !defined(RMX_PLATFORM_PS3)
 		~ThreadBase();
+#else
+		virtual ~ThreadBase();
+#endif
 
 		void startThread();
 		void signalStopThread(bool join = false);

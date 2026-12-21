@@ -56,6 +56,10 @@
 	#define PLATFORM_VITA
 	#define USE_UTF8_PATHS
 
+#elif defined(__PS3__) || defined(RMX_PLATFORM_PS3)
+	#define PLATFORM_PS3
+	#define USE_UTF8_PATHS
+
 #else
 	#error "Unsupported platform"
 #endif
@@ -77,4 +81,13 @@
 #else
 	#define FORCE_INLINE inline
 	#define RESTRICT
+#endif
+
+// Fallthrough attribute helper
+#if defined(__GNUC__) && !defined(__clang__) && (__GNUC__ < 7)
+	#define RMX_FALLTHROUGH
+#elif defined(__clang__) || defined(__GNUC__) || defined(_MSC_VER)
+	#define RMX_FALLTHROUGH [[fallthrough]]
+#else
+	#define RMX_FALLTHROUGH
 #endif

@@ -43,6 +43,23 @@ void VideoOut::startup()
 {
 	mGameResolution = Configuration::instance().mGameScreen;
 
+#if defined(RMX_PLATFORM_PS3)
+	RMX_LOG_INFO("VideoOut: Setup of game screen (" << mGameResolution.x << "x" << mGameResolution.y << ")");
+	EngineMain::instance().getDrawer().createTexture(mGameScreenTexture);
+	mGameScreenTexture.setupAsRenderTarget(mGameResolution.x, mGameResolution.y);
+	RMX_LOG_INFO("VideoOut: Finished game screen setup");
+
+	if (nullptr == mRenderParts)
+	{
+		RMX_LOG_INFO("VideoOut: Creating render parts");
+		mRenderParts = new RenderParts();
+		RMX_LOG_INFO("VideoOut: Finished render parts creation");
+	}
+
+	RMX_LOG_INFO("VideoOut: Creating renderer");
+	createRenderer(false);
+	RMX_LOG_INFO("VideoOut: Startup completed successfully");
+#else
 	RMX_LOG_INFO("VideoOut: Setup of game screen");
 	mGameScreenTexture.setupAsRenderTarget(mGameResolution.x, mGameResolution.y);
 
@@ -53,6 +70,7 @@ void VideoOut::startup()
 	}
 
 	createRenderer(false);
+#endif
 }
 
 void VideoOut::shutdown()
@@ -213,7 +231,9 @@ bool VideoOut::updateGameScreen()
 	refreshParameters.mHasNewSimulationFrame = hasNewSimulationFrame;
 	refreshParameters.mUsingFrameInterpolation = mFrameInterpolation.mCurrentlyInterpolating;
 	refreshParameters.mInterFramePosition = mFrameInterpolation.mInterFramePosition;
+	{
 	mRenderParts->refresh(refreshParameters);
+	}
 
 	// Render a new image
 	renderGameScreen();
@@ -506,7 +526,9 @@ void VideoOut::renderGameScreen()
 	}
 
 	// Render them
+	{
 	mActiveRenderer->renderGameScreen(mGeometries);
+	}
 }
 
 void VideoOut::preRefreshDebugging()

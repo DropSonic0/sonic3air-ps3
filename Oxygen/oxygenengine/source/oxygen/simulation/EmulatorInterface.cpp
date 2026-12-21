@@ -144,6 +144,12 @@ void RuntimeMemory::applyRomInjections()
 EmulatorInterface::EmulatorInterface() :
 	mInternal(*new emulatorinterface::Internal())
 {
+#if defined(RMX_PLATFORM_PS3)
+	mFastAddressMask = 0x00ffffff;
+	mFastWindows[0].mStart = 0xff0000;  mFastWindows[0].mSize = 0x010000;  mFastWindows[0].mBase = mInternal.mRam;
+	mFastWindows[1].mStart = 0x800000;  mFastWindows[1].mSize = 0x100000;  mFastWindows[1].mBase = mInternal.mSharedMemory;
+	mFastWindows[2].mStart = 0x000000;  mFastWindows[2].mSize = 0x400000;  mFastWindows[2].mBase = mInternal.mRom;
+#endif
 }
 
 EmulatorInterface::~EmulatorInterface()
@@ -223,19 +229,31 @@ uint8 EmulatorInterface::readMemory8(uint32 address)
 uint16 EmulatorInterface::readMemory16(uint32 address)
 {
 	const uint8* pointer = mInternal.accessMemory<MEMORY_MODE_READ>(address, 2);
+#if defined(RMX_PLATFORM_PS3)
+	return rmx::readMemoryUnaligned<uint16>(pointer);
+#else
 	return rmx::readMemoryUnalignedSwapped<uint16>(pointer);
+#endif
 }
 
 uint32 EmulatorInterface::readMemory32(uint32 address)
 {
 	const uint8* pointer = mInternal.accessMemory<MEMORY_MODE_READ>(address, 4);
+#if defined(RMX_PLATFORM_PS3)
+	return rmx::readMemoryUnaligned<uint32>(pointer);
+#else
 	return rmx::readMemoryUnalignedSwapped<uint32>(pointer);
+#endif
 }
 
 uint64 EmulatorInterface::readMemory64(uint32 address)
 {
 	const uint8* pointer = mInternal.accessMemory<MEMORY_MODE_READ>(address, 8);
+#if defined(RMX_PLATFORM_PS3)
+	return rmx::readMemoryUnaligned<uint64>(pointer);
+#else
 	return rmx::readMemoryUnalignedSwapped<uint64>(pointer);
+#endif
 }
 
 void EmulatorInterface::writeMemory8(uint32 address, uint8 value)
@@ -246,20 +264,32 @@ void EmulatorInterface::writeMemory8(uint32 address, uint8 value)
 void EmulatorInterface::writeMemory16(uint32 address, uint16 value)
 {
 	uint16* mem = (uint16*)mInternal.accessMemory<MEMORY_MODE_WRITE>(address, 2);
+#if defined(RMX_PLATFORM_PS3)
+	*mem = value;
+#else
 	*mem = swapBytes16(value);
+#endif
 }
 
 void EmulatorInterface::writeMemory32(uint32 address, uint32 value)
 {
 	uint32* mem = (uint32*)mInternal.accessMemory<MEMORY_MODE_WRITE>(address, 4);
+#if defined(RMX_PLATFORM_PS3)
+	*mem = value;
+#else
 	*mem = swapBytes32(value);
+#endif
 }
 
 void EmulatorInterface::writeMemory64(uint32 address, uint64 value)
 {
 	// TODO: Check if the ARM byte alignment issue an Android (see "readMemory64") can happen here as well
 	uint64* mem = (uint64*)mInternal.accessMemory<MEMORY_MODE_WRITE>(address, 8);
+#if defined(RMX_PLATFORM_PS3)
+	*mem = value;
+#else
 	*mem = swapBytes64(value);
+#endif
 }
 
 void EmulatorInterface::writeMemory8_dev(uint32 address, uint8 value)
@@ -270,19 +300,31 @@ void EmulatorInterface::writeMemory8_dev(uint32 address, uint8 value)
 void EmulatorInterface::writeMemory16_dev(uint32 address, uint16 value)
 {
 	uint16* mem = (uint16*)mInternal.accessMemory<MEMORY_MODE_WRITE_DEV>(address, 2);
+#if defined(RMX_PLATFORM_PS3)
+	*mem = value;
+#else
 	*mem = swapBytes16(value);
+#endif
 }
 
 void EmulatorInterface::writeMemory32_dev(uint32 address, uint32 value)
 {
 	uint32* mem = (uint32*)mInternal.accessMemory<MEMORY_MODE_WRITE_DEV>(address, 4);
+#if defined(RMX_PLATFORM_PS3)
+	*mem = value;
+#else
 	*mem = swapBytes32(value);
+#endif
 }
 
 void EmulatorInterface::writeMemory64_dev(uint32 address, uint64 value)
 {
 	uint64* mem = (uint64*)mInternal.accessMemory<MEMORY_MODE_WRITE_DEV>(address, 8);
+#if defined(RMX_PLATFORM_PS3)
+	*mem = value;
+#else
 	*mem = swapBytes64(value);
+#endif
 }
 
 uint32& EmulatorInterface::getRegister(size_t index)
@@ -362,7 +404,11 @@ void EmulatorInterface::copyFromMemoryToVRam(uint16 vramAddress, uint32 sourceAd
 	const uint16* end = src + (bytes / 2);
 	for (; src != end; ++src, ++dst)
 	{
+#if defined(RMX_PLATFORM_PS3)
+		*dst = *src;
+#else
 		*dst = swapBytes16(*src);
+#endif
 	}
 
 	// Mark as changed
@@ -388,7 +434,11 @@ std::vector<EmulatorInterface::Watch>& EmulatorInterface::getWatches()
 
 void EmulatorInterface::getDirectAccessSpecialization(SpecializationResult& outResult, uint64 address, size_t size, bool writeAccess)
 {
+#if defined(RMX_PLATFORM_PS3)
+	outResult.mSwapBytes = false;
+#else
 	outResult.mSwapBytes = true;
+#endif
 	address &= 0x00ffffff;
 	if (address >= 0xff0000)
 	{

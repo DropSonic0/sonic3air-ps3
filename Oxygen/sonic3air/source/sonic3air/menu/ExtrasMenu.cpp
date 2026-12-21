@@ -534,7 +534,11 @@ void ExtrasMenu::render()
 							textLines = &mDescriptionLinesCache[entry.mData];
 							utils::splitTextIntoLines(*textLines, achievement->mDescription, global::mOxyfontTiny, 260);
 							if (!achievement->mHint.empty())
+#if !defined(RMX_PLATFORM_PS3)
 								textLines->emplace_back("Hint: " + achievement->mHint);
+#else
+								textLines->push_back("Hint: " + achievement->mHint);
+#endif
 						}
 						else
 						{

@@ -99,10 +99,23 @@ namespace rmx
 		}
 
 		// Stop all playing audio instances
+#if !defined(RMX_PLATFORM_PS3)
 		for (const auto& [key, audioInstance] : mAudioInstances)
+#else
+		for (const auto& pair : mAudioInstances)
+#endif
+		{
+#if !defined(RMX_PLATFORM_PS3)
+			audioInstance->mPlaybackDone = true;
+			audioInstance->mAudioMixer = nullptr;
+#else
+			auto audioInstance = pair.second;
+			if (nullptr != audioInstance)
 		{
 			audioInstance->mPlaybackDone = true;
 			audioInstance->mAudioMixer = nullptr;
+			}
+#endif
 		}
 	}
 
@@ -162,16 +175,35 @@ namespace rmx
 
 	void AudioMixer::mixInAllAudioInstances(const MixerParameters& parameters)
 	{
+#if !defined(RMX_PLATFORM_PS3)
 		for (const auto& [key, audioInstance] : mAudioInstances)
+#else
+		size_t remaining = mAudioInstances.size() + 1;
+		for (const auto& pair : mAudioInstances)
+#endif
+		{
+#if !defined(RMX_PLATFORM_PS3)
+			mixInAudioInstance(*audioInstance, parameters.mOutputBuffers, parameters.mOutputSamples, *parameters.mOutputFormat);
+#else
+			if (remaining-- == 0)
+				break;
+			auto audioInstance = pair.second;
+			if (nullptr != audioInstance)
 		{
 			mixInAudioInstance(*audioInstance, parameters.mOutputBuffers, parameters.mOutputSamples, *parameters.mOutputFormat);
+			}
+#endif
 		}
 	}
 
 	void AudioMixer::mixInAudioInstance(AudioManager::AudioInstance& audioInstance, int32*const* outputBuffer, size_t numOutputSamplesNeeded, const SDL_AudioSpec& outputFormat)
 	{
 		// Mix in audio data into the output stream
+#if !defined(RMX_PLATFORM_PS3)
 		if (audioInstance.mPaused)
+#else
+		if (audioInstance.mPaused || nullptr == audioInstance.mAudioBuffer)
+#endif
 			return;
 
 		AudioBuffer& audioBuffer = *audioInstance.mAudioBuffer;

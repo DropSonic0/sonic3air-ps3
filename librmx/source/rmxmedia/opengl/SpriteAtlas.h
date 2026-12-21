@@ -29,6 +29,10 @@ public:
 public:
 	SpriteAtlasBase();
 	~SpriteAtlasBase();
+#if defined(RMX_PLATFORM_PS3)
+	SpriteAtlasBase(const SpriteAtlasBase&) = delete;
+	SpriteAtlasBase& operator=(const SpriteAtlasBase&) = delete;
+#endif
 
 	void clear();
 	bool add(uint32 key, const Vec2i& size);
@@ -61,7 +65,28 @@ protected:
 
 		inline Node() {}
 		inline Node(const Recti& rct) : mRect(rct) {}
+#if !defined(RMX_PLATFORM_PS3)
 		inline Node(const Node& other) = delete;
+		inline Node& operator=(const Node& other) = delete;
+#else
+		inline Node(const Node& other) : mRect(other.mRect), mUsed(other.mUsed)
+		{
+			mChildNode[0] = other.mChildNode[0] ? new Node(*other.mChildNode[0]) : nullptr;
+			mChildNode[1] = other.mChildNode[1] ? new Node(*other.mChildNode[1]) : nullptr;
+		}
+		inline Node& operator=(const Node& other)
+		{
+			if (this != &other)
+			{
+				clear();
+				mRect = other.mRect;
+				mUsed = other.mUsed;
+				mChildNode[0] = other.mChildNode[0] ? new Node(*other.mChildNode[0]) : nullptr;
+				mChildNode[1] = other.mChildNode[1] ? new Node(*other.mChildNode[1]) : nullptr;
+			}
+			return *this;
+		}
+#endif
 		inline Node(Node&& other) noexcept : mChildNode{other.mChildNode[0], other.mChildNode[1]}, mRect(other.mRect), mUsed(other.mUsed) { other.mChildNode[0] = nullptr; other.mChildNode[1] = nullptr; }
 		inline ~Node()  { clear(); }
 
@@ -101,11 +126,18 @@ public:
 public:
 	SpriteAtlas();
 	~SpriteAtlas();
+#if defined(RMX_PLATFORM_PS3)
+	SpriteAtlas(const SpriteAtlas&) = delete;
+	SpriteAtlas& operator=(const SpriteAtlas&) = delete;
+#endif
 
 	void clear();
 	int add(const Bitmap& bmp);
 	int add(const Bitmap& bmp, const Recti& rect);
 	void rebuild();
+#if defined(RMX_PLATFORM_PS3)
+	void flushTextureUpdates();
+#endif
 
 	bool valid(int handle);
 	bool getSprite(int handle, Sprite& sprite);
@@ -121,6 +153,9 @@ private:
 	{
 		Bitmap mBitmap;
 		Texture mTexture;
+#if defined(RMX_PLATFORM_PS3)
+		bool mDirty = false;
+#endif
 	};
 	std::vector<PageData> mPageData;
 };

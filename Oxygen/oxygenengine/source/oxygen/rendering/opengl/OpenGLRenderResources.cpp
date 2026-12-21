@@ -29,6 +29,18 @@ namespace
 		else
 	#endif
 		{
+#if defined(RMX_PLATFORM_PS3)
+			static bool sTextureAllocated = false;
+			if (!sTextureAllocated && lastPattern - firstPattern >= 0x700)
+			{
+				glTexImage2D(GL_TEXTURE_2D, 0, GL_LUMINANCE, 0x40, 0x800, 0, GL_LUMINANCE, GL_UNSIGNED_BYTE, bitmap.getData());
+				sTextureAllocated = true;
+			}
+			else
+			{
+				glTexSubImage2D(GL_TEXTURE_2D, 0, 0, firstPattern, 0x40, (lastPattern - firstPattern + 1), GL_LUMINANCE, GL_UNSIGNED_BYTE, &bitmap[firstPattern * 0x40]);
+			}
+#else
 			// Is it the full image, or at least most of it?
 			if (lastPattern - firstPattern >= 0x700)
 			{
@@ -41,6 +53,7 @@ namespace
 				//  -> There's exactly one patterns per texture row
 				glTexSubImage2D(GL_TEXTURE_2D, 0, 0, firstPattern, 0x40, (lastPattern - firstPattern + 1), GL_LUMINANCE, GL_UNSIGNED_BYTE, &bitmap[firstPattern * 0x40]);
 			}
+#endif
 		}
 	}
 }
@@ -147,7 +160,11 @@ void OpenGLRenderResources::refresh()
 				// Should we merge them?
 				//  -> This means we ignore small gaps between the changes, in order to keep the number of single upload calls lows,
 				//      even if that means re-uploading non-changed data in between the changes as well
+#if defined(RMX_PLATFORM_PS3)
+				if (currentChanges.mFirst - pendingChanges.mLast <= 0x20 || !BufferTexture::supportsBufferTextures())
+#else
 				if (currentChanges.mFirst - pendingChanges.mLast <= 0x20)
+#endif
 				{
 					pendingChanges.mLast = currentChanges.mLast;
 				}
@@ -187,7 +204,12 @@ void OpenGLRenderResources::refresh()
 				continue;
 
 			memcpy(mPlanePatternsData[index], buffer, numPatterns * 2);
+#if defined(RMX_PLATFORM_PS3)
+			const int uploadCount = BufferTexture::supportsBufferTextures() ? numPatterns : 0x1000;
+			mPlanePatternsTexture[index].bufferData(buffer, uploadCount, 1);
+#else
 			mPlanePatternsTexture[index].bufferData(buffer, numPatterns, 1);
+#endif
 		}
 	}
 
@@ -195,6 +217,36 @@ void OpenGLRenderResources::refresh()
 	{
 		const ScrollOffsetsManager& scrollOffsetsManager = mRenderParts.getScrollOffsetsManager();
 
+#if defined(RMX_PLATFORM_PS3)
+		static uint8 sLastH[4][0x200];
+		static bool sValidH[4] = { false, false, false, false };
+		for (int index = 0; index < 4; ++index)
+		{
+			const void* src = scrollOffsetsManager.getScrollOffsetsH(index);
+			if (!sValidH[index] || memcmp(sLastH[index], src, 0x200) != 0)
+			{
+				memcpy(sLastH[index], src, 0x200);
+				sValidH[index] = true;
+				mHScrollOffsetsTexture[index].bufferData(src, 0x100, 1);
+			}
+		}
+
+		if (scrollOffsetsManager.getVerticalScrolling())
+		{
+			static uint8 sLastV[4][0x40];
+			static bool sValidV[4] = { false, false, false, false };
+			for (int index = 0; index < 4; ++index)
+			{
+				const void* src = scrollOffsetsManager.getScrollOffsetsV(index);
+				if (!sValidV[index] || memcmp(sLastV[index], src, 0x40) != 0)
+				{
+					memcpy(sLastV[index], src, 0x40);
+					sValidV[index] = true;
+					mVScrollOffsetsTexture[index].bufferData(src, 0x20, 1);
+				}
+			}
+		}
+#else
 		// Horizontal scroll offsets
 		for (int index = 0; index < 4; ++index)
 		{
@@ -209,6 +261,7 @@ void OpenGLRenderResources::refresh()
 				mVScrollOffsetsTexture[index].bufferData(scrollOffsetsManager.getScrollOffsetsV(index), 0x20, 1);
 			}
 		}
+#endif
 	}
 }
 

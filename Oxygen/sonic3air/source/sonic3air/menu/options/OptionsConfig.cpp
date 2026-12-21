@@ -38,7 +38,11 @@ namespace
 		ConfigBuilder& addOption(std::string_view name, uint32 value)
 		{
 			OptionsConfig::Setting& setting = mOptionsTab.mCategories.back().mSettings.back();
+#if !defined(RMX_PLATFORM_PS3)
 			setting.mOptions.emplace_back(name, value);
+#else
+			setting.mOptions.push_back(OptionsConfig::Setting::Option(name, value));
+#endif
 			return *this;
 		}
 
@@ -46,7 +50,11 @@ namespace
 		{
 			OptionsConfig::Setting& setting = mOptionsTab.mCategories.back().mSettings.back();
 			for (int value = minValue; value <= maxValue; value += step)
+#if !defined(RMX_PLATFORM_PS3)
 				setting.mOptions.emplace_back(std::to_string(value) + postfix, value);
+#else
+				setting.mOptions.push_back(OptionsConfig::Setting::Option(std::to_string(value) + postfix, value));
+#endif
 			return *this;
 		}
 
@@ -74,6 +82,8 @@ void OptionsConfig::buildSystem()
 	ConfigBuilder configBuilder(mSystemOptions);
 
 #if !defined(PLATFORM_VITA)
+
+#if !defined(RMX_PLATFORM_PS3)
 	CATEGORY("Update")
 	{
 		configBuilder.addSetting("Check for updates", option::_CHECK_FOR_UPDATE)
@@ -81,6 +91,7 @@ void OptionsConfig::buildSystem()
 			.addOption("Stable & preview", 1)
 			.addOption("All incl. test builds", 2);
 	}
+#endif
 
 	CATEGORY("Ghost Sync")
 	{
@@ -95,13 +106,14 @@ void OptionsConfig::buildSystem()
 	}
 #endif
 
-#if defined(SUPPORT_IMGUI)
+#if defined(SUPPORT_IMGUI) || defined(RMX_PLATFORM_PS3)
 	CATEGORY("Data Management")
 	{
 		configBuilder.addSetting("Open File Browser", option::_OPEN_FILE_BROWSER);
 	}
 #endif
 
+#if !defined(RMX_PLATFORM_PS3)
 	CATEGORY("More Info")
 	{
 		configBuilder.addSetting("Open Game Homepage", option::_OPEN_HOMEPAGE);
@@ -128,6 +140,8 @@ void OptionsConfig::buildSystem()
 			.addOption("Off", 0)
 			.addOption("On", 1);
 	}
+#endif
+
 }
 
 void OptionsConfig::buildDisplay()
@@ -136,6 +150,7 @@ void OptionsConfig::buildDisplay()
 
 	CATEGORY("General")
 	{
+#if !defined(RMX_PLATFORM_PS3)
 		configBuilder.addSetting("Renderer:", option::RENDERER);
 		const Configuration::RenderMethod highest = Configuration::getHighestSupportedRenderMethod();
 
@@ -150,6 +165,10 @@ void OptionsConfig::buildDisplay()
 		configBuilder.addOption("OpenGL Software", (uint32)Configuration::RenderMethod::OPENGL_SOFT);
 	#endif
 
+#else
+		configBuilder.addSetting("Renderer:", option::RENDERER);
+					configBuilder.addOption("OpenGL Hardware", (uint32)Configuration::RenderMethod::OPENGL_FULL);
+#endif
 		configBuilder.addSetting("Frame Sync:", option::FRAME_SYNC)
 			.addOption("V-Sync Off", 0)
 			.addOption("V-Sync On", 1)
@@ -202,7 +221,7 @@ void OptionsConfig::buildDisplay()
 
 	CATEGORY("Window Mode")
 	{
-	#if !defined(PLATFORM_VITA)
+	#if !defined(PLATFORM_VITA) && !defined(RMX_PLATFORM_PS3)
 	#if defined(PLATFORM_LINUX)
 		// Under Linux, the fullscreen with desktop resolution works better, so that's what we present as option
 		const Configuration::WindowMode borderlessFullscreenMode = Configuration::WindowMode::FULLSCREEN_DESKTOP;
@@ -220,7 +239,7 @@ void OptionsConfig::buildDisplay()
 			.addOption("Fullscreen", (uint32)borderlessFullscreenMode)
 			.addOption("Exclusive Fullscreen", (uint32)Configuration::WindowMode::FULLSCREEN_EXCLUSIVE);
 	#else
-		// These aren't supposed to show up on the Vita
+		// These aren't supposed to show up on Vita / PS3
 		configBuilder.addSetting("Current Screen:", option::WINDOW_MODE)
 			.addOption("Exclusive Fullscreen", 0);
 

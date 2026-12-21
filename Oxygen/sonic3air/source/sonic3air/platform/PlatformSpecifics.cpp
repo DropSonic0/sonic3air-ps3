@@ -9,6 +9,9 @@
 #include "sonic3air/pch.h"
 #include "sonic3air/platform/PlatformSpecifics.h"
 
+#if defined(RMX_PLATFORM_PS3)
+#include "oxygen/platform/PlatformFunctions.h"
+#endif
 #if defined(PLATFORM_VITA)
 	#include <vitasdk.h>
 	#include <vitaGL.h>
@@ -65,7 +68,9 @@ namespace
 
 void PlatformSpecifics::platformStartup()
 {
-#if defined(PLATFORM_VITA)
+#if defined(RMX_PLATFORM_PS3)
+	PlatformFunctions::changeWorkingDirectory(L"/dev_hdd0/game/SONIC3AIR/USRDIR");
+#elif defined(PLATFORM_VITA)
 	scePowerSetArmClockFrequency(444);
 	scePowerSetBusClockFrequency(222);
 	scePowerSetGpuClockFrequency(222);

@@ -15,6 +15,89 @@
 #include "oxygen/helper/Logging.h"
 #include "oxygen/platform/PlatformFunctions.h"
 
+#if defined(RMX_PLATFORM_PS3)
+#include <stdio.h>
+#include <cell/cell_fs.h>
+#include <sysutil/sysutil_common.h>
+
+namespace
+{
+	bool ps3ShouldSkipHddRootDir(const std::string& name)
+	{
+		return name == "game" || name == "home" || name == "exdata";
+	}
+
+	void ps3CollectRomCandidates(const std::string& dir, int depth, bool isHdd, uint64 minSize, uint64 maxSize,
+		int& visited, std::vector<std::string>& outCandidates)
+	{
+		if (depth > 16 || outCandidates.size() >= 32)
+			return;
+
+		int fd;
+		if (cellFsOpendir(dir.c_str(), &fd) != CELL_FS_SUCCEEDED)
+			return;
+
+		CellFsDirent ent;
+		uint64_t nread = 0;
+		while (outCandidates.size() < 32 && cellFsReaddir(fd, &ent, &nread) == CELL_FS_SUCCEEDED && nread > 0)
+		{
+			const std::string name = ent.d_name;
+			if (name == "." || name == "..")
+				continue;
+
+			std::string full = dir;
+			if (full.empty() || full[full.length() - 1] != '/')
+				full += "/";
+			full += name;
+
+			if (ent.d_type == CELL_FS_TYPE_DIRECTORY)
+			{
+				if (isHdd && depth == 0 && ps3ShouldSkipHddRootDir(name))
+					continue;
+
+				ps3CollectRomCandidates(full, depth + 1, isHdd, minSize, maxSize, visited, outCandidates);
+			}
+			else if (ent.d_type == CELL_FS_TYPE_REGULAR)
+			{
+				if ((++visited & 0xff) == 0)
+					cellSysutilCheckCallback();
+
+				CellFsStat st;
+				if (cellFsStat(full.c_str(), &st) == CELL_FS_SUCCEEDED &&
+					(uint64)st.st_size >= minSize && (uint64)st.st_size <= maxSize)
+				{
+					outCandidates.push_back(full);
+				}
+			}
+		}
+		cellFsClosedir(fd);
+	}
+
+	void ps3FindRomCandidates(uint64 romSize, std::vector<std::string>& outCandidates)
+	{
+		const uint64 minSize = (romSize > 0) ? romSize : 0x300000;
+		const uint64 maxSize = (romSize > 0) ? romSize : 0x500000;
+		int visited = 0;
+
+		char usbRoot[32];
+		for (int i = 0; i < 8; ++i)
+		{
+			snprintf(usbRoot, sizeof(usbRoot), "/dev_usb%03d", i);
+			CellFsStat st;
+			if (cellFsStat(usbRoot, &st) != CELL_FS_SUCCEEDED)
+				continue;
+
+			ps3CollectRomCandidates(usbRoot, 0, false, minSize, maxSize, visited, outCandidates);
+		}
+
+		static const char* kHddRoots[] = { "/dev_hdd0", "/dev_hdd1" };
+		for (int i = 0; i < 2; ++i)
+		{
+			ps3CollectRomCandidates(kHddRoots[i], 0, true, minSize, maxSize, visited, outCandidates);
+		}
+	}
+}
+#endif
 
 bool ResourcesCache::loadRom()
 {
@@ -89,9 +172,34 @@ bool ResourcesCache::loadRom()
 	}
 #endif
 
+#if defined(RMX_PLATFORM_PS3)
+	if (!loaded)
+	{
+		RMX_LOG_INFO("Searching for ROM on USB and HDD");
+		std::vector<std::string> candidates;
+		ps3FindRomCandidates(gameProfile.mRomCheck.mSize, candidates);
+		for (size_t i = 0; i < candidates.size(); ++i)
+		{
+			const std::wstring candidatePath = rmx::convertFromUTF8(candidates[i]);
+			if (loadRomFile(candidatePath))
+			{
+				romPath = candidatePath;
+				loaded = true;
+				saveRom = !config.mAppDataPath.empty();
+				break;
+			}
+		}
+	}
+#endif
+
 	// If ROM was still not loaded, it's time to give up now...
 	if (!loaded)
 	{
+#if defined(RMX_PLATFORM_PS3)
+		PlatformFunctions::showMessageBox("Sonic 3 A.I.R.",
+			"Sonic 3 & Knuckles ROM not found.\n"
+			"Copy your ROM (any file name) to a USB drive or the internal HDD and start the game again.");
+#endif
 		return false;
 	}
 
@@ -233,12 +341,9 @@ bool ResourcesCache::applyRomModifications(const GameProfile::RomInfo& romInfo)
 		if (content->size() != mRom.size())
 			return false;
 
-		uint64* ptr = (uint64*)&mRom[0];
-		uint64* diff = (uint64*)&(*content)[0];
-		const size_t count = content->size() / 8;
-		for (size_t i = 0; i < count; ++i)
+		for (size_t i = 0; i < content->size(); ++i)
 		{
-			ptr[i] ^= diff[i];
+			mRom[i] ^= (*content)[i];
 		}
 	}
 

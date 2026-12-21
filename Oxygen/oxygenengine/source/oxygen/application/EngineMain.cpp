@@ -21,6 +21,9 @@
 #include "oxygen/menu/imgui/ImGuiIntegration.h"
 #include "oxygen/menu/devmode/DevModeMainWindow.h"
 #include "oxygen/drawing/opengl/OpenGLDrawer.h"
+#if defined(RMX_PLATFORM_PS3)
+#include "oxygen/drawing/opengl/FixedFunctionDrawer.h"
+#endif
 #include "oxygen/drawing/software/SoftwareDrawer.h"
 #include "oxygen/file/PackedFileProvider.h"
 #include "oxygen/helper/FileHelper.h"
@@ -35,6 +38,11 @@
 #include "oxygen/simulation/LogDisplay.h"
 #include "oxygen/simulation/PersistentData.h"
 #include "oxygen/simulation/Simulation.h"
+
+#if defined(RMX_PLATFORM_PS3)
+#include "oxygen/platform/ps3/Ps3SaveData.h"
+#endif
+
 #if defined(PLATFORM_ANDROID)
 	#include "oxygen/platform/android/AndroidJavaInterface.h"
 #endif
@@ -44,6 +52,9 @@
 	#define LOAD_APP_ICON_PNG
 #endif
 
+#if defined(RMX_PLATFORM_PS3)
+	#define PS3_USE_OPENGL_DRAWER 1
+#endif
 
 struct EngineMain::Internal
 {
@@ -262,6 +273,15 @@ bool EngineMain::startupEngine()
 	// Determine various directory and file paths in config
 	initDirectories();
 
+#if defined(RMX_PLATFORM_PS3)
+	{
+		std::string dir = WString(config.mAppDataPath).toStdString();
+		if (!dir.empty() && dir[dir.size() - 1] == '/')
+			dir.erase(dir.size() - 1);
+		Ps3SaveData::restore(dir);
+	}
+#endif
+
 	// Startup logging
 	{
 		oxygen::Logging::startup(config.mAppDataPath + L"logfile.txt");
@@ -356,6 +376,9 @@ void EngineMain::shutdown()
 
 	mInternal.mModManager.copyModSettingsToConfig();
 	Configuration::instance().saveSettings();
+#if defined(RMX_PLATFORM_PS3)
+	Ps3SaveData::shutdownFlush();
+#endif
 	oxygen::Logging::shutdown();
 }
 
@@ -378,6 +401,8 @@ void EngineMain::initDirectories()
 	#elif defined(PLATFORM_VITA)
 		// Vita
 		config.mAppDataPath = L"ux0:data/sonic3air/savedata/";
+#elif defined(RMX_PLATFORM_PS3)
+		config.mAppDataPath = rmx::convertFromUTF8(Ps3SaveData::getWritableDataDir(ps3_get_usrdir())) + L"/";
 	#elif !defined(PLATFORM_IOS)
 		// Choose app data path
 		{
@@ -489,7 +514,9 @@ bool EngineMain::initConfigAndSettings()
 	if (config.mFailSafeMode)
 	{
 		RMX_LOG_INFO("Using fail-safe mode");
+#if !defined(RMX_PLATFORM_PS3)
 		config.mRenderMethod = Configuration::RenderMethod::SOFTWARE;	// Should already be set actually, but why not play it safe
+#endif
 	}
 	else if (config.mRenderMethod == Configuration::RenderMethod::UNDEFINED)
 	{
@@ -500,7 +527,7 @@ bool EngineMain::initConfigAndSettings()
 	if (config.mRenderMethod > Configuration::getHighestSupportedRenderMethod())
 		config.mRenderMethod = Configuration::getHighestSupportedRenderMethod();
 
-#if defined(PLATFORM_ANDROID) || defined(PLATFORM_IOS) || defined(PLATFORM_VITA)
+#if defined(PLATFORM_ANDROID) || defined(PLATFORM_IOS) || defined(PLATFORM_VITA) || defined(RMX_PLATFORM_PS3)
 	// Use fullscreen, with no borders please
 	//  -> Note that this doesn't work for the web version, if running in mobile browsers - we rely on a window with fixed size (see config.json) there
 	config.mWindowMode = Configuration::WindowMode::FULLSCREEN_EXCLUSIVE;
@@ -783,9 +810,62 @@ bool EngineMain::createWindow()
 		SDL_GetWindowSize(mSDLWindow, &videoConfig.mWindowRect.width, &videoConfig.mWindowRect.height);
 		SDL_ShowCursor(!videoConfig.mHideCursor);
 
+#if defined(RMX_PLATFORM_PS3)
+		if (true)
+#else
 		if (useOpenGL)
+#endif
 		{
 			RMX_LOG_INFO("Creating OpenGL context...");
+		#if defined(RMX_PLATFORM_PS3)
+			#define PSGL_INIT_MODE 1
+		#if PSGL_INIT_MODE == 2
+			psglInit(NULL);
+		#else
+			PSGLinitOptions options;
+			memset(&options, 0, sizeof(options));
+			options.enable = PSGL_INIT_MAX_SPUS | PSGL_INIT_INITIALIZE_SPUS | PSGL_INIT_HOST_MEMORY_SIZE | PSGL_INIT_FIFO_SIZE;
+		#if PSGL_INIT_MODE == 0
+			options.enable |= PSGL_INIT_PERSISTENT_MEMORY_SIZE | PSGL_INIT_TRANSIENT_MEMORY_SIZE;
+		#endif
+			options.maxSPUs = 0;
+			options.initializeSPUs = GL_FALSE;
+			options.persistentMemorySize = 0;
+			options.transientMemorySize = 0;
+			options.errorConsole = 0;
+			options.fifoSize = 2 * 1024 * 1024;
+			options.hostMemorySize = 8 * 1024 * 1024;
+			psglInit(&options);
+		#endif
+
+
+			PSGLdeviceParameters params;
+			memset(&params, 0, sizeof(params));
+			params.enable = PSGL_DEVICE_PARAMETERS_COLOR_FORMAT | PSGL_DEVICE_PARAMETERS_DEPTH_FORMAT | PSGL_DEVICE_PARAMETERS_MULTISAMPLING_MODE | PSGL_DEVICE_PARAMETERS_BUFFERING_MODE | PSGL_DEVICE_PARAMETERS_RESC_ADJUST_ASPECT_RATIO;
+			params.bufferingMode = PSGL_BUFFERING_MODE_TRIPLE;
+			params.colorFormat = GL_ARGB_SCE;
+			params.depthFormat = GL_NONE;
+			params.multisamplingMode = GL_MULTISAMPLING_NONE_SCE;
+			params.enable |= PSGL_DEVICE_PARAMETERS_RESC_RATIO_MODE;
+			params.rescRatioMode = RESC_RATIO_MODE_FULLSCREEN;
+
+			PSGLdevice* device = psglCreateDeviceExtended(&params);
+			RMX_LOG_INFO("PSGL device created: " << (void*)device);
+			PSGLcontext* context = psglCreateContext();
+			RMX_LOG_INFO("PSGL context created: " << (void*)context);
+			psglMakeCurrent(context, device);
+			psglResetCurrentContext();
+
+			if (nullptr != context)
+			{
+				GLuint w = 1280, h = 720;
+				psglGetDeviceDimensions(device, &w, &h);
+				videoConfig.mWindowRect.width = (int)w;
+				videoConfig.mWindowRect.height = (int)h;
+				SDL_SetWindowSize(mSDLWindow, (int)w, (int)h);
+				RMX_LOG_INFO("PSGL context created with resolution " << w << "x" << h);
+			}
+		#else
 			SDL_GLContext context = SDL_GL_CreateContext(mSDLWindow);
 			if (nullptr != context)
 			{
@@ -798,11 +878,39 @@ bool EngineMain::createWindow()
 				config.mRenderMethod = Configuration::RenderMethod::SOFTWARE;
 				// TODO: In this case, the SDL window was created with SDL_WINDOW_OPENGL flag, but that does not seem to be a problem
 			}
+		#endif
 		}
 	}
 
 	// Create drawer depending on render method
 #ifdef RMX_WITH_OPENGL_SUPPORT
+#if defined(RMX_PLATFORM_PS3)
+#if PS3_USE_OPENGL_DRAWER
+	RMX_LOG_INFO("Creating OpenGLDrawer for PS3...");
+	if (!mDrawer.createDrawer<OpenGLDrawer>())
+	{
+		RMX_LOG_INFO("OpenGLDrawer setup failed, trying FixedFunctionDrawer");
+		if (!mDrawer.createDrawer<FixedFunctionDrawer>())
+		{
+			RMX_LOG_INFO("OpenGL drawer setup failed, using software rendering");
+			config.mRenderMethod = Configuration::RenderMethod::SOFTWARE;
+			mDrawer.createDrawer<SoftwareDrawer>();
+		}
+	}
+#else
+	RMX_LOG_INFO("Creating FixedFunctionDrawer for PS3...");
+	if (!mDrawer.createDrawer<FixedFunctionDrawer>())
+	{
+		RMX_LOG_INFO("FixedFunctionDrawer setup failed, trying OpenGLDrawer");
+		if (!mDrawer.createDrawer<OpenGLDrawer>())
+		{
+			RMX_LOG_INFO("OpenGL drawer setup failed, using software rendering");
+			config.mRenderMethod = Configuration::RenderMethod::SOFTWARE;
+			mDrawer.createDrawer<SoftwareDrawer>();
+		}
+	}
+#endif
+#else
 	if (config.mRenderMethod >= Configuration::RenderMethod::OPENGL_SOFT)
 	{
 		if (!mDrawer.createDrawer<OpenGLDrawer>())
@@ -814,10 +922,15 @@ bool EngineMain::createWindow()
 		}
 	}
 	else
-#endif
 	{
 		mDrawer.createDrawer<SoftwareDrawer>();
 	}
+#endif
+#else
+	{
+		mDrawer.createDrawer<SoftwareDrawer>();
+	}
+#endif
 
 	// Tell FTX video manager that everything is okay
 	FTX::Video->setInitialized(videoConfig, mSDLWindow);

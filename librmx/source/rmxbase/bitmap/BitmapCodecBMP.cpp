@@ -64,6 +64,23 @@ namespace rmx
 		if (memcmp(header.signature, "BM", 2) != 0)
 			RETURN(Bitmap::LoadResult::Error::INVALID_FILE);
 
+#if defined(RMX_PLATFORM_PS3)
+		header.fileSize = swapBytes32(header.fileSize);
+		header.creator1 = swapBytes16(header.creator1);
+		header.creator2 = swapBytes16(header.creator2);
+		header.headerSize = swapBytes32(header.headerSize);
+		header.dibHeaderSize = swapBytes32(header.dibHeaderSize);
+		header.width = swapBytes32(header.width);
+		header.height = swapBytes32(header.height);
+		header.numPlanes = swapBytes16(header.numPlanes);
+		header.bpp = swapBytes16(header.bpp);
+		header.compression = swapBytes32(header.compression);
+		header.dataSize = swapBytes32(header.dataSize);
+		header.resolutionX = swapBytes32(header.resolutionX);
+		header.resolutionY = swapBytes32(header.resolutionY);
+		header.numColors = swapBytes32(header.numColors);
+		header.importantColors = swapBytes32(header.importantColors);
+#endif
 		// Size
 		const int width = header.width;
 		const int height = header.height;
@@ -85,10 +102,18 @@ namespace rmx
 
 		// Read and convert palette
 		uint32 palette[256];
-		stream.read(palette, palSize * sizeof(uint32));
+		uint8 palBytes[256 * 4];
+		stream.read(palBytes, palSize * 4);
 		for (int i = 0; i < palSize; ++i)
 		{
-			palette[i] = swapRedBlue(palette[i] | 0xff000000);
+			const uint32 b = palBytes[i * 4 + 0];
+			const uint32 g = palBytes[i * 4 + 1];
+			const uint32 r = palBytes[i * 4 + 2];
+#if defined(RMX_PLATFORM_PS3)
+			palette[i] = 0xff000000 | (r << 16) | (g << 8) | b;
+#else
+			palette[i] = 0xff000000 | (b << 16) | (g << 8) | r;	// ABGR
+#endif
 		}
 
 		// Skip unrecognized parts of the header
@@ -125,13 +150,25 @@ namespace rmx
 					break;
 
 				case 24:
+#if defined(RMX_PLATFORM_PS3)
+				for (int x = 0; x < width; ++x)
+					dataPtr[x] = 0xff000000 | ((uint32)buffer[x * 3 + 2] << 16) | ((uint32)buffer[x * 3 + 1] << 8) | ((uint32)buffer[x * 3 + 0]);
+#else
 					for (int x = 0; x < width; ++x)
 						dataPtr[x] = ((uint32)buffer[x*3] << 16) | ((uint32)buffer[x*3+1] << 8) | ((uint32)buffer[x*3+2]) | 0xff000000;
+#endif
 					break;
 
 				case 32:
 					for (int x = 0; x < width; ++x)
-						dataPtr[x] = swapRedBlue(*(uint32*)&buffer[x*4]);
+				{
+					const uint32 b = buffer[x * 4 + 0], g = buffer[x * 4 + 1], r = buffer[x * 4 + 2], a = buffer[x * 4 + 3];
+#ifdef RMX_BMP_BIG_ENDIAN
+					dataPtr[x] = (a << 24) | (r << 16) | (g << 8) | b;
+#else
+					dataPtr[x] = (a << 24) | (b << 16) | (g << 8) | r;
+#endif
+				}
 					break;
 			}
 			buffer += stride;

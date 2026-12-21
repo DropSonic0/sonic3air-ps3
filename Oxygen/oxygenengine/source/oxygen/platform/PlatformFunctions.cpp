@@ -11,9 +11,17 @@
 #include "oxygen/helper/HighResolutionTimer.h"
 #include "oxygen/helper/Logging.h"
 
+#if !defined(RMX_PLATFORM_PS3)
 #include <thread>
+#endif
 
-#ifdef PLATFORM_WINDOWS
+#if defined(RMX_PLATFORM_PS3)
+#include <stdlib.h>
+#include <unistd.h>
+#include <sys/timer.h>
+#include <sysutil/sysutil_msgdialog.h>
+extern "C" void psglSwap(void);
+#elif defined(PLATFORM_WINDOWS)
 	#include <CleanWindowsInclude.h>
 	#include <shlobj.h>		// For "SHGetKnownFolderPath"
 #elif defined(PLATFORM_LINUX) || defined(PLATFORM_MAC) || defined(PLATFORM_ANDROID) || defined(PLATFORM_SWITCH) || defined(PLATFORM_IOS) || defined(PLATFORM_VITA)
@@ -30,6 +38,42 @@
 
 namespace
 {
+#if defined(RMX_PLATFORM_PS3)
+	struct PS3MsgDialogState
+	{
+		bool mFinished;
+		int mButtonType;
+	};
+
+	static void ps3MsgDialogCallback(int buttonType, void* userData)
+	{
+		PS3MsgDialogState* state = static_cast<PS3MsgDialogState*>(userData);
+		if (state)
+		{
+			state->mButtonType = buttonType;
+			state->mFinished = true;
+		}
+	}
+
+	static PS3MsgDialogState sProgressDialogState;
+	static bool sProgressDialogOpen = false;
+	static int  sProgressDialogPercent = 0;
+	static std::string sProgressDialogText;
+	static bool sProgressDialogHasBar = true;
+
+	static bool sProgressDummyCallbackRegistered = false;
+	static void ps3DummySysutilCallback(uint64_t status, uint64_t param, void* userdata)
+	{
+		(void)status; (void)param; (void)userdata;
+	}
+
+	static void ps3PumpDialog()
+	{
+		cellSysutilCheckCallback();
+		psglSwap();
+	}
+#endif
+
 #ifdef PLATFORM_WINDOWS
 
 	std::wstring getStringRegKey(HKEY hKey, const wchar_t* valueName)
@@ -152,6 +196,7 @@ namespace
 	}
 #endif
 
+#if defined(PLATFORM_WINDOWS) || defined(PLATFORM_LINUX)
 	WString lookForROMFileInSearchPaths(const std::vector<WString>& searchPaths, const WString& localPath)
 	{
 		for (const WString& searchPath : searchPaths)
@@ -168,6 +213,7 @@ namespace
 		}
 		return WString();
 	}
+#endif
 }
 
 
@@ -215,6 +261,7 @@ void PlatformFunctions::preciseDelay(double milliseconds)
 		}
 		#endif
 
+#if !defined(RMX_PLATFORM_PS3)
 		// Is the remaining time rounded down to full milliseconds above the timer granularity?
 		if (sleepTimeLeft >= 1.0)
 		{
@@ -226,6 +273,16 @@ void PlatformFunctions::preciseDelay(double milliseconds)
 			// Yield the thread if below granularity
 			std::this_thread::yield();
 		}
+#else
+		if (sleepTimeLeft >= 1.0)
+		{
+			sys_timer_usleep(static_cast<useconds_t>(sleepTimeLeft * 1000.0));
+		}
+		else
+		{
+			sys_timer_usleep(1);
+		}
+#endif
 	}
 }
 
@@ -275,7 +332,12 @@ double PlatformFunctions::getTimerGranularityMilliseconds()
 
 void PlatformFunctions::changeWorkingDirectory(std::wstring_view executableCallPath)
 {
-#if defined(PLATFORM_WINDOWS)
+#if defined(RMX_PLATFORM_PS3)
+	if (FTX::FileSystem.hasInstance())
+	{
+		FTX::FileSystem->setCurrentDirectory(rmx::convertFromUTF8(ps3_get_usrdir()));
+	}
+#elif defined(PLATFORM_WINDOWS)
 	// Take the working directory from command line if possible
 	const size_t slashPos = executableCallPath.find_last_of(L"/\\");
 	if (slashPos != std::string::npos)
@@ -294,7 +356,7 @@ void PlatformFunctions::changeWorkingDirectory(std::wstring_view executableCallP
 				++pos;
 
 			// Get part as string
-			parts.emplace_back(path.substr(start, pos-start));
+			parts.push_back(path.substr(start, pos - start));
 		}
 
 		for (size_t index = 0; index < parts.size(); ++index)
@@ -355,7 +417,10 @@ void PlatformFunctions::setAppIcon(int iconResource)
 
 std::wstring PlatformFunctions::getAppDataPath()
 {
-#ifdef PLATFORM_WINDOWS
+#if defined(RMX_PLATFORM_PS3)
+	return rmx::convertFromUTF8(ps3_get_usrdir());
+#else
+#if defined(PLATFORM_WINDOWS)
 	PWSTR path = nullptr;
 	if (S_OK == SHGetKnownFolderPath(FOLDERID_RoamingAppData, KF_FLAG_DONT_UNEXPAND | KF_FLAG_CREATE, nullptr, &path))
 	{
@@ -374,6 +439,7 @@ std::wstring PlatformFunctions::getAppDataPath()
 	return mExAppDataPath;
 #endif
 	return L"";
+#endif
 }
 
 std::wstring PlatformFunctions::tryGetSteamRomPath(const std::wstring& romName)
@@ -422,9 +488,122 @@ std::string PlatformFunctions::getCompactSystemTimeString()
 	return buf;
 }
 
+void PlatformFunctions::progressDialogOpen(const std::string& text, bool withProgressBar, bool transparentBackground)
+{
+#if defined(RMX_PLATFORM_PS3)
+
+	if (sProgressDialogOpen)
+		return;
+
+	sProgressDialogState.mFinished = false;
+	sProgressDialogState.mButtonType = CELL_MSGDIALOG_BUTTON_NONE;
+	sProgressDialogPercent = 0;
+	sProgressDialogText = text;
+	sProgressDialogHasBar = withProgressBar;
+
+	if (!sProgressDummyCallbackRegistered)
+	{
+		cellSysutilRegisterCallback(3, ps3DummySysutilCallback, NULL);
+		sProgressDummyCallbackRegistered = true;
+	}
+
+	unsigned int dialogType = CELL_MSGDIALOG_DIALOG_TYPE_NORMAL
+		| CELL_MSGDIALOG_TYPE_BUTTON_TYPE_NONE
+		| CELL_MSGDIALOG_TYPE_DISABLE_CANCEL_ON;
+
+	if (withProgressBar)
+	{
+		dialogType |= CELL_MSGDIALOG_TYPE_PROGRESSBAR_SINGLE;
+	}
+
+	if (transparentBackground)
+	{
+		dialogType |= CELL_MSGDIALOG_TYPE_BG_INVISIBLE;
+	}
+
+	if (cellMsgDialogOpen2(dialogType, text.c_str(), ps3MsgDialogCallback, &sProgressDialogState, nullptr) == 0)
+	{
+		sProgressDialogOpen = true;
+		for (int i = 0; i < 45; ++i)
+		{
+			ps3PumpDialog();
+			sys_timer_usleep(16000);
+		}
+	}
+
+#endif
+}
+
+void PlatformFunctions::progressDialogUpdate(const std::string& text, int percent)
+{
+#if defined(RMX_PLATFORM_PS3)
+
+	if (!sProgressDialogOpen)
+		return;
+
+	if (sProgressDialogHasBar)
+	{
+		if (percent > 100)
+			percent = 100;
+
+		if (text != sProgressDialogText)
+		{
+			cellMsgDialogProgressBarSetMsg(CELL_MSGDIALOG_PROGRESSBAR_INDEX_SINGLE, text.c_str());
+			sProgressDialogText = text;
+		}
+
+		if (percent > sProgressDialogPercent)
+		{
+			cellMsgDialogProgressBarInc(CELL_MSGDIALOG_PROGRESSBAR_INDEX_SINGLE, (unsigned int)(percent - sProgressDialogPercent));
+			sProgressDialogPercent = percent;
+		}
+	}
+	ps3PumpDialog();
+
+#endif
+}
+
+void PlatformFunctions::progressDialogClose()
+{
+#if defined(RMX_PLATFORM_PS3)
+
+	if (!sProgressDialogOpen)
+		return;
+
+	cellMsgDialogAbort();
+	for (int i = 0; i < 30 && !sProgressDialogState.mFinished; ++i)
+	{
+		ps3PumpDialog();
+		sys_timer_usleep(16000);
+	}
+	sProgressDialogOpen = false;
+
+#endif
+}
+
 void PlatformFunctions::showMessageBox(const std::string& caption, const std::string& text)
 {
-#ifdef PLATFORM_WINDOWS
+#if defined(RMX_PLATFORM_PS3)
+
+	progressDialogClose();
+
+	std::string fullMsg = caption.empty() ? text : (caption + "\n\n" + text);
+	PS3MsgDialogState state;
+	state.mFinished = false;
+	state.mButtonType = CELL_MSGDIALOG_BUTTON_NONE;
+
+	unsigned int dialogType = CELL_MSGDIALOG_TYPE_SE_TYPE_ERROR | CELL_MSGDIALOG_TYPE_BUTTON_TYPE_OK | CELL_MSGDIALOG_TYPE_DISABLE_CANCEL_ON;
+	int ret = cellMsgDialogOpen2(dialogType, fullMsg.c_str(), ps3MsgDialogCallback, &state, nullptr);
+	if (ret == 0)
+	{
+		while (!state.mFinished)
+		{
+			ps3PumpDialog();
+			sys_timer_usleep(16000);
+		}
+	}
+
+#elif defined(PLATFORM_WINDOWS)
 
 	MessageBoxA((HWND)FTX::Video->getNativeWindowHandle(), text.c_str(), caption.c_str(), MB_OK | MB_ICONEXCLAMATION);
 
@@ -438,7 +617,68 @@ void PlatformFunctions::showMessageBox(const std::string& caption, const std::st
 
 PlatformFunctions::DialogResult PlatformFunctions::showDialogBox(rmx::ErrorSeverity severity, DialogButtons dialogButtons, const std::string& caption, const std::string& text)
 {
-#ifdef PLATFORM_WINDOWS
+#if defined(RMX_PLATFORM_PS3)
+
+	std::string fullMsg = caption.empty() ? text : (caption + "\n\n" + text);
+	if (dialogButtons == DialogButtons::YES_NO_CANCEL)
+	{
+		fullMsg += "\n\nYes = Retry\nNo = Ignore this error\nO (Back) = Ignore all errors during this session";
+	}
+
+	static PS3MsgDialogState state;
+	state.mFinished = false;
+	state.mButtonType = CELL_MSGDIALOG_BUTTON_NONE;
+
+	unsigned int dialogType = (severity == rmx::ErrorSeverity::ERROR) ? CELL_MSGDIALOG_TYPE_SE_TYPE_ERROR : CELL_MSGDIALOG_TYPE_SE_TYPE_NORMAL;
+	if (dialogButtons == DialogButtons::OK)
+	{
+		dialogType |= CELL_MSGDIALOG_TYPE_BUTTON_TYPE_OK | CELL_MSGDIALOG_TYPE_DISABLE_CANCEL_ON;
+	}
+	else
+	{
+		dialogType |= CELL_MSGDIALOG_TYPE_BUTTON_TYPE_YESNO;
+	}
+
+	int ret = -1;
+	for (int attempt = 0; attempt < 60; ++attempt)
+	{
+		ret = cellMsgDialogOpen2(dialogType, fullMsg.c_str(), ps3MsgDialogCallback, &state, nullptr);
+		if (ret == 0)
+			break;
+
+		ps3PumpDialog();
+		sys_timer_usleep(16000);
+	}
+
+	if (ret == 0)
+	{
+		while (!state.mFinished)
+		{
+			ps3PumpDialog();
+			sys_timer_usleep(16000);
+		}
+
+		for (int i = 0; i < 30; ++i)
+		{
+			ps3PumpDialog();
+			sys_timer_usleep(16000);
+		}
+	}
+
+	if (state.mButtonType == CELL_MSGDIALOG_BUTTON_YES || state.mButtonType == CELL_MSGDIALOG_BUTTON_OK)
+	{
+		return DialogResult::OK;
+	}
+	else if (state.mButtonType == CELL_MSGDIALOG_BUTTON_NO)
+	{
+		return DialogResult::NO;
+	}
+	else
+	{
+		return DialogResult::CANCEL;
+	}
+
+#elif defined(PLATFORM_WINDOWS)
 
 	uint32 type = 0;
 	switch (dialogButtons)

@@ -11,6 +11,9 @@
 
 #pragma once
 
+#if defined(RMX_PLATFORM_PS3)
+#include <vector>
+#endif
 
 // OggLoaderError
 enum class OggLoaderError
@@ -73,6 +76,10 @@ private:
 	ogg_int64_t mVorbisGranulePos = 0;
 	OggLoaderState mAudioState = OggLoaderState::INACTIVE;
 	int mSkipAudioSampleOutput = 0;
+
+#if defined(RMX_PLATFORM_PS3)
+	std::vector<float> mFloatPcm[2];
+#endif
 
 	// Ogg/Vorbis data structures
 	ogg_sync_state   mSyncState;

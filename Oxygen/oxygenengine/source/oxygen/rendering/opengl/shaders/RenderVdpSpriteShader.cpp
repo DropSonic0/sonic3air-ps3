@@ -42,11 +42,16 @@ void RenderVdpSpriteShader::draw(const renderitems::VdpSpriteInfo& spriteInfo, c
 
 	// Bind textures
 	{
+#if defined(RMX_PLATFORM_PS3)
+		mShader.setTexture("PatternCacheTexture", resources.getPatternCacheTexture().getTextureHandle(), GL_TEXTURE_2D);
+		mShader.setTexture("PaletteTexture", resources.getMainPaletteTexture().getHandle(), GL_TEXTURE_2D);
+#else
 		glActiveTexture(GL_TEXTURE0);
 		resources.getPatternCacheTexture().bindTexture();
 
 		glActiveTexture(GL_TEXTURE1);
 		glBindTexture(GL_TEXTURE_2D, resources.getMainPaletteTexture().getHandle());
+#endif
 	}
 
 	// Update uniforms

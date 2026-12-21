@@ -30,6 +30,18 @@ namespace lemon
 	template<> FORCE_INLINE float  OpcodeExecUtils::safeModulo(float a, float b)   { return std::fmod(a, b); }
 	template<> FORCE_INLINE double OpcodeExecUtils::safeModulo(double a, double b) { return std::fmod(a, b); }
 
+#if defined(RMX_PLATFORM_PS3)
+#define LEMON_FAST_READ(_type_, _size_, _slowcall_) \
+	MemoryAccessHandler& handler = controlFlow.getMemoryAccessHandler(); \
+	if (const uint8* p = handler.findFast(address, _size_)) \
+	return (_type_)rmx::readMemoryUnaligned<_type_>(p); \
+	return handler._slowcall_(address);
+#else
+#define LEMON_FAST_READ(_type_, _size_, _slowcall_) \
+	return controlFlow.getMemoryAccessHandler()._slowcall_(address);
+#endif
+
+#if !defined(RMX_PLATFORM_PS3)
 	template<> FORCE_INLINE int8   OpcodeExecUtils::readMemory<int8>  (ControlFlow& controlFlow, uint64 address) { return controlFlow.getMemoryAccessHandler().read8 (address); }
 	template<> FORCE_INLINE int16  OpcodeExecUtils::readMemory<int16> (ControlFlow& controlFlow, uint64 address) { return controlFlow.getMemoryAccessHandler().read16(address); }
 	template<> FORCE_INLINE int32  OpcodeExecUtils::readMemory<int32> (ControlFlow& controlFlow, uint64 address) { return controlFlow.getMemoryAccessHandler().read32(address); }
@@ -38,6 +50,16 @@ namespace lemon
 	template<> FORCE_INLINE uint16 OpcodeExecUtils::readMemory<uint16>(ControlFlow& controlFlow, uint64 address) { return controlFlow.getMemoryAccessHandler().read16(address); }
 	template<> FORCE_INLINE uint32 OpcodeExecUtils::readMemory<uint32>(ControlFlow& controlFlow, uint64 address) { return controlFlow.getMemoryAccessHandler().read32(address); }
 	template<> FORCE_INLINE uint64 OpcodeExecUtils::readMemory<uint64>(ControlFlow& controlFlow, uint64 address) { return controlFlow.getMemoryAccessHandler().read64(address); }
+#else
+	template<> FORCE_INLINE int8   OpcodeExecUtils::readMemory<int8>(ControlFlow& controlFlow, uint64 address)  { LEMON_FAST_READ(uint8, 1, read8) }
+	template<> FORCE_INLINE int16  OpcodeExecUtils::readMemory<int16>(ControlFlow& controlFlow, uint64 address) { LEMON_FAST_READ(uint16, 2, read16) }
+	template<> FORCE_INLINE int32  OpcodeExecUtils::readMemory<int32>(ControlFlow& controlFlow, uint64 address) { LEMON_FAST_READ(uint32, 4, read32) }
+	template<> FORCE_INLINE int64  OpcodeExecUtils::readMemory<int64>(ControlFlow& controlFlow, uint64 address) { LEMON_FAST_READ(uint64, 8, read64) }
+	template<> FORCE_INLINE uint8  OpcodeExecUtils::readMemory<uint8>(ControlFlow& controlFlow, uint64 address) { LEMON_FAST_READ(uint8, 1, read8) }
+	template<> FORCE_INLINE uint16 OpcodeExecUtils::readMemory<uint16>(ControlFlow& controlFlow, uint64 address) { LEMON_FAST_READ(uint16, 2, read16) }
+	template<> FORCE_INLINE uint32 OpcodeExecUtils::readMemory<uint32>(ControlFlow& controlFlow, uint64 address) { LEMON_FAST_READ(uint32, 4, read32) }
+	template<> FORCE_INLINE uint64 OpcodeExecUtils::readMemory<uint64>(ControlFlow& controlFlow, uint64 address) { LEMON_FAST_READ(uint64, 8, read64) }
+#endif
 
 	template<> FORCE_INLINE void OpcodeExecUtils::writeMemory<int8>  (ControlFlow& controlFlow, uint64 address, int8 value)   { return controlFlow.getMemoryAccessHandler().write8 (address, value); }
 	template<> FORCE_INLINE void OpcodeExecUtils::writeMemory<int16> (ControlFlow& controlFlow, uint64 address, int16 value)  { return controlFlow.getMemoryAccessHandler().write16(address, value); }

@@ -9,8 +9,8 @@
 #pragma once
 
 #include <rmxbase.h>
+#if !defined(RMX_PLATFORM_PS3)
 #include <chrono>
-
 
 class LagStopwatch
 {
@@ -29,8 +29,9 @@ private:
 	int mMaximumMilliseconds = 2000;
 	std::chrono::steady_clock::time_point mStartTime;
 };
+#endif
 
-#ifdef OXYGEN_SERVER
+#if defined(OXYGEN_SERVER) && !defined(RMX_PLATFORM_PS3)
 	#define LAG_STOPWATCH(_text_, _maxMs_) LagStopwatch lagStopwatch_##LINE_NUMBER(_text_, _maxMs_)
 #else
 	#define LAG_STOPWATCH(_text_, _maxMs_)

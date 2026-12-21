@@ -12,7 +12,9 @@
 #include "oxygen/application/Configuration.h"
 #include "oxygen/application/EngineMain.h"
 #include "oxygen/drawing/DrawerTexture.h"
-
+#if defined(RMX_PLATFORM_PS3)
+#include "oxygen/helper/S3AirCgShaderFiles.h"
+#endif
 
 // Other platforms than Windows with Visual C++ need to the zlib library dependency into their build separately
 #if defined(PLATFORM_WINDOWS) && defined(_MSC_VER)
@@ -153,6 +155,24 @@ bool FileHelper::loadBitmap(Bitmap& bitmap, const std::wstring& filename, bool s
 
 	bool FileHelper::loadShader(Shader& shader, const std::wstring& filename, const std::string& techname, const std::string& additionalDefines)
 	{
+#if defined(RMX_PLATFORM_PS3)
+		const char* embedded = getEmbeddedCgShaderText(filename.c_str());
+		if (embedded != nullptr)
+		{
+			const std::vector<uint8> content(embedded, embedded + strlen(embedded));
+			if (shader.load(content, techname, additionalDefines))
+			{
+				RMX_LOG_INFO("Loaded embedded Cg shader '" << WString(filename).toStdString() << "'");
+			}
+			else
+			{
+				RMX_ERROR("Shader loading failed for '" << WString(filename).toStdString() << "':\n" << shader.getCompileLog().toStdString(), );
+			}
+			return true;
+		}
+
+		return true;
+#else
 		std::vector<uint8> content;
 	#ifndef PLATFORM_VITA
 		if (!FTX::FileSystem->readFile(filename, content))
@@ -187,6 +207,7 @@ bool FileHelper::loadBitmap(Bitmap& bitmap, const std::wstring& filename, bool s
 			RMX_ERROR("Shader loading failed for '" << WString(filename).toStdString() << "':\n" << shader.getCompileLog().toStdString(), );
 		}
 		return true;
+#endif
 	}
 
 #endif

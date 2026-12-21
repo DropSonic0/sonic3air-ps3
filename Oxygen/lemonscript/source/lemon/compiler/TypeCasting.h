@@ -12,7 +12,61 @@
 #include "lemon/compiler/Operators.h"
 #include "lemon/utility/AnyBaseValue.h"
 
+#if !defined(RMX_PLATFORM_PS3)
 #include <optional>
+#else
+#ifndef _STD_OPTIONAL_DEFINED_PS3_
+#define _STD_OPTIONAL_DEFINED_PS3_
+namespace std {
+    struct nullopt_t {
+        struct init {};
+        explicit constexpr nullopt_t(init) {}
+    };
+    static const nullopt_t nullopt{nullopt_t::init{}};
+
+    template<typename T>
+    class optional {
+    public:
+        optional() : mHasValue(false) {}
+        optional(const nullopt_t&) : mHasValue(false) {}
+        optional(const T& value) : mHasValue(true), mValue(value) {}
+        optional(const optional& other) : mHasValue(other.mHasValue), mValue(other.mValue) {}
+        
+        optional& operator=(const nullopt_t&) {
+            mHasValue = false;
+            return *this;
+        }
+        optional& operator=(const T& value) {
+            mHasValue = true;
+            mValue = value;
+            return *this;
+        }
+        optional& operator=(const optional& other) {
+            if (this != &other) {
+                mHasValue = other.mHasValue;
+                mValue = other.mValue;
+            }
+            return *this;
+        }
+        
+        const T& operator*() const { return mValue; }
+        T& operator*() { return mValue; }
+        const T* operator->() const { return &mValue; }
+        T* operator->() { return &mValue; }
+        
+        operator bool() const { return mHasValue; }
+        bool has_value() const { return mHasValue; }
+        const T& value() const { return mValue; }
+        T& value() { return mValue; }
+        void reset() { mHasValue = false; }
+        
+    private:
+        bool mHasValue;
+        T mValue;
+    };
+}
+#endif
+#endif
 
 
 namespace lemon

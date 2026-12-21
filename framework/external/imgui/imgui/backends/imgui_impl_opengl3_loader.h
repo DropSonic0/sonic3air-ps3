@@ -632,11 +632,15 @@ GL3W_API extern union ImGL3WProcs imgl3wProcs;
 #endif
 
 #ifdef IMGL3W_IMPL
+
+// [PS3 FIX] Los headers de la libc se incluyen FUERA de extern "C".
+// Incluirlos dentro hace que std::abs / std::div queden con linkage "C" (error 339 en SNC).
+#include <stdlib.h>
+#include <stdio.h>      // sscanf() en parse_version()
+
 #ifdef __cplusplus
 extern "C" {
 #endif
-
-#include <stdlib.h>
 
 #define GL3W_ARRAY_SIZE(x)  (sizeof(x) / sizeof((x)[0]))
 
@@ -688,6 +692,12 @@ static GL3WglProc get_proc(const char *proc)
     *(void **)(&res) = dlsym(libgl, proc);
     return res;
 }
+#elif defined(__CELLOS_LV2__)
+// [PS3 FIX] PS3 no tiene dlopen/dlsym (no existe dlfcn.h).
+// Stubs: este loader no se usa en PS3 (PSGL enlaza las funciones GL estaticamente).
+static int open_libgl(void) { return GL3W_ERROR_LIBRARY_OPEN; }
+static void close_libgl(void) { }
+static GL3WglProc get_proc(const char *proc) { (void)proc; return NULL; }
 #else
 #include <dlfcn.h>
 

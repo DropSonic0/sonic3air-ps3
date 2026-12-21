@@ -13,6 +13,10 @@
 
 #ifdef RMX_WITH_OPENGL_SUPPORT
 
+#if defined(RMX_PLATFORM_PS3)
+#include <memory>
+#endif
+
 namespace rmx
 {
 	class Painter
@@ -62,7 +66,11 @@ namespace rmx
 		typedef std::vector<Recti> RectStack;
 		RectStack mScissorStack;
 
+#if !defined(RMX_PLATFORM_PS3)
 		std::map<Font*, OpenGLFontOutput> mFontOutputMap;
+#else
+		std::map<Font*, std::shared_ptr<OpenGLFontOutput>> mFontOutputMap;
+#endif
 	};
 }
 

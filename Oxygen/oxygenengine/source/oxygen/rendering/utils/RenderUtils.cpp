@@ -64,6 +64,26 @@ Recti RenderUtils::getScaleToFillRect(const Recti& frameRect, float aspectRatio)
 
 void RenderUtils::expandPatternDataFromVRAM(uint8* dst, const void* src_)
 {
+#if defined(RMX_PLATFORM_PS3)
+	const uint8* src = (const uint8*)src_;
+	for (uint8 y = 0; y < 8; ++y)
+	{
+		const uint8 b0 = src[0];
+		const uint8 b1 = src[1];
+		const uint8 b2 = src[2];
+		const uint8 b3 = src[3];
+		dst[0] = (b0 >> 4) & 0x0f;
+		dst[1] = (b0 >> 0) & 0x0f;
+		dst[2] = (b1 >> 4) & 0x0f;
+		dst[3] = (b1 >> 0) & 0x0f;
+		dst[4] = (b2 >> 4) & 0x0f;
+		dst[5] = (b2 >> 0) & 0x0f;
+		dst[6] = (b3 >> 4) & 0x0f;
+		dst[7] = (b3 >> 0) & 0x0f;
+		dst += 8;
+		src += 4;
+	}
+#else
 	uint32* src = (uint32*)src_;
 	for (uint8 y = 0; y < 8; ++y)
 	{
@@ -78,10 +98,32 @@ void RenderUtils::expandPatternDataFromVRAM(uint8* dst, const void* src_)
 		dst[7] = (bp >> 16) & 0x0f;
 		dst += 8;
 	}
+#endif
 }
 
 void RenderUtils::expandPatternDataFromROM(uint8* dst, const void* src_)
 {
+#if defined(RMX_PLATFORM_PS3)
+	const uint8* src = (const uint8*)src_;
+	for (uint8 y = 0; y < 8; ++y)
+	{
+		const uint8 b0 = src[0];
+		const uint8 b1 = src[1];
+		const uint8 b2 = src[2];
+		const uint8 b3 = src[3];
+
+		dst[0] = (b0 >> 4) & 0x0f;
+		dst[1] = (b0 >> 0) & 0x0f;
+		dst[2] = (b1 >> 4) & 0x0f;
+		dst[3] = (b1 >> 0) & 0x0f;
+		dst[4] = (b2 >> 4) & 0x0f;
+		dst[5] = (b2 >> 0) & 0x0f;
+		dst[6] = (b3 >> 4) & 0x0f;
+		dst[7] = (b3 >> 0) & 0x0f;
+		dst += 8;
+		src += 4;
+	}
+#else
 	uint32* src = (uint32*)src_;
 	for (uint8 y = 0; y < 8; ++y)
 	{
@@ -96,6 +138,7 @@ void RenderUtils::expandPatternDataFromROM(uint8* dst, const void* src_)
 		dst[7] = (bp >> 24) & 0x0f;
 		dst += 8;
 	}
+#endif
 }
 
 void RenderUtils::expandMultiplePatternDataFromROM(std::vector<PatternPixelContent>& patternBuffer, const uint8* src, uint32 numPatterns)

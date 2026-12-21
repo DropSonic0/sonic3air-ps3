@@ -117,7 +117,11 @@ public:
 
 protected:
 	// An item is our little management struct that includes an object and some additional info needed
+#if defined(RMX_PLATFORM_PS3)
+	struct __attribute__((aligned(16))) Item
+#else
 	struct Item
+#endif
 	{
 		T mObject;
 		bool mIsUsed = false;			// Set if object is currently used
@@ -147,7 +151,11 @@ protected:
 			page.mSize = mPageSize;
 
 			const size_t memorySize = sizeof(Item) * page.mSize;
+#if !defined(RMX_PLATFORM_PS3)
 			page.mItems = static_cast<Item*>(malloc(memorySize));
+#else
+			page.mItems = static_cast<Item*>(memalign(128, memorySize));
+#endif
 
 			// Initialize items
 			for (size_t i = 0; i < page.mSize; ++i)
@@ -210,6 +218,7 @@ protected:
 		return item.mObject;
 	}
 
+#if !defined(RMX_PLATFORM_PS3)
 	template<typename A>
 	T& createObject(A&& a)
 	{
@@ -293,6 +302,61 @@ protected:
 		// Done
 		return item.mObject;
 	}
+#else
+	template<typename A>
+	T& createObject(const A& a)
+	{
+		Item& item = allocItem();
+		new (static_cast<void*>(&item.mObject)) T(const_cast<A&>(a));
+		item.mIsConstructed = true;
+		return item.mObject;
+	}
+
+	template<typename A, typename B>
+	T& createObject(const A& a, const B& b)
+	{
+		Item& item = allocItem();
+		new (static_cast<void*>(&item.mObject)) T(const_cast<A&>(a), const_cast<B&>(b));
+		item.mIsConstructed = true;
+		return item.mObject;
+	}
+
+	template<typename A, typename B, typename C>
+	T& createObject(const A& a, const B& b, const C& c)
+	{
+		Item& item = allocItem();
+		new (static_cast<void*>(&item.mObject)) T(const_cast<A&>(a), const_cast<B&>(b), const_cast<C&>(c));
+		item.mIsConstructed = true;
+		return item.mObject;
+	}
+
+	template<typename A, typename B, typename C, typename D>
+	T& createObject(const A& a, const B& b, const C& c, const D& d)
+	{
+		Item& item = allocItem();
+		new (static_cast<void*>(&item.mObject)) T(const_cast<A&>(a), const_cast<B&>(b), const_cast<C&>(c), const_cast<D&>(d));
+		item.mIsConstructed = true;
+		return item.mObject;
+	}
+
+	template<typename A, typename B, typename C, typename D, typename E>
+	T& createObject(const A& a, const B& b, const C& c, const D& d, const E& e)
+	{
+		Item& item = allocItem();
+		new (static_cast<void*>(&item.mObject)) T(const_cast<A&>(a), const_cast<B&>(b), const_cast<C&>(c), const_cast<D&>(d), const_cast<E&>(e));
+		item.mIsConstructed = true;
+		return item.mObject;
+	}
+
+	template<typename A, typename B, typename C, typename D, typename E, typename F>
+	T& createObject(const A& a, const B& b, const C& c, const D& d, const E& e, const F& f)
+	{
+		Item& item = allocItem();
+		new (static_cast<void*>(&item.mObject)) T(const_cast<A&>(a), const_cast<B&>(b), const_cast<C&>(c), const_cast<D&>(d), const_cast<E&>(e), const_cast<F&>(f));
+		item.mIsConstructed = true;
+		return item.mObject;
+	}
+#endif
 
 	inline void destroyObject(T& object)
 	{

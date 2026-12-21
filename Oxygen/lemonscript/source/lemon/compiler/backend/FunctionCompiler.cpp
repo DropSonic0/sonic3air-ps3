@@ -45,23 +45,41 @@ namespace lemon
 	{
 	public:
 		OpcodeBuilder(FunctionCompiler& functionCompiler) :
+#if !defined(RMX_PLATFORM_PS3)
 			mFunctionCompiler(functionCompiler)
+#else
+			mFunctionCompiler(&functionCompiler)
+#endif
 		{}
 
 		void beginIf()
 		{
+#if !defined(RMX_PLATFORM_PS3)
 			mIfJumpOpcodeIndex = mFunctionCompiler.mOpcodes.size();
 			mFunctionCompiler.addOpcode(Opcode::Type::JUMP_CONDITIONAL);	// Target position must be set afterwards when if block is complete
+#else
+			mIfJumpOpcodeIndex = mFunctionCompiler->mOpcodes.size();
+			mFunctionCompiler->addOpcode(Opcode::Type::JUMP_CONDITIONAL);
+#endif
 		}
 
 		void beginElse()
 		{
 			// Conditional jump to the end of the else-part
+#if !defined(RMX_PLATFORM_PS3)
 			mElseJumpOpcodeIndex = mFunctionCompiler.mOpcodes.size();
 			mFunctionCompiler.addOpcode(Opcode::Type::JUMP);				// Target position must be set afterwards when else block is complete
+#else
+			mElseJumpOpcodeIndex = mFunctionCompiler->mOpcodes.size();
+			mFunctionCompiler->addOpcode(Opcode::Type::JUMP);
+#endif
 
 			// Correct target position of if-jump
+#if !defined(RMX_PLATFORM_PS3)
 			mFunctionCompiler.mOpcodes[mIfJumpOpcodeIndex].mParameter = mFunctionCompiler.mOpcodes.size();
+#else
+			mFunctionCompiler->mOpcodes[mIfJumpOpcodeIndex].mParameter = mFunctionCompiler->mOpcodes.size();
+#endif
 		}
 
 		void endIf()
@@ -70,16 +88,28 @@ namespace lemon
 			const bool hadElsePart = (mElseJumpOpcodeIndex != 0);
 			if (hadElsePart)
 			{
+#if !defined(RMX_PLATFORM_PS3)
 				mFunctionCompiler.mOpcodes[mElseJumpOpcodeIndex].mParameter = mFunctionCompiler.mOpcodes.size();
+#else
+				mFunctionCompiler->mOpcodes[mElseJumpOpcodeIndex].mParameter = mFunctionCompiler->mOpcodes.size();
+#endif
 			}
 			else
 			{
+#if !defined(RMX_PLATFORM_PS3)
 				mFunctionCompiler.mOpcodes[mIfJumpOpcodeIndex].mParameter = mFunctionCompiler.mOpcodes.size();
+#else
+				mFunctionCompiler->mOpcodes[mIfJumpOpcodeIndex].mParameter = mFunctionCompiler->mOpcodes.size();
+#endif
 			}
 		}
 
 	private:
+#if !defined(RMX_PLATFORM_PS3)
 		FunctionCompiler& mFunctionCompiler;
+#else
+		FunctionCompiler* mFunctionCompiler;
+#endif
 		size_t mIfJumpOpcodeIndex = 0;
 		size_t mElseJumpOpcodeIndex = 0;
 	};
@@ -130,8 +160,15 @@ namespace lemon
 		buildOpcodesFromNodes(blockNode, context);
 
 		// Process all jumps to labels
+#if !defined(RMX_PLATFORM_PS3)
 		for (const auto& [key, collectedLabel] : mCollectedLabels)
+#else
+		for (auto it = mCollectedLabels.begin(); it != mCollectedLabels.end(); ++it)
+#endif
 		{
+#if defined(RMX_PLATFORM_PS3)
+			const auto& collectedLabel = it->second;
+#endif
 			for (size_t jumpLocation : collectedLabel.mJumpLocations)
 			{
 				RMX_ASSERT(mOpcodes[jumpLocation].mType == Opcode::Type::JUMP, "Expected JUMP opcode");
@@ -408,7 +445,12 @@ namespace lemon
 					// First evaluate the condition
 					compileTokenTreeToOpcodes(*isn.mConditionToken);
 
+#if !defined(RMX_PLATFORM_PS3)
 					OpcodeBuilder& builder = openOpcodeBuilders.emplace_back(*this);
+#else
+					openOpcodeBuilders.push_back(OpcodeBuilder(*this));
+					OpcodeBuilder& builder = openOpcodeBuilders.back();
+#endif
 					builder.beginIf();
 					{
 						// Compile if-block content

@@ -30,6 +30,8 @@
 #include "oxygen/simulation/LogDisplay.h"
 
 
+
+
 namespace
 {
 	OpenGLDrawerResources& getDrawerResources()
@@ -190,7 +192,11 @@ void OpenGLRenderer::renderGameScreen(const std::vector<Geometry*>& geometries)
 	{
 		const Color color = mRenderParts.getPaletteManager().getBackdropColor();
 		glDepthMask(GL_TRUE);
+#if defined(RMX_PLATFORM_PS3)
+		glClearColor(color.b, color.g, color.r, 0.0f);
+#else
 		glClearColor(color.r, color.g, color.b, 0.0f);
+#endif
 		glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 		glDepthMask(GL_FALSE);
 		glDisable(GL_SCISSOR_TEST);
@@ -293,6 +299,14 @@ void OpenGLRenderer::blurGameScreen()
 
 void OpenGLRenderer::clearFullscreenBuffer(Framebuffer& buffer)
 {
+#if defined(RMX_PLATFORM_PS3)
+	glBindFramebuffer(GL_FRAMEBUFFER, buffer.getHandle());
+	glViewport(0, 0, mGameResolution.x, mGameResolution.y);
+	glClear(GL_COLOR_BUFFER_BIT);
+
+	glBindFramebuffer(GL_FRAMEBUFFER, 0);
+	glViewport(0, 0, FTX::screenWidth(), FTX::screenHeight());
+#else
 	// Save current frame buffer and viewport
 	GLint previousFramebuffer = 0;
 	GLint previousViewport[4];
@@ -300,19 +314,30 @@ void OpenGLRenderer::clearFullscreenBuffer(Framebuffer& buffer)
 	glGetIntegerv(GL_VIEWPORT, previousViewport);
 
 	// Now for the actual clearing
-	{
 		glBindFramebuffer(GL_FRAMEBUFFER, buffer.getHandle());
 		glViewport(0, 0, mGameResolution.x, mGameResolution.y);
 		glClear(GL_COLOR_BUFFER_BIT);
-	}
 
 	// Restore frame buffer and viewport
 	glBindFramebuffer(GL_FRAMEBUFFER, previousFramebuffer);
 	glViewport(previousViewport[0], previousViewport[1], previousViewport[2], previousViewport[3]);
+#endif
 }
 
 void OpenGLRenderer::clearFullscreenBuffers(Framebuffer& buffer1, Framebuffer& buffer2)
 {
+#if defined(RMX_PLATFORM_PS3)
+	glBindFramebuffer(GL_FRAMEBUFFER, buffer1.getHandle());
+	glViewport(0, 0, mGameResolution.x, mGameResolution.y);
+	glClear(GL_COLOR_BUFFER_BIT);
+
+	glBindFramebuffer(GL_FRAMEBUFFER, buffer2.getHandle());
+	glViewport(0, 0, mGameResolution.x, mGameResolution.y);
+	glClear(GL_COLOR_BUFFER_BIT);
+
+	glBindFramebuffer(GL_FRAMEBUFFER, 0);
+	glViewport(0, 0, FTX::screenWidth(), FTX::screenHeight());
+#else
 	// Save current frame buffer and viewport
 	GLint previousFramebuffer = 0;
 	GLint previousViewport[4];
@@ -334,6 +359,7 @@ void OpenGLRenderer::clearFullscreenBuffers(Framebuffer& buffer1, Framebuffer& b
 	// Restore frame buffer and viewport
 	glBindFramebuffer(GL_FRAMEBUFFER, previousFramebuffer);
 	glViewport(previousViewport[0], previousViewport[1], previousViewport[2], previousViewport[3]);
+#endif
 }
 
 void OpenGLRenderer::internalRefresh()
@@ -537,8 +563,12 @@ void OpenGLRenderer::renderGeometry(const Geometry& geometry)
 
 void OpenGLRenderer::copyGameScreenToProcessingBuffer()
 {
+#if defined(RMX_PLATFORM_PS3)
+	const GLint oldFramebufferHandle = (GLint)(mIsRenderingToProcessingBuffer ? mProcessingBuffer.getHandle() : mGameScreenBuffer.getHandle());
+#else
 	GLint oldFramebufferHandle = 0;
 	glGetIntegerv(GL_FRAMEBUFFER_BINDING, &oldFramebufferHandle);
+#endif
 
 	glBindFramebuffer(GL_FRAMEBUFFER, mProcessingBuffer.getHandle());
 	glViewport(0, 0, mGameResolution.x, mGameResolution.y);

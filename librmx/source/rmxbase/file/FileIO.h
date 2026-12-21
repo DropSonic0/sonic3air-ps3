@@ -25,7 +25,11 @@ namespace rmx
 			size_t mSize = 0;
 		};
 
+#if defined(RMX_PLATFORM_PS3)
+		static int mLastErrorCode;
+#else
 		static inline std::error_code mLastErrorCode;
+#endif
 
 	public:
 		static bool exists(std::wstring_view path);

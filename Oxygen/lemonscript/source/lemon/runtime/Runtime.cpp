@@ -14,6 +14,9 @@
 #include "lemon/program/StringRef.h"
 #include "lemon/program/function/NativeFunction.h"
 
+#if defined(RMX_PLATFORM_PS3)
+#include "lemon/runtime/RuntimeRealtime.h"
+#endif
 
 namespace lemon
 {
@@ -283,7 +286,11 @@ namespace lemon
 	{
 		if (mSelectedControlFlow->mLocalVariablesSize + runtimeFunction.mFunction->mLocalVariablesByID.size() > ControlFlow::VAR_STACK_LIMIT)
 		{
+#if !defined(RMX_PLATFORM_PS3)
 			throw std::runtime_error("Reached var stack limit, possibly due to recursive function calls");
+#else
+			RMX_ERROR("Reached var stack limit, possibly due to recursive function calls", return);
+#endif
 		}
 
 		// Push new state to call stack
@@ -310,7 +317,20 @@ namespace lemon
 			{
 				// Directly execute it
 				const NativeFunction& func = function.as<NativeFunction>();
+#if defined(RMX_PLATFORM_PS3)
+				if (gLemonProfile)
+				{
+					const uint64 nativeStart = nativeProfNow();
 				func.execute(NativeFunction::Context(*mSelectedControlFlow));
+					nativeProfRecord(function, nativeProfNow() - nativeStart);
+				}
+				else
+				{
+					func.execute(NativeFunction::Context(*mSelectedControlFlow));
+				}
+#else
+				func.execute(NativeFunction::Context(*mSelectedControlFlow));
+#endif
 				break;
 			}
 		}
@@ -446,6 +466,10 @@ namespace lemon
 		mActiveControlFlow = mSelectedControlFlow;
 		mCurrentOpcodePtr = &context.mOpcode;
 
+#if defined(RMX_PLATFORM_PS3)
+	PROF_GUARD(result.mStepsExecuted);
+#endif
+
 		// Outer loop
 		//  -> Gets restarted whenever the currently running function changes
 		//  -> Gets exited only by a stop signal or a return
@@ -453,6 +477,10 @@ namespace lemon
 		while (!mReceivedStopSignal)
 		{
 			ControlFlow::State& state = mSelectedControlFlow->mCallStack.back();
+
+#if defined(RMX_PLATFORM_PS3)
+		PROF_SWITCH(state.mRuntimeFunction, result.mStepsExecuted);
+#endif
 
 		#ifdef DEBUG
 			// Reached the end already?
@@ -490,15 +518,27 @@ namespace lemon
 					// Optimization: Do multiple opcodes in a row without overheads if possible
 					if (context.mOpcode->mSuccessiveHandledOpcodes >= 4)
 					{
+#if defined(RMX_PLATFORM_PS3)
+					PROF_OP(context.mOpcode->mOpcodeType);
+#endif
 						(*context.mOpcode->mExecFunc)(context);
 						context.mOpcode = context.mOpcode->mNext;
 
+#if defined(RMX_PLATFORM_PS3)
+					PROF_OP(context.mOpcode->mOpcodeType);
+#endif
 						(*context.mOpcode->mExecFunc)(context);
 						context.mOpcode = context.mOpcode->mNext;
 
+#if defined(RMX_PLATFORM_PS3)
+					PROF_OP(context.mOpcode->mOpcodeType);
+#endif
 						(*context.mOpcode->mExecFunc)(context);
 						context.mOpcode = context.mOpcode->mNext;
 
+#if defined(RMX_PLATFORM_PS3)
+					PROF_OP(context.mOpcode->mOpcodeType);
+#endif
 						(*context.mOpcode->mExecFunc)(context);
 						context.mOpcode = context.mOpcode->mNext;
 
@@ -506,6 +546,9 @@ namespace lemon
 					}
 					else
 					{
+#if defined(RMX_PLATFORM_PS3)
+					PROF_OP(context.mOpcode->mOpcodeType);
+#endif
 						(*context.mOpcode->mExecFunc)(context);
 						context.mOpcode = context.mOpcode->mNext;
 
@@ -513,6 +556,9 @@ namespace lemon
 					}
 				}
 
+#if defined(RMX_PLATFORM_PS3)
+			PROF_OP(context.mOpcode->mOpcodeType);
+#endif
 				switch (context.mOpcode->mOpcodeType)
 				{
 					case Opcode::Type::JUMP_CONDITIONAL:
@@ -530,7 +576,11 @@ namespace lemon
 
 					case Opcode::Type::JUMP:
 					{
+#if !defined(RMX_PLATFORM_PS3)
 						state.mProgramCounter = reinterpret_cast<const uint8*>(context.mOpcode->getParameter<uint64>());
+#else
+						state.mProgramCounter = context.mOpcode->getParameter<const uint8*>();
+#endif
 
 						// Check if steps limit is reached (this usually means the limit was exceeded already, but that's okay)
 						//  -> This is needed to prevent endless loops
@@ -551,7 +601,11 @@ namespace lemon
 						if (mSelectedControlFlow->mValueStackPtr[-1] == 0)
 						{
 							--mSelectedControlFlow->mValueStackPtr;
+#if !defined(RMX_PLATFORM_PS3)
 							context.mOpcode = reinterpret_cast<const RuntimeOpcode*>(context.mOpcode->getParameter<uint64>());
+#else
+							context.mOpcode = context.mOpcode->getParameter<const RuntimeOpcode*>();
+#endif
 						}
 						else
 						{
@@ -563,8 +617,20 @@ namespace lemon
 						break;
 					}
 
+
 					case Opcode::Type::CALL:
 					{
+#if defined(RMX_PLATFORM_PS3)
+						if (context.mOpcode->mFlags.isSet(RuntimeOpcode::Flag::FAST_PATH))
+							{
+							Program::FastCallFunc fastFunc = context.mOpcode->getParameter<Program::FastCallFunc>();
+							fastFunc(*mSelectedControlFlow);
+							++result.mStepsExecuted;
+							context.mOpcode = context.mOpcode->mNext;
+							 break;
+							 }
+#endif
+
 						state.mProgramCounter = (uint8*)context.mOpcode->mNext;
 						const uint64 callTarget = context.mOpcode->getParameter<uint64>();
 						++result.mStepsExecuted;
@@ -650,7 +716,11 @@ namespace lemon
 					}
 
 					default:
+#if !defined(RMX_PLATFORM_PS3)
 						throw std::runtime_error("Unhandled opcode");
+#else
+				RMX_ERROR("Unhandled opcode", break);
+#endif
 				}
 			}
 		}
@@ -687,6 +757,26 @@ namespace lemon
 			RuntimeFunction* runtimeFunction = getRuntimeFunctionBySignature(callTarget, baseCallIndex);
 			if (nullptr != runtimeFunction)
 			{
+#if defined(RMX_PLATFORM_PS3)
+				if (nullptr != mProgram)
+				{
+					const ScriptFunction* scriptFunc = runtimeFunction->mFunction;
+					Program::FastCallFunc fastFunc = mProgram->getFastCall(scriptFunc->getName().getHash(), scriptFunc->getParameters().size());
+					if (nullptr != fastFunc)
+					{
+						// Only use fast path if this is the base/vanilla implementation, so mods that override the function are never bypassed
+						const auto itSig = mRuntimeFunctionsBySignature.find(callTarget);
+						const bool isBaseFunction = (itSig != mRuntimeFunctionsBySignature.end() && runtimeFunction == itSig->second.back());
+						if (isBaseFunction)
+						{
+							runtimeOpcodeMutable.setParameter(fastFunc);
+							runtimeOpcodeMutable.mFlags.set(RuntimeOpcode::Flag::FAST_PATH);
+							fastFunc(*mSelectedControlFlow);
+							return runtimeFunction->mFunction;
+						}
+					}
+				}
+#endif
 				// Create a shortcut for next time
 				runtimeOpcodeMutable.setParameter(runtimeFunction);
 				runtimeOpcodeMutable.mFlags.set(RuntimeOpcode::Flag::CALL_TARGET_RUNTIME_FUNC);
@@ -960,3 +1050,11 @@ namespace lemon
 	}
 
 }
+
+#if defined(RMX_PLATFORM_PS3)
+namespace lemon
+{
+	ControlFlow* Runtime::mActiveControlFlow = nullptr;
+	const Environment* Runtime::mActiveEnvironment = nullptr;
+}
+#endif

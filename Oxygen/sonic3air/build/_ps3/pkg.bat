@@ -1,0 +1,1 @@
+psn_package_npdrm.exe package.conf SONIC3AIR

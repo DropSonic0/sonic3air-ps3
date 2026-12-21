@@ -66,8 +66,13 @@ namespace lemon
 	private:
 		detail::FlyweightStringManager::Entry* mEntry = nullptr;
 
+#if !defined(RMX_PLATFORM_PS3)
 		inline static detail::FlyweightStringManager mManager;
 		inline static std::string_view EMPTY_STRING_VIEW;
+#else
+		static detail::FlyweightStringManager mManager;
+		static std::string_view EMPTY_STRING_VIEW;
+#endif
 	};
 
 

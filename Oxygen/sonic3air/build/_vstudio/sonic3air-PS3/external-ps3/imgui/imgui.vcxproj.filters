@@ -1,0 +1,10 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="12.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <ClCompile Include="..\..\..\..\..\..\..\framework\external\imgui\imgui\backends\imgui_impl_opengl3.cpp" />
+    <ClCompile Include="..\..\..\..\..\..\..\framework\external\imgui\imgui\imgui.cpp" />
+    <ClCompile Include="..\..\..\..\..\..\..\framework\external\imgui\imgui\imgui_draw.cpp" />
+    <ClCompile Include="..\..\..\..\..\..\..\framework\external\imgui\imgui\imgui_tables.cpp" />
+    <ClCompile Include="..\..\..\..\..\..\..\framework\external\imgui\imgui\imgui_widgets.cpp" />
+  </ItemGroup>
+</Project>

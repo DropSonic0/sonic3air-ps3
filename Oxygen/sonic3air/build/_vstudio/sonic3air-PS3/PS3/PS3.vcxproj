@@ -1,0 +1,418 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" ToolsVersion="12.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Debug|PS3">
+      <Configuration>Debug</Configuration>
+      <Platform>PS3</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|PS3">
+      <Configuration>Release</Configuration>
+      <Platform>PS3</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <VCTargetsPath Condition="'$(VCTargetsPath12)' != '' and '$(VSVersion)' == '' and '$(VisualStudioVersion)' == ''">$(VCTargetsPath12)</VCTargetsPath>
+    <ProjectGuid>{04037ACB-E50F-4D07-9DE4-BBBC3B3F192A}</ProjectGuid>
+    <ProjectName>sonic3air</ProjectName>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|PS3'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <PlatformToolset>SNC</PlatformToolset>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|PS3'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <PlatformToolset>SNC</PlatformToolset>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <PropertyGroup Condition="'$(DebuggerFlavor)'=='PS3Debugger'" Label="OverrideDebuggerDefaults">
+    <!--LocalDebuggerCommand>$(TargetPath)</LocalDebuggerCommand-->
+    <!--LocalDebuggerCommandArguments></LocalDebuggerCommandArguments-->
+    <!--LocalDebuggerCommandLine>-r -e -m</LocalDebuggerCommandLine-->
+    <!--LocalRunCommandLine>-r</LocalRunCommandLine-->
+    <!--LocalTunerCommandLine></LocalTunerCommandLine-->
+    <!--LocalDebuggerFileServingDirectory>$(ProjectDir)</LocalDebuggerFileServingDirectory-->
+    <!--LocalDebuggerHomeDirectory>$(ProjectDir)</LocalDebuggerHomeDirectory-->
+    <!--LocalDebuggerProjectFile></LocalDebuggerProjectFile-->
+    <!--LocalDebuggerResetType>Soft</LocalDebuggerResetType-->
+    <!--LocalDebuggerClearTty>False</LocalDebuggerClearTty-->
+  </PropertyGroup>
+  <ImportGroup Label="ExtensionSettings">
+  </ImportGroup>
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Debug|PS3'">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <PropertyGroup Label="UserMacros" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|PS3'">
+    <TargetExt>.elf</TargetExt>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">
+    <TargetExt>.elf</TargetExt>
+  </PropertyGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|PS3'">
+    <ClCompile>
+      <PreprocessorDefinitions>PPU;__CELLOS_LV2__;__ppc__;__PPU__;RMX_PLATFORM_PS3;RMX_NO_GLEW;RMX_NO_IMGUI;USE_GLES;IMGUI_DISABLE_DEFAULT_SHELL_FUNCTIONS;JSONCPP_NO_LOCALE_SUPPORT;JSON_USE_EXCEPTION=0;_DEBUG;__CELL_ASSERT__;MAXPATHLEN=256;_CRT_SECURE_NO_WARNINGS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <CppLanguageStd>Cpp11</CppLanguageStd>
+      <AdditionalIncludeDirectories>..\..\..\..\..\..\framework\external\ps3\bearssl\inc;..\..\..\..\..\..\librmx\source;..\..\..\..\..\..\framework\external\ps3\zlib;..\..\..\..\..\..\librmx\source\rmxmedia\_glew;..\..\..\..\..\lemonscript\source;..\..\..\..\..\oxygenengine\source;..\..\..\..\source;..\..\..\..\..\..\framework\external\ps3\tremor\include;..\..\..\..\..\..\framework\external\ps3\libogg\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ClCompile>
+    <Link>
+      <OutputFormat>ELFFile</OutputFormat>
+      <AdditionalDependencies>bearssl.a;oxygen-ps3.a;oxygen_netcore-ps3.a;imgui.a;rmxmedia.a;rmxext_oggvorbis.a;lemonscript-ps3.a;rmxbase.a;libivorbis.a;libogg.a;zlib.a;libPSGLU.a;libPSGLFX.a;libPSGL.a;libPSGLcgc.a;libdbgfont.a;libcgc.a;libgcm_cmd.a;libgcm_sys_stub.a;libresc_stub.a;libsysutil_game_stub.a;libsysutil_stub.a;libsysmodule_stub.a;libio_stub.a;libaudio_stub.a;libnetctl_stub.a;libnet_stub.a;libcs.a;libsn.a;libstdc++.a;libpthread.a;libm.a;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalLibraryDirectories>C:\usr\local\cell\target\ppu\lib\PSGL\RSX\ultra-opt;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <GenerateSnMapFile>FullMapFile</GenerateSnMapFile>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">
+    <ClCompile>
+      <PreprocessorDefinitions>PPU;__CELLOS_LV2__;__ppc__;__PPU__;RMX_PLATFORM_PS3;RMX_NO_GLEW;RMX_NO_IMGUI;USE_GLES;IMGUI_DISABLE_DEFAULT_SHELL_FUNCTIONS;JSONCPP_NO_LOCALE_SUPPORT;JSON_USE_EXCEPTION=0;_NDEBUG;__CELL_ASSERT__;MAXPATHLEN=256;_CRT_SECURE_NO_WARNINGS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <OptimizationLevel>Level2</OptimizationLevel>
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <CppLanguageStd>Cpp11</CppLanguageStd>
+      <AdditionalIncludeDirectories>..\..\..\..\..\..\framework\external\ps3\bearssl\inc;..\..\..\..\..\..\librmx\source;..\..\..\..\..\..\framework\external\ps3\zlib;..\..\..\..\..\..\librmx\source\rmxmedia\_glew;..\..\..\..\..\lemonscript\source;..\..\..\..\..\oxygenengine\source;..\..\..\..\source;..\..\..\..\..\..\framework\external\ps3\tremor\include;..\..\..\..\..\..\framework\external\ps3\libogg\include;..\SPU;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalOptions>-O3 %(AdditionalOptions)</AdditionalOptions>
+    </ClCompile>
+    <Link>
+      <OutputFormat>ELFFile</OutputFormat>
+      <AdditionalDependencies>bearssl.a;oxygen-ps3.a;oxygen_netcore-ps3.a;imgui.a;rmxmedia.a;rmxext_oggvorbis.a;lemonscript-ps3.a;rmxbase.a;libivorbis.a;libogg.a;zlib.a;libPSGLU.a;libPSGLFX.a;libPSGL.a;libPSGLcgc.a;libdbgfont.a;libcgc.a;libgcm_cmd.a;libgcm_sys_stub.a;libresc_stub.a;libsysutil_game_stub.a;libsysutil_stub.a;libsysutil_userinfo_stub.a;libsysmodule_stub.a;libio_stub.a;libaudio_stub.a;libnetctl_stub.a;libnet_stub.a;libcs.a;libsn.a;libstdc++.a;libpthread.a;libm.a;$(OutDir)Shader_SPU.ppu.o;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalLibraryDirectories>C:\usr\local\cell\target\ppu\lib\PSGL\RSX\ultra-opt;..\PS3_Release;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <GenerateSnMapFile>None</GenerateSnMapFile>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemGroup>
+    <ClCompile Include="..\..\..\..\source\sonic3air\ConfigurationImpl.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">NotUsing</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">
+      </PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">false</PchOverride>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\source\sonic3air\EngineDelegate.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">NotUsing</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">
+      </PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">false</PchOverride>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\source\sonic3air\EngineDelegateBase.cpp" />
+    <ClCompile Include="..\..\..\..\source\sonic3air\EngineDelegateMods.cpp" />
+    <ClCompile Include="..\..\..\..\source\sonic3air\Game.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">NotUsing</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">
+      </PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">false</PchOverride>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\source\sonic3air\menu\Ps3FileBrowser.cpp" />
+    <ClCompile Include="..\..\..\..\source\sonic3air\_nativized\NativizedCode.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">NotUsing</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">
+      </PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">false</PchOverride>
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">false</ExcludedFromBuild>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\source\sonic3air\audio\AudioOut.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">NotUsing</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">
+      </PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">false</PchOverride>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\source\sonic3air\audio\CustomAudioMixer.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">NotUsing</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">
+      </PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">false</PchOverride>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\source\sonic3air\audio\RemasteredMusicDownload.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">NotUsing</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">
+      </PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">false</PchOverride>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\source\sonic3air\client\GameClient.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">NotUsing</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">
+      </PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">false</PchOverride>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\source\sonic3air\client\GhostSync.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">NotUsing</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">
+      </PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">false</PchOverride>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\source\sonic3air\client\UpdateCheck.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">NotUsing</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">
+      </PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">false</PchOverride>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\source\sonic3air\client\crowdcontrol\CrowdControlClient.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">NotUsing</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">
+      </PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">false</PchOverride>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\source\sonic3air\data\PlayerProgress.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">NotUsing</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">
+      </PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">false</PchOverride>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\source\sonic3air\data\PlayerRecorder.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">NotUsing</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">
+      </PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">false</PchOverride>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\source\sonic3air\data\SharedDatabase.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">NotUsing</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">
+      </PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">false</PchOverride>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\source\sonic3air\data\TimeAttackData.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">NotUsing</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">
+      </PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">false</PchOverride>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\source\sonic3air\generator\ResourceScriptGenerator.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">NotUsing</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">
+      </PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">false</PchOverride>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\source\sonic3air\helper\BlueSpheresRendering.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">NotUsing</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">
+      </PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">false</PchOverride>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\source\sonic3air\helper\CommandForwarder.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">NotUsing</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">
+      </PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">false</PchOverride>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\source\sonic3air\helper\DiscordIntegration.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">NotUsing</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">
+      </PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">false</PchOverride>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\source\sonic3air\helper\DrawingUtils.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">NotUsing</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">
+      </PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">false</PchOverride>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\source\sonic3air\helper\GameUtils.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">NotUsing</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">
+      </PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">false</PchOverride>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\source\sonic3air\helper\PackageBuilder.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">NotUsing</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">
+      </PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">false</PchOverride>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\source\sonic3air\main.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">NotUsing</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">
+      </PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">false</PchOverride>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\source\sonic3air\menu\ExtrasMenu.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">NotUsing</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">
+      </PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">false</PchOverride>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\source\sonic3air\menu\GameApp.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">NotUsing</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">
+      </PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">false</PchOverride>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\source\sonic3air\menu\GameMenuBase.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">NotUsing</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">
+      </PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">false</PchOverride>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\source\sonic3air\menu\GameMenuManager.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">NotUsing</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">
+      </PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">false</PchOverride>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\source\sonic3air\menu\MainMenu.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">NotUsing</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">
+      </PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">false</PchOverride>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\source\sonic3air\menu\MenuBackground.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">NotUsing</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">
+      </PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">false</PchOverride>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\source\sonic3air\menu\PauseMenu.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">NotUsing</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">
+      </PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">false</PchOverride>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\source\sonic3air\menu\SharedResources.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">NotUsing</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">
+      </PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">false</PchOverride>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\source\sonic3air\menu\TimeAttackMenu.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">NotUsing</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">
+      </PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">false</PchOverride>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\source\sonic3air\menu\TimeAttackResultsMenu.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">NotUsing</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">
+      </PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">false</PchOverride>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\source\sonic3air\menu\context\ApplicationContextMenu.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">NotUsing</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">
+      </PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">false</PchOverride>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\source\sonic3air\menu\entries\GeneralMenuEntries.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">NotUsing</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">
+      </PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">false</PchOverride>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\source\sonic3air\menu\helper\GameMenuControlsDisplay.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">NotUsing</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">
+      </PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">false</PchOverride>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\source\sonic3air\menu\helper\GameMenuScrolling.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">NotUsing</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">
+      </PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">false</PchOverride>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\source\sonic3air\menu\mods\ModsMenu.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">NotUsing</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">
+      </PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">false</PchOverride>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\source\sonic3air\menu\mods\ModsMenuEntries.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">NotUsing</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">
+      </PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">false</PchOverride>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\source\sonic3air\menu\mods\ModsStartPage.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">NotUsing</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">
+      </PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">false</PchOverride>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\source\sonic3air\menu\options\ControllerSetupMenu.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">NotUsing</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">
+      </PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">false</PchOverride>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\source\sonic3air\menu\options\OptionsConfig.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">NotUsing</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">
+      </PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">false</PchOverride>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\source\sonic3air\menu\options\OptionsEntry.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">NotUsing</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">
+      </PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">false</PchOverride>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\source\sonic3air\menu\options\OptionsMenu.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">NotUsing</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">
+      </PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">false</PchOverride>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\source\sonic3air\menu\options\OptionsMenuEntries.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">NotUsing</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">
+      </PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">false</PchOverride>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\source\sonic3air\menu\overlays\SecretUnlockedWindow.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">NotUsing</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">
+      </PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">false</PchOverride>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\source\sonic3air\menu\overlays\SkippableCutsceneWindow.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">NotUsing</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">
+      </PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">false</PchOverride>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\source\sonic3air\pch.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">NotUsing</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">
+      </PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">false</PchOverride>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\source\sonic3air\platform\PlatformSpecifics.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">NotUsing</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">
+      </PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">false</PchOverride>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\source\sonic3air\resources\DynamicSprites.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">NotUsing</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">
+      </PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">false</PchOverride>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\source\sonic3air\scriptimpl\ScriptImplementations.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">NotUsing</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">
+      </PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">false</PchOverride>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="..\..\..\..\source\sonic3air\client\GhostSync.h" />
+    <ClInclude Include="..\..\..\..\source\sonic3air\Game.h" />
+    <ClInclude Include="..\..\..\..\source\sonic3air\menu\ExtrasMenu.h" />
+    <ClInclude Include="..\..\..\..\source\sonic3air\menu\GameApp.h" />
+    <ClInclude Include="..\..\..\..\source\sonic3air\menu\GameMenuBase.h" />
+    <ClInclude Include="..\..\..\..\source\sonic3air\menu\GameMenuManager.h" />
+    <ClInclude Include="..\..\..\..\source\sonic3air\menu\MainMenu.h" />
+    <ClInclude Include="..\..\..\..\source\sonic3air\menu\MenuBackground.h" />
+    <ClInclude Include="..\..\..\..\source\sonic3air\menu\options\OptionsMenu.h" />
+    <ClInclude Include="..\..\..\..\source\sonic3air\menu\PauseMenu.h" />
+    <ClInclude Include="..\..\..\..\source\sonic3air\menu\Ps3FileBrowser.h" />
+    <ClInclude Include="..\..\..\..\source\sonic3air\menu\SharedResources.h" />
+    <ClInclude Include="..\..\..\..\source\sonic3air\menu\TimeAttackMenu.h" />
+    <ClInclude Include="..\..\..\..\source\sonic3air\menu\TimeAttackResultsMenu.h" />
+  </ItemGroup>
+  <Import Condition="'$(ConfigurationType)' == 'Makefile' and Exists('$(VCTargetsPath)\Platforms\$(Platform)\SCE.Makefile.$(Platform).targets')" Project="$(VCTargetsPath)\Platforms\$(Platform)\SCE.Makefile.$(Platform).targets" />
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+  <ImportGroup Label="ExtensionTargets">
+  </ImportGroup>
+</Project>

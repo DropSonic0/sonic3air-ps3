@@ -81,6 +81,9 @@ namespace genericmanager
 		friend class Manager<ELEMENT>;
 
 		public:
+#if defined(RMX_PLATFORM_PS3)
+			virtual ~ElementFactoryBase() {}
+#endif
 			virtual ELEMENT& create() = 0;
 			virtual void shrinkPool() {}
 
@@ -170,11 +173,19 @@ namespace genericmanager
 			}
 
 		private:
+#if !defined(RMX_PLATFORM_PS3)
 			static inline ElementClassCollection<ELEMENT>* mInstance = nullptr;
+#else
+			static ElementClassCollection<ELEMENT>* mInstance;
+#endif
 
 			std::vector<ElementClassBase<ELEMENT>*> mClassList;
 			std::unordered_map<Type, ElementClassBase<ELEMENT>*> mClassMap;
 		};
+#if defined(RMX_PLATFORM_PS3)
+		template<class ELEMENT>
+		ElementClassCollection<ELEMENT>* ElementClassCollection<ELEMENT>::mInstance = nullptr;
+#endif
 	}
 
 
@@ -597,12 +608,17 @@ namespace genericmanager
 		size_t mSize = 0;
 		size_t mReserved = FIXEDSIZE;
 		ELEMENT* mBuffer[FIXEDSIZE] = { nullptr };
+#if !defined(RMX_PLATFORM_PS3)
 		ELEMENT** mElements = nullptr;
+#else
+		ELEMENT** mElements = mBuffer;
+#endif
 	};
 
 }
 
 
+#if !defined(RMX_PLATFORM_PS3)
 #define DEFINE_GENERIC_MANAGER_ELEMENT_TYPE(_element_, _base_, _class_, _type_) \
 public: \
 	static inline const uint32 TYPE = _type_; \
@@ -610,3 +626,12 @@ public: \
 	inline _class_() : _base_(TYPE) {} \
 protected: \
 	inline explicit _class_(uint32 TYPE) : _base_(TYPE) {}	// For sub-classes that want to inherit from this
+#else
+#define DEFINE_GENERIC_MANAGER_ELEMENT_TYPE(_element_, _base_, _class_, _type_) \
+public: \
+	enum { TYPE = _type_ }; \
+	static genericmanager::detail::ElementClassImpl<_element_, _class_, _type_> CLASS; \
+	inline _class_() : _base_(TYPE) {} \
+protected: \
+	inline explicit _class_(uint32 TYPE) : _base_(TYPE) {}
+#endif

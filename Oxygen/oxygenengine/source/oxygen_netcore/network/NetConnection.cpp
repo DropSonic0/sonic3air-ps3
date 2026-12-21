@@ -15,6 +15,13 @@
 #include "oxygen_netcore/network/HighLevelPacketBase.h"
 #include "oxygen_netcore/network/RequestBase.h"
 
+namespace lowlevel
+{
+#if defined(RMX_PLATFORM_PS3)
+	const VersionRange<uint8> PacketBase::LOWLEVEL_PROTOCOL_VERSIONS(1, 1);
+#endif
+}
+
 
 uint64 NetConnection::buildSenderKey(const SocketAddress& remoteAddress, uint16 remoteConnectionID)
 {
@@ -354,9 +361,17 @@ void NetConnection::handleLowLevelPacket(const ReceivedPacket& receivedPacket)
 
 			RMX_LOG_INFO("Connection established to " << mRemoteAddress.toLoggedString());
 
+#if defined(RMX_PLATFORM_PS3)
+			{
+				VectorBinarySerializer headerSerializer(true, receivedPacket.mContent);
+				headerSerializer.skip(2);
+				mRemoteConnectionID = headerSerializer.read<uint16>();
+			}
+#else
 			// Set remote connection ID, as it was not known before
 			//  -> Unfortunately, we have to get in a somewhat awkward way, as it was skipped in deserialization before
 			mRemoteConnectionID = *(uint16*)serializer.getBufferPointer(2);
+#endif
 			mSenderKey = buildSenderKey(mRemoteAddress, mRemoteConnectionID);
 			mState = State::CONNECTED;
 

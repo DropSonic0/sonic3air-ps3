@@ -83,7 +83,11 @@ void OpenGLDrawerResources::startup()
 	// Setup simple quad VAO, consisting of two triangles
 	{
 		opengl::VertexArrayObject& vao = mInternal.mSimpleQuadVAO;
-		const float vertexData[] =
+#if defined(RMX_PLATFORM_PS3)
+		static const float vertexData[] __attribute__((aligned(16))) =
+#else
+		static const float vertexData[] =
+#endif
 		{
 			0.0f, 0.0f,		// Upper left
 			0.0f, 1.0f,		// Lower left
@@ -249,6 +253,12 @@ bool OpenGLDrawerResources::updatePalette(PaletteData& data, const PaletteBase& 
 		return false;
 
 	if (!data.mTexture.isValid())
+#if defined(RMX_PLATFORM_PS3)
+		data.mTexture.setup(data.mBitmap.getSize(), rmx::OpenGLHelper::FORMAT_RGBA, true);
+
+	glBindTexture(GL_TEXTURE_2D, data.mTexture.getHandle());
+	glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, data.mBitmap.getWidth(), data.mBitmap.getHeight(), GL_BGRA, GL_UNSIGNED_INT_8_8_8_8_REV, data.mBitmap.getData());
+#else
 		data.mTexture.setup(data.mBitmap.getSize(), rmx::OpenGLHelper::FORMAT_RGBA);
 
 	// Upload changes to the GPU
@@ -263,6 +273,7 @@ bool OpenGLDrawerResources::updatePalette(PaletteData& data, const PaletteBase& 
 		// Update only the primary palette
 		glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, 256, 2, GL_RGBA, GL_UNSIGNED_BYTE, data.mBitmap.getData());
 	}
+#endif
 	return true;
 }
 

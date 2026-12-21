@@ -24,5 +24,9 @@ public:
 	void setDebugNotificationInterface(DebugNotificationInterface* debugNotificationInterface);
 
 public:
+#if !defined(RMX_PLATFORM_PS3)
 	static inline DebugNotificationInterface* mDebugNotificationInterface = nullptr;
+#else
+	static DebugNotificationInterface* mDebugNotificationInterface;
+#endif
 };

@@ -8,6 +8,37 @@
 
 #include "rmxbase.h"
 
+#if defined(RMX_PLATFORM_PS3)
+#include <pthread.h>
+
+namespace
+{
+	pthread_mutex_t sFileSystemMutex;
+	bool sFileSystemMutexReady = false;
+
+	void initFileSystemMutex()
+	{
+		if (sFileSystemMutexReady)
+			return;
+		pthread_mutexattr_t attr;
+		pthread_mutexattr_init(&attr);
+		pthread_mutexattr_settype(&attr, PTHREAD_MUTEX_RECURSIVE);
+		pthread_mutex_init(&sFileSystemMutex, &attr);
+		pthread_mutexattr_destroy(&attr);
+		sFileSystemMutexReady = true;
+	}
+
+	struct FileSystemScopedLock
+	{
+		FileSystemScopedLock()  { pthread_mutex_lock(&sFileSystemMutex); }
+		~FileSystemScopedLock() { pthread_mutex_unlock(&sFileSystemMutex); }
+	};
+}
+#define FS_LOCK()  FileSystemScopedLock fsScopedLock
+#else
+#define FS_LOCK()  ((void)0)
+#endif
+
 #if defined(PLATFORM_VITA)
 	#include <locale>
 	#include <codecvt>
@@ -27,11 +58,18 @@ namespace rmx
 
 	FileSystem::FileSystem()
 	{
-		// By default, add a real file provider with mounted at root
-	#if !defined(PLATFORM_VITA)
-		addMountPoint(mDefaultRealFileProvider, L"", L"", 0);
-	#else
+#if defined(RMX_PLATFORM_PS3)
+		initFileSystemMutex();
+#endif
+		// By default, add a real file provider mounted at root
+	#if defined(PLATFORM_VITA)
 		addMountPoint(mDefaultRealFileProvider, L"ux0:data/sonic3air/", L"ux0:data/sonic3air/", 0);
+	#elif defined(RMX_PLATFORM_PS3)
+		std::wstring ps3Path = rmx::convertFromUTF8(ps3_get_usrdir());
+		if (!ps3Path.empty() && ps3Path[ps3Path.length() - 1] != L'/') ps3Path += L'/';
+		addMountPoint(mDefaultRealFileProvider, ps3Path, ps3Path, 0);
+	#else
+		addMountPoint(mDefaultRealFileProvider, L"", L"", 0);
 	#endif
 	}
 
@@ -56,6 +94,9 @@ namespace rmx
 
 	bool FileSystem::exists(std::wstring_view path)
 	{
+#if defined(RMX_PLATFORM_PS3)
+		FS_LOCK();
+#endif
 		mTempPath2 = normalizePath(path, mTempPath2, FileIO::isDirectoryPath(path));
 		for (MountPoint& mountPoint : mMountPoints)
 		{
@@ -71,6 +112,9 @@ namespace rmx
 
 	bool FileSystem::isFile(std::wstring_view path)
 	{
+#if defined(RMX_PLATFORM_PS3)
+		FS_LOCK();
+#endif
 		mTempPath2 = normalizePath(path, mTempPath2, FileIO::isDirectoryPath(path));
 		for (MountPoint& mountPoint : mMountPoints)
 		{
@@ -86,6 +130,9 @@ namespace rmx
 
 	bool FileSystem::isDirectory(std::wstring_view path)
 	{
+#if defined(RMX_PLATFORM_PS3)
+		FS_LOCK();
+#endif
 		mTempPath2 = normalizePath(path, mTempPath2, FileIO::isDirectoryPath(path));
 		for (MountPoint& mountPoint : mMountPoints)
 		{
@@ -101,6 +148,9 @@ namespace rmx
 
 	uint64 FileSystem::getFileSize(std::wstring_view filename)
 	{
+#if defined(RMX_PLATFORM_PS3)
+		FS_LOCK();
+#endif
 		mTempPath2 = normalizePath(filename, mTempPath2, false);
 		for (MountPoint& mountPoint : mMountPoints)
 		{
@@ -117,6 +167,9 @@ namespace rmx
 
 	time_t FileSystem::getFileTime(std::wstring_view filename)
 	{
+#if defined(RMX_PLATFORM_PS3)
+		FS_LOCK();
+#endif
 		time_t time = 0;
 		mTempPath2 = normalizePath(filename, mTempPath2, false);
 		for (MountPoint& mountPoint : mMountPoints)
@@ -133,6 +186,9 @@ namespace rmx
 
 	bool FileSystem::readFile(std::wstring_view filename, std::vector<uint8>& outData)
 	{
+#if defined(RMX_PLATFORM_PS3)
+		FS_LOCK();
+#endif
 		mTempPath2 = normalizePath(filename, mTempPath2, false);
 		for (MountPoint& mountPoint : mMountPoints)
 		{
@@ -148,6 +204,9 @@ namespace rmx
 
 	bool FileSystem::saveFile(std::wstring_view filename, const void* data, size_t size)
 	{
+#if defined(RMX_PLATFORM_PS3)
+		FS_LOCK();
+#endif
 		// TODO: Use file providers here as well
 		mTempPath2 = normalizePath(filename, mTempPath2, false);
 		return FileIO::saveFile(mTempPath2, data, size);
@@ -155,6 +214,9 @@ namespace rmx
 
 	InputStream* FileSystem::createInputStream(std::wstring_view filename)
 	{
+#if defined(RMX_PLATFORM_PS3)
+		FS_LOCK();
+#endif
 		mTempPath2 = normalizePath(filename, mTempPath2, false);
 		for (MountPoint& mountPoint : mMountPoints)
 		{
@@ -171,6 +233,9 @@ namespace rmx
 
 	bool FileSystem::createDirectory(std::wstring_view path)
 	{
+#if defined(RMX_PLATFORM_PS3)
+		FS_LOCK();
+#endif
 		// TODO: Use file providers here as well
 		mTempPath2 = normalizePath(path, mTempPath2, true);
 		return FileIO::createDirectory(mTempPath2);
@@ -178,6 +243,9 @@ namespace rmx
 
 	void FileSystem::listFiles(std::wstring_view path, bool recursive, std::vector<rmx::FileIO::FileEntry>& outEntries)
 	{
+#if defined(RMX_PLATFORM_PS3)
+		FS_LOCK();
+#endif
 		mTempPath2 = normalizePath(path, mTempPath2, false);
 		for (MountPoint& mountPoint : mMountPoints)
 		{
@@ -199,6 +267,9 @@ namespace rmx
 
 	void FileSystem::listFilesByMask(std::wstring_view filemask, bool recursive, std::vector<rmx::FileIO::FileEntry>& outEntries)
 	{
+#if defined(RMX_PLATFORM_PS3)
+		FS_LOCK();
+#endif
 		mTempPath2 = normalizePath(filemask, mTempPath2, false);
 		for (MountPoint& mountPoint : mMountPoints)
 		{
@@ -220,6 +291,9 @@ namespace rmx
 
 	void FileSystem::listDirectories(std::wstring_view path, std::vector<std::wstring>& outEntries)
 	{
+#if defined(RMX_PLATFORM_PS3)
+		FS_LOCK();
+#endif
 		mTempPath2 = normalizePath(path, mTempPath2, true);
 		for (MountPoint& mountPoint : mMountPoints)
 		{
@@ -242,7 +316,11 @@ namespace rmx
 					}
 					if (endPos < mountPoint.mMountPoint.size())
 					{
+#if defined(RMX_PLATFORM_PS3)
+						outEntries.push_back(std::wstring(mountPoint.mMountPoint, startPos, endPos - startPos));
+#else
 						outEntries.emplace_back(mountPoint.mMountPoint, startPos, endPos - startPos);
+#endif
 					}
 				}
 			}
@@ -258,6 +336,9 @@ namespace rmx
 
 	bool FileSystem::renameFile(std::wstring_view oldFilename, std::wstring_view newFilename)
 	{
+#if defined(RMX_PLATFORM_PS3)
+		FS_LOCK();
+#endif
 		mTempPath2 = normalizePath(oldFilename, mTempPath2, false);
 		std::wstring newTempPath(newFilename);
 		normalizePath(newTempPath, false);
@@ -280,6 +361,9 @@ namespace rmx
 
 	bool FileSystem::renameDirectory(std::wstring_view oldPath, std::wstring_view newPath)
 	{
+#if defined(RMX_PLATFORM_PS3)
+		FS_LOCK();
+#endif
 		mTempPath2 = normalizePath(oldPath, mTempPath2, true);
 		std::wstring newTempPath(newPath);
 		normalizePath(newTempPath, true);
@@ -302,6 +386,9 @@ namespace rmx
 
 	bool FileSystem::removeFile(std::wstring_view path)
 	{
+#if defined(RMX_PLATFORM_PS3)
+		FS_LOCK();
+#endif
 		// TODO: Use file providers here as well
 		const bool result = FileIO::removeFile(path);
 		mLastErrorCode = FileIO::mLastErrorCode;
@@ -310,6 +397,9 @@ namespace rmx
 
 	bool FileSystem::removeDirectory(std::wstring_view path)
 	{
+#if defined(RMX_PLATFORM_PS3)
+		FS_LOCK();
+#endif
 		// TODO: Use file providers here as well
 		const bool result = FileIO::removeDirectory(path);
 		mLastErrorCode = FileIO::mLastErrorCode;
@@ -353,23 +443,35 @@ namespace rmx
 
 	void FileSystem::addManagedFileProvider(FileProvider& fileProvider)
 	{
+#if defined(RMX_PLATFORM_PS3)
+		FS_LOCK();
+#endif
 		mManagedFileProviders.insert(&fileProvider);
 	}
 
 	void FileSystem::destroyManagedFileProvider(FileProvider& fileProvider)
 	{
+#if defined(RMX_PLATFORM_PS3)
+		FS_LOCK();
+#endif
 		mManagedFileProviders.erase(&fileProvider);
 		delete &fileProvider;
 	}
 
 	void FileSystem::clearMountPoints()
 	{
+#if defined(RMX_PLATFORM_PS3)
+		FS_LOCK();
+#endif
 		// This also removes the default real file provider -- this way you can get rid of it
 		mMountPoints.clear();
 	}
 
 	void FileSystem::addMountPoint(FileProvider& fileProvider, std::wstring_view mountPoint, std::wstring_view prefixReplacement, int priority)
 	{
+#if defined(RMX_PLATFORM_PS3)
+		FS_LOCK();
+#endif
 		MountPoint& newMountPoint = vectorAdd(mMountPoints);
 		newMountPoint.mFileProvider = &fileProvider;
 		newMountPoint.mPriority = priority;
@@ -386,6 +488,9 @@ namespace rmx
 
 	void FileSystem::removeMountPoints(FileProvider& fileProvider)
 	{
+#if defined(RMX_PLATFORM_PS3)
+		FS_LOCK();
+#endif
 		// Remove all mount points of this file provider
 		for (size_t k = 0; k < mMountPoints.size(); ++k)
 		{
@@ -429,6 +534,9 @@ namespace rmx
 
 	void FileSystem::onFileProviderDestroyed(FileProvider& fileProvider)
 	{
+#if defined(RMX_PLATFORM_PS3)
+		FS_LOCK();
+#endif
 		removeMountPoints(fileProvider);
 	}
 
@@ -437,15 +545,31 @@ namespace rmx
 		// Check if path starts with the mount point
 		if (!mountPoint.mMountPoint.empty() && !startsWith(inPath, mountPoint.mMountPoint))
 		{
-		#if !defined(PLATFORM_VITA)
-			return nullptr;
-		#else
+		#if defined(PLATFORM_VITA)
 			if (wstr_to_str(mountPoint.mMountPoint) == "ux0:data/sonic3air/")
 			{
 				tempPath = mountPoint.mMountPoint;
 				tempPath.append(inPath);
 				return &tempPath;
 			}
+			return nullptr;
+#elif defined(RMX_PLATFORM_PS3)
+			if (mountPoint.mFileProvider == &mDefaultRealFileProvider)
+			{
+				if (!inPath.empty() && inPath[0] == L'/')
+					return &inPath;
+
+				std::wstring ps3Mount = rmx::convertFromUTF8(ps3_get_usrdir());
+				if (!ps3Mount.empty() && ps3Mount[ps3Mount.length() - 1] != L'/') ps3Mount += L'/';
+				if (mountPoint.mMountPoint == ps3Mount || mountPoint.mMountPoint == L"/dev_hdd0/game/SONIC3AIR/USRDIR/")
+				{
+					tempPath = mountPoint.mMountPoint;
+					tempPath.append(inPath);
+					return &tempPath;
+				}
+			}
+			return nullptr;
+		#else
 			return nullptr;
 		#endif
 		}

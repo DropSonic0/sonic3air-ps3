@@ -56,10 +56,18 @@ namespace lemon
 		mLocalVariablesMemorySize += variableSize;
 
 		// Register variable
+#if !defined(RMX_PLATFORM_PS3)
 		mLocalVariablesByIdentifier.emplace(name.getHash(), &variable);
+#else
+		mLocalVariablesByIdentifier.insert(std::make_pair(name.getHash(), &variable));
+#endif
 
 		variable.mID = (uint32)mLocalVariablesByID.size();
+#if !defined(RMX_PLATFORM_PS3)
 		mLocalVariablesByID.emplace_back(&variable);
+#else
+		mLocalVariablesByID.push_back(&variable);
+#endif
 
 		return variable;
 	}
@@ -156,7 +164,11 @@ namespace lemon
 		}
 
 		// Store this pragma as string
+#if !defined(RMX_PLATFORM_PS3)
 		mPragmas.emplace_back(pragmaString);
+#else
+		mPragmas.push_back(pragmaString);
+#endif
 	}
 
 	uint64 ScriptFunction::addToCompiledHash(uint64 hash) const

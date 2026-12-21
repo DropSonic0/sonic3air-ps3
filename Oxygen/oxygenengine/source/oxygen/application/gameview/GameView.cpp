@@ -14,6 +14,9 @@
 #include "oxygen/application/audio/AudioOutBase.h"
 #include "oxygen/application/video/VideoOut.h"
 #include "oxygen/drawing/DrawerTexture.h"
+#if defined(RMX_PLATFORM_PS3) && defined(RMX_WITH_OPENGL_SUPPORT)
+#include "oxygen/drawing/opengl/OpenGLTexture.h"
+#endif
 #include "oxygen/helper/FileHelper.h"
 #include "oxygen/helper/HighResolutionTimer.h"
 #include "oxygen/helper/Logging.h"
@@ -26,6 +29,10 @@
 #include "oxygen/simulation/EmulatorInterface.h"
 #include "oxygen/simulation/LogDisplay.h"
 #include "oxygen/simulation/Simulation.h"
+#if defined(RMX_PLATFORM_PS3)
+#include "oxygen/rendering/utils/BufferTexture.h"
+#include <sys/memory.h>
+#endif
 
 
 namespace
@@ -241,7 +248,13 @@ void GameView::keyboard(const rmx::KeyboardEvent& ev)
 					{
 						int& effect = Configuration::instance().mBackgroundBlur;
 						effect = (effect + 1) % 5;
+#if defined(RMX_PLATFORM_PS3)
+							char buf[64];
+							sprintf(buf, "Background Blur: %d%%", effect * 25);
+							setLogDisplay(buf);
+#else
 						setLogDisplay("Background Blur: " + std::to_string(effect * 25) + "%");
+#endif
 						break;
 					}
 
@@ -771,12 +784,66 @@ void GameView::render()
 
 	if (config.mPerformanceDisplay == 1)
 	{
+#if defined(RMX_PLATFORM_PS3)
+		const double averageTime = Profiling::getRootRegion().mAverageTime;
+		if (averageTime > 0.0)
+		{
+			String perfStr;
+			const int fps = roundToInt((float)(1.0 / averageTime));
+
+			sys_memory_info_t memInfo;
+			if (sys_memory_get_user_memory_size(&memInfo) == CELL_OK)
+			{
+				uint64_t actualUsedBytes = (memInfo.total_user_memory - memInfo.available_user_memory);
+
+				malloc_managed_size mms;
+				if (malloc_stats_fast(&mms) == 0)
+				{
+					if (mms.current_system_size > mms.current_inuse_size)
+					{
+						const size_t freeListBytes = mms.current_system_size - mms.current_inuse_size;
+						if (actualUsedBytes > freeListBytes)
+							actualUsedBytes -= freeListBytes;
+					}
+				}
+
+				const float usedMB = (float)actualUsedBytes / (1024.0f * 1024.0f);
+				const float totalMB = (float)memInfo.total_user_memory / (1024.0f * 1024.0f);
+
+				const float vramTotalMB = 256.0f;
+#ifdef RMX_WITH_OPENGL_SUPPORT
+				const float vramTexturesMB = (float)OpenGLTexture::getTotalAllocatedVRAMBytes() / (1024.0f * 1024.0f);
+#else
+				const float vramTexturesMB = 0.0f;
+#endif
+				const float vramUsedMB = 40.0f + vramTexturesMB + (float)BufferTexture::getTotalAllocatedBytes() / (1024.0f * 1024.0f);
+
+				String fpsStr;
+				String ramStr;
+				String vramStr;
+
+				fpsStr.format("%d FPS", fps);
+				ramStr.format("RAM: %.1fMB / %.1fMB", usedMB, totalMB);
+				vramStr.format("RSX: %.1fMB / %.1fMB", vramUsedMB, vramTotalMB);
+
+				drawer.printText(EngineMain::getDelegate().getDebugFont(3), Vec2i(gameScreenRect.width - 3, 2), fpsStr, 3);
+				drawer.printText(EngineMain::getDelegate().getDebugFont(3), Vec2i(gameScreenRect.width - 3, 12), ramStr, 3);
+				drawer.printText(EngineMain::getDelegate().getDebugFont(3), Vec2i(gameScreenRect.width - 3, 22), vramStr, 3);
+			}
+			else
+			{
+				perfStr.format("%d FPS", fps);
+				drawer.printText(EngineMain::getDelegate().getDebugFont(3), Vec2i(gameScreenRect.width - 3, 2), perfStr, 3);
+			}
+		}
+#else
 		// Show frame rate, using pixelated display
 		const double averageTime = Profiling::getRootRegion().mAverageTime;
 		if (averageTime > 0.0)
 		{
 			drawer.printText(EngineMain::getDelegate().getDebugFont(3), Vec2i(gameScreenRect.width - 3, 2), String(0, "%d FPS", roundToInt((float)(1.0 / averageTime))), 3);
 		}
+#endif
 	}
 
 	// Draw the combined image
@@ -840,7 +907,7 @@ void GameView::setStillImageMode(StillImageMode mode, float timeout)
 
 void GameView::addScreenHighlightRect(const Recti& rect, const Color& color)
 {
-	mScreenHighlightRects.emplace_back(rect, color);
+	mScreenHighlightRects.push_back(std::make_pair(rect, color));
 }
 
 void GameView::setLogDisplay(const String& string, float time)

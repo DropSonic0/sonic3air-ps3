@@ -23,11 +23,64 @@ namespace rmx
 		RMX_ASSERT(mAudioLocks == 0, "Pending audio locks");
 
 		// Delete all audio mixers (including the root mixer)
+#if defined(RMX_PLATFORM_PS3)
+		for (const auto& pair : mAudioMixers)
+#else
 		for (const auto& [key, audioMixer] : mAudioMixers)
+#endif
 		{
+#if defined(RMX_PLATFORM_PS3)
+			auto audioMixer = pair.second;
+#endif
 			delete audioMixer;
 		}
 	}
+
+#if defined(RMX_PLATFORM_PS3)
+	void* AudioManager::cellAudioEventLoopStatic(void* arg)
+	{
+		static_cast<AudioManager*>(arg)->cellAudioEventLoop();
+		return nullptr;
+	}
+
+	void AudioManager::cellAudioEventLoop()
+	{
+		sys_event_queue_t eventQueueId;
+		sys_ipc_key_t eventQueueKey;
+		sys_event_t event;
+
+		cellAudioCreateNotifyEventQueue(&eventQueueId, &eventQueueKey);
+		cellAudioSetNotifyEventQueue(eventQueueKey);
+
+		const size_t numSamplesPerBlock = 256;
+		const size_t numChannels = 2;
+		float floatBuffer[numSamplesPerBlock * numChannels] __attribute__((aligned(16)));
+		int16_t pcmBuffer[numSamplesPerBlock * numChannels];
+
+		while (!mCellAudioQuit)
+		{
+			sys_event_queue_receive(eventQueueId, &event, 10000);
+
+			if (mCellAudioQuit)
+				break;
+
+			memset(pcmBuffer, 0, sizeof(pcmBuffer));
+			lockAudio();
+			mixAudio((uint8*)pcmBuffer, (int)(sizeof(pcmBuffer)));
+			unlockAudio();
+
+			for (size_t i = 0; i < numSamplesPerBlock * numChannels; ++i)
+			{
+				floatBuffer[i] = (float)pcmBuffer[i] / 32768.0f;
+			}
+
+			cellAudioAddData(mCellAudioPort, floatBuffer, numSamplesPerBlock, 1.0);
+		}
+
+		cellAudioRemoveNotifyEventQueue(eventQueueKey);
+		pthread_exit(nullptr);
+	}
+#endif
 
 	void AudioManager::initialize(int sample_freq, int channels, int audioBufferSamples)
 	{
@@ -38,6 +91,7 @@ namespace rmx
 		mInstances.clear();
 		mRootMixer.clearAudioInstances();
 
+#if !defined(RMX_PLATFORM_PS3)
 		// Initialize SDL2 audio subsystem
 		SDL_InitSubSystem(SDL_INIT_AUDIO);
 
@@ -86,56 +140,144 @@ namespace rmx
 		// Everything alright so far
 		mPlayedSamples = 0;
 		playAudio(true);
+#else
+		mFormat.freq = 48000;
+		mFormat.format = AUDIO_S16LSB;
+		mFormat.channels = 2;
+		mFormat.samples = 256;
+		mFormat.callback = AudioManager::mixAudioStatic;
+		mFormat.userdata = 0;
+
+		(void)cellAudioInit();
+
+		CellAudioPortParam params;
+		params.nChannel = 2;
+		params.nBlock = 16;
+		params.attr = 0;
+
+		int portRes = cellAudioPortOpen(&params, &mCellAudioPort);
+		if (portRes == CELL_OK)
+		{
+			pthread_mutexattr_t attr;
+			pthread_mutexattr_init(&attr);
+			pthread_mutexattr_settype(&attr, PTHREAD_MUTEX_RECURSIVE);
+			pthread_mutex_init(&mCellAudioMutex, &attr);
+			pthread_mutexattr_destroy(&attr);
+			mCellAudioReady = true;
+			mCellAudioQuit = false;
+			cellAudioPortStart(mCellAudioPort);
+			pthread_create(&mCellAudioThread, nullptr, cellAudioEventLoopStatic, this);
+		}
+		else
+		{
+			cellAudioQuit();
+		}
+		mPlayedSamples = 0;
+#endif
 	}
 
 	void AudioManager::exit()
 	{
+#if !defined(RMX_PLATFORM_PS3)
 		SDL_CloseAudioDevice(mAudioDeviceID);
+#else
+		if (mCellAudioReady)
+		{
+			mCellAudioQuit = true;
+			pthread_join(mCellAudioThread, nullptr);
+			cellAudioPortStop(mCellAudioPort);
+			cellAudioPortClose(mCellAudioPort);
+			cellAudioQuit();
+			mCellAudioReady = false;
+			pthread_mutex_destroy(&mCellAudioMutex);
+			mCellAudioPort = 0;
+		}
+#endif
 	}
 
 	void AudioManager::clear()
 	{
+#if defined(RMX_PLATFORM_PS3)
+		lockAudio();
+#endif
 		if (!mInstances.empty())
 		{
+#if !defined(RMX_PLATFORM_PS3)
 			lockAudio();
 			for (const auto& [key, audioMixer] : mAudioMixers)
+#else
+			for (const auto& pair : mAudioMixers)
+#endif
 			{
+#if !defined(RMX_PLATFORM_PS3)
 				audioMixer->clearAudioInstances();
+#else
+				auto audioMixer = pair.second;
+				if (nullptr != audioMixer)
+					audioMixer->clearAudioInstances();
+#endif
 			}
+#if !defined(RMX_PLATFORM_PS3)
 			unlockAudio();
+#endif
 
 			mInstances.clear();
+#if defined(RMX_PLATFORM_PS3)
+			mRemoveIDs.clear();
+#endif
 			++mChangeCounter;
-		}
+			}
+			unlockAudio();
 	}
 
 	void AudioManager::playAudio(bool onoff)
 	{
+#if !defined(RMX_PLATFORM_PS3)
 		SDL_PauseAudioDevice(mAudioDeviceID, onoff ? 0 : 1);
+#else
+		if (mCellAudioReady)
+		{
+			if (onoff) cellAudioPortStart(mCellAudioPort);
+			else cellAudioPortStop(mCellAudioPort);
+		}
+#endif
 	}
 
 	bool AudioManager::getAudioState()
 	{
+#if !defined(RMX_PLATFORM_PS3)
 		return (SDL_GetAudioStatus() == SDL_AUDIO_PLAYING);
+#else
+		return (mCellAudioReady && !mCellAudioQuit);
+#endif
 	}
 
 	void AudioManager::lockAudio()
 	{
+#if defined(RMX_PLATFORM_PS3)
+		if (mCellAudioReady) pthread_mutex_lock(&mCellAudioMutex);
+		++mAudioLocks;
+#else
 		if (mAudioLocks == 0)
 		{
 			SDL_LockAudioDevice(mAudioDeviceID);
 		}
 		++mAudioLocks;
+#endif
 	}
 
 	void AudioManager::unlockAudio()
 	{
 		RMX_ASSERT(mAudioLocks > 0, "Called 'AudioManager::unlockAudio' without locking");
 		--mAudioLocks;
+#if defined(RMX_PLATFORM_PS3)
+		if (mCellAudioReady) pthread_mutex_unlock(&mCellAudioMutex);
+#else
 		if (mAudioLocks == 0)
 		{
 			SDL_UnlockAudioDevice(mAudioDeviceID);
 		}
+#endif
 	}
 
 	void AudioManager::regularUpdate(float deltaSeconds)
@@ -171,7 +313,11 @@ namespace rmx
 
 					if (!found)
 					{
+#if !defined(RMX_PLATFORM_PS3)
 						audioBufferPurgePositions.emplace_back(audioBuffer, instance.mPosition);
+#else
+						audioBufferPurgePositions.push_back(std::make_pair(audioBuffer, instance.mPosition));
+#endif
 					}
 				}
 			}
@@ -230,6 +376,9 @@ namespace rmx
 		if (nullptr == audioMixer)
 			return false;
 
+#if defined(RMX_PLATFORM_PS3)
+		lockAudio();
+#endif
 		AudioInstance& instance = mInstances[mNextFreeID];
 		instance.mID = mNextFreeID;
 		instance.mAudioBuffer = playbackOptions.mAudioBuffer;
@@ -242,13 +391,20 @@ namespace rmx
 		instance.mStreaming = playbackOptions.mStreaming;
 		instance.mPaused = playbackOptions.mStartPaused;
 
+#if !defined(RMX_PLATFORM_PS3)
 		lockAudio();
+#endif
 		audioMixer->addAudioInstance(instance);
+#if !defined(RMX_PLATFORM_PS3)
 		unlockAudio();
+#endif
 
 		++mChangeCounter;
 		++mNextFreeID;
 
+#if defined(RMX_PLATFORM_PS3)
+		unlockAudio();
+#endif
 		ref.setInstanceID(instance.mID);
 		return (instance.mID != 0);
 	}
@@ -291,40 +447,64 @@ namespace rmx
 		if (ID <= 0 || ID >= mNextFreeID)
 			return nullptr;
 
+#if defined(RMX_PLATFORM_PS3)
+		lockAudio();
+#endif
 		// This seems like a good place to do some cleanup if needed
 		processRemoveIDs();
 
 		const auto it = mInstances.find(ID);
+#if !defined(RMX_PLATFORM_PS3)
 		if (it == mInstances.end())
 			return nullptr;
+#else
+		AudioInstance* result = (it == mInstances.end()) ? nullptr : &it->second;
+		unlockAudio();
+#endif
 
+#if !defined(RMX_PLATFORM_PS3)
 		return &it->second;
+#else
+		return result;
+#endif
 	}
 
 	void AudioManager::removeInstance(int ID)
 	{
 		assert(ID > 0 && ID < mNextFreeID);
+#if defined(RMX_PLATFORM_PS3)
+		lockAudio();
+#endif
 		const auto it = mInstances.find(ID);
 		if (it != mInstances.end())
 		{
 			AudioInstance& audioInstance = it->second;
 			if (nullptr != audioInstance.mAudioMixer)
 			{
+#if !defined(RMX_PLATFORM_PS3)
 				lockAudio();
+#endif
 				audioInstance.mAudioMixer->removeAudioInstance(audioInstance);
+#if !defined(RMX_PLATFORM_PS3)
 				unlockAudio();
+#endif
 			}
 
 			mInstances.erase(it);
 			++mChangeCounter;
 		}
+#if defined(RMX_PLATFORM_PS3)
+		unlockAudio();
+#endif
 	}
 
 	void AudioManager::processRemoveIDs()
 	{
 		if (!mRemoveIDs.empty())
 		{
+#if !defined(RMX_PLATFORM_PS3)
 			lockAudio();
+#endif
 			for (int ID : mRemoveIDs)
 			{
 				const auto it = mInstances.find(ID);
@@ -335,14 +515,19 @@ namespace rmx
 					{
 						audioInstance.mAudioMixer->removeAudioInstance(audioInstance);
 					}
+#if defined(RMX_PLATFORM_PS3)
+					mInstances.erase(it);
+#endif
 				}
 			}
+#if !defined(RMX_PLATFORM_PS3)
 			unlockAudio();
 
 			for (int ID : mRemoveIDs)
 			{
 				mInstances.erase(ID);
 			}
+#endif
 			mRemoveIDs.clear();
 			++mChangeCounter;
 		}
@@ -436,8 +621,14 @@ namespace rmx
 		mPlayedSamples += (uint32)outputSamples;
 
 		// Remove instance that are done playing
+#if !defined(RMX_PLATFORM_PS3)
 		for (auto& [key, audioInstance] : mInstances)
+#else
+		for (auto& pair : mInstances)
+#endif
 		{
+			auto key = pair.first;
+			auto& audioInstance = pair.second;
 			if (audioInstance.mPlaybackDone)
 			{
 				// Add to remove IDs list, but only once please

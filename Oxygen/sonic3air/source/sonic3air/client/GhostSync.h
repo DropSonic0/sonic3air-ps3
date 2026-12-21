@@ -69,11 +69,18 @@ private:
 		std::deque<GhostData> mGhostDataQueue;
 		GhostData mShownGhostData;
 		int mTimeout = 0;
+	#if defined(RMX_PLATFORM_PS3)
+		std::string mPlayerName;
+	#endif
 	};
 
 private:
 	const char* getDesiredSubChannelName() const;
 	void serializeGhostData(VectorBinarySerializer& serializer, GhostData& ghostData);
+	#if defined(RMX_PLATFORM_PS3)
+	PlayerData* getOrCreatePlayerData(uint32 playerID);
+	void updateSendingPlayerName();
+	#endif
 
 private:
 	GameClient& mGameClient;
@@ -82,11 +89,20 @@ private:
 	network::JoinChannelRequest mJoinChannelRequest;
 	network::LeaveChannelRequest mLeaveChannelRequest;
 	uint32 mJoinedChannelHash = 0;
+	#if defined(RMX_PLATFORM_PS3)
+	bool mWasServerReady = false;
+	#endif
 	const char* mJoiningSubChannelName = nullptr;
 
 	GhostData mOwnGhostData;
 	std::deque<GhostData> mOwnUnsentGhostData;
 	network::BroadcastChannelMessagePacket mBroadcastChannelMessagePacket;
 
+	#if defined(RMX_PLATFORM_PS3)
+	std::string mLocalPlayerName;
+	int mNameSendTimer = 0;
+	network::BroadcastChannelMessagePacket mNamePacket;
+
+	#endif
 	std::unordered_map<uint32, PlayerData> mGhostPlayers;
 };

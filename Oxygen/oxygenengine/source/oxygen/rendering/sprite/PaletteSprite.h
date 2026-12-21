@@ -26,9 +26,19 @@ public:
 	inline const PaletteBitmap& getBitmap() const  { return mBitmap; }
 	const PaletteBitmap& getUpscaledBitmap() const;
 
+#if defined(RMX_PLATFORM_PS3)
+	inline Vec2i getSize() const override  { return mBitmap.nonEmpty() ? mBitmap.getSize() : mReleasedSize; }
+
+	void releasePixelData();
+	inline bool hasReleasedPixelData() const  { return mBitmap.empty() && mReleasedSize.x > 0; }
+#else
 	inline Vec2i getSize() const override  { return mBitmap.getSize(); }
+#endif
 
 private:
 	PaletteBitmap mBitmap;
 	mutable PaletteBitmap mUpscaledBitmap;	// Used for smoother rotation
+#if defined(RMX_PLATFORM_PS3)
+	Vec2i mReleasedSize;
+#endif
 };

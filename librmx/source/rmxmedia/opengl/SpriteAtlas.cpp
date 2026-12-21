@@ -271,7 +271,23 @@ void SpriteAtlas::rebuild()
 	// Update textures
 	for (PageData& pageData : mPageData)
 	{
+#if !defined(RMX_PLATFORM_PS3)
 		pageData.mTexture.load(pageData.mBitmap);
+#else
+		pageData.mTexture.loadNative(pageData.mBitmap);
+	}
+}
+
+void SpriteAtlas::flushTextureUpdates()
+{
+	for (PageData& pageData : mPageData)
+	{
+		if (pageData.mDirty)
+		{
+			pageData.mTexture.loadNative(pageData.mBitmap);
+			pageData.mDirty = false;
+		}
+#endif
 	}
 }
 
@@ -299,6 +315,10 @@ const Texture* SpriteAtlas::getPage(int num)
 {
 	if (num < 0 || num >= (int)mPageData.size())
 		return nullptr;
+
+#if defined(RMX_PLATFORM_PS3)
+	flushTextureUpdates();
+#endif
 	return &mPageData[num].mTexture;
 }
 
@@ -330,6 +350,9 @@ int SpriteAtlas::internalAdd(const Bitmap& bmp, const Recti* rect, bool updateTe
 		pageData = &vectorAdd(mPageData);
 		pageData->mBitmap.create(sprite.mPage.mPageSize.x, sprite.mPage.mPageSize.y, 0x80808080);
 		pageData->mTexture.create(sprite.mPage.mPageSize.x, sprite.mPage.mPageSize.y);
+#if defined(RMX_PLATFORM_PS3)
+		pageData->mDirty = true;
+#endif
 	}
 
 	if (nullptr != rect)
@@ -343,6 +366,7 @@ int SpriteAtlas::internalAdd(const Bitmap& bmp, const Recti* rect, bool updateTe
 
 	if (updateTexture)
 	{
+#if !defined(RMX_PLATFORM_PS3)
 		if (nullptr != rect)
 		{
 			Bitmap part;
@@ -353,6 +377,9 @@ int SpriteAtlas::internalAdd(const Bitmap& bmp, const Recti* rect, bool updateTe
 		{
 			pageData->mTexture.updateRect(bmp, sprite.mRect.x, sprite.mRect.y);
 		}
+#else
+		pageData->mDirty = true;
+#endif
 	}
 
 	return key;

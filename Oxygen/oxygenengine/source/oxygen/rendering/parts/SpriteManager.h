@@ -9,7 +9,9 @@
 #pragma once
 
 #include "oxygen/rendering/parts/RenderItem.h"
+#if !defined(RMX_PLATFORM_PS3)
 #include <optional>
+#endif
 
 
 class PatternManager;
@@ -30,7 +32,11 @@ public:
 		bool   mPriorityFlag = false;
 		Color  mTintColor = Color::WHITE;
 		Color  mAddedColor = Color::TRANSPARENT;
+#if !defined(RMX_PLATFORM_PS3)
 		std::optional<bool> mUseGlobalComponentTint;
+#else
+		int8 mUseGlobalComponentTint = -1;
+#endif
 		BlendMode mBlendMode = BlendMode::ALPHA;
 		Space  mCoordinatesSpace = Space::SCREEN;	// The coordinate system that "mPosition" is referring to
 		Transform2D mTransformation;
@@ -116,6 +122,9 @@ private:
 	uint8 mResetRenderItemsBitmask = 0;
 	uint16 mSpriteAttributeTableBase = 0xf800;	// Only used in legacy VDP sprite mode
 	bool mLegacyVdpSpriteMode = false;
+#if defined(RMX_PLATFORM_PS3)
+	int mFramesSinceSpriteCleanup = 0;
+#endif
 
 	PoolOfRenderItems mPoolOfRenderItems;
 

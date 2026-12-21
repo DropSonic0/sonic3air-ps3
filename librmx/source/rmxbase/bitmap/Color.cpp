@@ -136,7 +136,7 @@ Vec3f Color::getHSL() const
 
 	float hue;
 	if (maximum == r)
-		hue = (g - b) / delta * 60.0f + ((g < b) ? 360.0f : 0.0f);	// Purple to red to yellow (crossing the 0° / 360° line)
+		hue = (g - b) / delta * 60.0f + ((g < b) ? 360.0f : 0.0f);	// Purple to red to yellow (crossing the 0ï¿½ / 360ï¿½ line)
 	else if (maximum == g)
 		hue = (b - r) / delta * 60.0f + 120.0f;						// Yellow to green to cyan
 	else
@@ -189,7 +189,7 @@ Vec3f Color::getHSV() const
 
 	float hue;
 	if (maximum == r)
-		hue = (g - b) / delta * 60.0f + ((g < b) ? 360.0f : 0.0f);	// Purple to red to yellow (crossing the 0° / 360° line)
+		hue = (g - b) / delta * 60.0f + ((g < b) ? 360.0f : 0.0f);	// Purple to red to yellow (crossing the 0ï¿½ / 360ï¿½ line)
 	else if (maximum == g)
 		hue = (b - r) / delta * 60.0f + 120.0f;						// Yellow to green to cyan
 	else

@@ -134,7 +134,12 @@ void Texture::create(int width, int height, GLint format)
 
 	glBindTexture(mType, mHandle);
 	setFilterLinear();
+#if !defined(RMX_PLATFORM_PS3)
 	setWrapRepeat();
+#else
+	setWrapClamp();
+#endif
+
 	glTexImage2D(mType, 0, mFormat, mWidth, mHeight, 0, getDefaultDataFormat(mFormat), GL_UNSIGNED_BYTE, nullptr);
 }
 
@@ -203,6 +208,31 @@ void Texture::load(const Bitmap& bitmap)
 {
 	load(bitmap.getData(), bitmap.getWidth(), bitmap.getHeight());
 }
+
+#if defined(RMX_PLATFORM_PS3)
+void Texture::loadNative(const Bitmap& bitmap)
+{
+
+	const void* data = bitmap.getData();
+	if (nullptr == data)
+		return;
+
+	const int width = bitmap.getWidth();
+	const int height = bitmap.getHeight();
+
+	if (!checkHandle() || mType != GL_TEXTURE_2D || mWidth != width || mHeight != height)
+	{
+		create(width, height, rmx::OpenGLHelper::FORMAT_RGBA);
+	}
+	else
+	{
+		glBindTexture(mType, mHandle);
+	}
+
+	glTexImage2D(mType, 0, mFormat, mWidth, mHeight, 0, GL_BGRA, GL_UNSIGNED_INT_8_8_8_8_REV, data);
+
+}
+#endif
 
 void Texture::load(const String& filename)
 {

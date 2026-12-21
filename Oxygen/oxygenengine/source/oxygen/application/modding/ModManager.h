@@ -43,6 +43,21 @@ public:
 	bool addZipFileProvider(const std::wstring& zipLocalPath);
 	bool tryRemoveZipFileProvider(const std::wstring& zipLocalPath);
 
+#if defined(RMX_PLATFORM_PS3)
+	static std::wstring getZipPathOfMod(const Mod& mod);
+	inline bool isZipMounted(const std::wstring& zipLocalPath) const  { return mZipFileProviders.find(zipLocalPath) != mZipFileProviders.end(); }
+
+	class ScopedModMount
+	{
+	public:
+		explicit ScopedModMount(const Mod& mod);
+		~ScopedModMount();
+
+	private:
+		std::wstring mZipPath;
+	};
+#endif
+
 private:
 	struct FoundMod
 	{
@@ -54,8 +69,15 @@ private:
 private:
 	bool scanMods();
 	void scanDirectoryRecursive(std::vector<FoundMod>& outFoundMods, const std::wstring& localPath);
+#if defined(RMX_PLATFORM_PS3)
+	void scanDirectoryEntry(std::vector<FoundMod>& outFoundMods, const std::wstring& localPath, const std::wstring& directoryName);
+#endif
 	void findZipsRecursively(std::vector<std::wstring>& outZipPaths, const std::wstring& localPath, int maxDepth);
 	void onActiveModsChanged(bool duringStartup = false);
+#if defined(RMX_PLATFORM_PS3)
+	void mountZipsOfActiveMods();
+	void unmountZipsOfInactiveMods();
+#endif
 
 private:
 	std::wstring mBasePath;

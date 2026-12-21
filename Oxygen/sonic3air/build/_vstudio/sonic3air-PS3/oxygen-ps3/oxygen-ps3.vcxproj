@@ -1,0 +1,943 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Debug|PS3">
+      <Configuration>Debug</Configuration>
+      <Platform>PS3</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|PS3">
+      <Configuration>Release</Configuration>
+      <Platform>PS3</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <VCTargetsPath Condition="'$(VCTargetsPath11)' != '' and '$(VSVersion)' == '' and '$(VisualStudioVersion)' == ''">$(VCTargetsPath11)</VCTargetsPath>
+    <ProjectGuid>{66EBFBFA-C628-40BC-B134-CF27FDB258E3}</ProjectGuid>
+    <ProjectName>oxygen-ps3</ProjectName>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|PS3'" Label="Configuration">
+    <ConfigurationType>StaticLibrary</ConfigurationType>
+    <PlatformToolset>SNC</PlatformToolset>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|PS3'" Label="Configuration">
+    <ConfigurationType>StaticLibrary</ConfigurationType>
+    <PlatformToolset>SNC</PlatformToolset>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <PropertyGroup Condition="'$(DebuggerFlavor)'=='PS3Debugger'" Label="OverrideDebuggerDefaults">
+    <!--LocalDebuggerCommand>$(TargetPath)</LocalDebuggerCommand-->
+    <!--LocalDebuggerCommandArguments></LocalDebuggerCommandArguments-->
+    <!--LocalDebuggerCommandLine>-r -e -m</LocalDebuggerCommandLine-->
+    <!--LocalRunCommandLine>-r</LocalRunCommandLine-->
+    <!--LocalTunerCommandLine></LocalTunerCommandLine-->
+    <!--LocalDebuggerFileServingDirectory>$(ProjectDir)</LocalDebuggerFileServingDirectory-->
+    <!--LocalDebuggerHomeDirectory>$(ProjectDir)</LocalDebuggerHomeDirectory-->
+    <!--LocalDebuggerProjectFile></LocalDebuggerProjectFile-->
+    <!--LocalDebuggerResetType>Soft</LocalDebuggerResetType-->
+    <!--LocalDebuggerClearTty>False</LocalDebuggerClearTty-->
+  </PropertyGroup>
+  <ImportGroup Label="ExtensionSettings">
+  </ImportGroup>
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Debug|PS3'">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <PropertyGroup Label="UserMacros" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">
+    <OutDir>$(SolutionDir)$(Platform)_$(Configuration)\</OutDir>
+    <IntDir>$(Platform)_$(Configuration)\</IntDir>
+  </PropertyGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|PS3'">
+    <ClCompile>
+      <PreprocessorDefinitions>PPU;__CELLOS_LV2__;__ppc__;__PPU__;RMX_PLATFORM_PS3;RMX_NO_GLEW;RMX_NO_IMGUI;USE_GLES;IMGUI_DISABLE_DEFAULT_SHELL_FUNCTIONS;JSONCPP_NO_LOCALE_SUPPORT;JSON_USE_EXCEPTION=0;_DEBUG;__CELL_ASSERT__;MAXPATHLEN=256;_CRT_SECURE_NO_WARNINGS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <AdditionalIncludeDirectories>..\..\..\..\..\..\framework\external\ps3\bearssl\inc;..\..\..\..\..\..\librmx\source;..\..\..\..\..\..\framework\external\ps3\zlib;..\..\..\..\..\..\librmx\source\rmxmedia\_glew;..\..\..\..\..\lemonscript\source;..\..\..\..\..\oxygenengine\source;..\..\..\..\..\..\framework\external\ps3\tremor\include;..\..\..\..\..\..\framework\external\ps3\libogg\include;..\..\..\..\..\..\framework\external\zlib\zlib\contrib\minizip;..\SPU;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <CppLanguageStd>Cpp11</CppLanguageStd>
+    </ClCompile>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">
+    <ClCompile>
+      <PreprocessorDefinitions>PPU;__CELLOS_LV2__;__ppc__;__PPU__;RMX_PLATFORM_PS3;RMX_NO_GLEW;RMX_NO_IMGUI;USE_GLES;IMGUI_DISABLE_DEFAULT_SHELL_FUNCTIONS;JSONCPP_NO_LOCALE_SUPPORT;JSON_USE_EXCEPTION=0;_NDEBUG;__CELL_ASSERT__;MAXPATHLEN=256;_CRT_SECURE_NO_WARNINGS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <OptimizationLevel>Level2</OptimizationLevel>
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <CppLanguageStd>Cpp11</CppLanguageStd>
+      <AdditionalIncludeDirectories>..\..\..\..\..\..\framework\external\ps3\bearssl\inc;..\..\..\..\..\..\librmx\source;..\..\..\..\..\..\framework\external\ps3\zlib;..\..\..\..\..\..\librmx\source\rmxmedia\_glew;..\..\..\..\..\lemonscript\source;..\..\..\..\..\oxygenengine\source;..\..\..\..\..\..\framework\external\ps3\tremor\include;..\..\..\..\..\..\framework\external\ps3\libogg\include;..\..\..\..\..\..\framework\external\zlib\zlib\contrib\minizip;..\SPU;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalOptions>-O3 %(AdditionalOptions)</AdditionalOptions>
+    </ClCompile>
+  </ItemDefinitionGroup>
+  <ItemGroup>
+    <ClCompile Include="..\..\..\..\..\oxygenengine\source\oxygen\drawing\opengl\FixedFunctionDrawer.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">Use</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">oxygen/pch.h</PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">true</PchOverride>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\..\oxygenengine\source\oxygen\application\Application.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">Use</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">oxygen/pch.h</PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">true</PchOverride>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\..\oxygenengine\source\oxygen\application\Configuration.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">Use</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">oxygen/pch.h</PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">true</PchOverride>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\..\oxygenengine\source\oxygen\application\EngineMain.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">Use</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">oxygen/pch.h</PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">true</PchOverride>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\..\oxygenengine\source\oxygen\application\GameLoader.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">Use</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">oxygen/pch.h</PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">true</PchOverride>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\..\oxygenengine\source\oxygen\application\GameProfile.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">Use</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">oxygen/pch.h</PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">true</PchOverride>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\..\oxygenengine\source\oxygen\application\audio\AudioCollection.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">Use</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">oxygen/pch.h</PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">true</PchOverride>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\..\oxygenengine\source\oxygen\application\audio\AudioOutBase.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">Use</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">oxygen/pch.h</PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">true</PchOverride>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\..\oxygenengine\source\oxygen\application\audio\AudioPlayer.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">Use</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">oxygen/pch.h</PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">true</PchOverride>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\..\oxygenengine\source\oxygen\application\audio\AudioSourceBase.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">Use</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">oxygen/pch.h</PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">true</PchOverride>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\..\oxygenengine\source\oxygen\application\audio\AudioSourceManager.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">Use</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">oxygen/pch.h</PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">true</PchOverride>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\..\oxygenengine\source\oxygen\application\audio\EmulationAudioSource.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">Use</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">oxygen/pch.h</PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">true</PchOverride>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\..\oxygenengine\source\oxygen\application\audio\OggAudioSource.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">Use</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">oxygen/pch.h</PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">true</PchOverride>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\..\oxygenengine\source\oxygen\application\gameview\GameView.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">Use</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">oxygen/pch.h</PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">true</PchOverride>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\..\oxygenengine\source\oxygen\application\input\ControlsIn.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">Use</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">oxygen/pch.h</PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">true</PchOverride>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\..\oxygenengine\source\oxygen\application\input\InputConfig.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">Use</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">oxygen/pch.h</PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">true</PchOverride>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\..\oxygenengine\source\oxygen\application\input\InputManager.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">Use</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">oxygen/pch.h</PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">true</PchOverride>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\..\oxygenengine\source\oxygen\application\input\InputRecorder.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">Use</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">oxygen/pch.h</PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">true</PchOverride>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\..\oxygenengine\source\oxygen\application\input\RumbleEffectQueue.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">Use</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">oxygen/pch.h</PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">true</PchOverride>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\..\oxygenengine\source\oxygen\application\menu\GameSetupScreen.cpp" />
+    <ClCompile Include="..\..\..\..\..\oxygenengine\source\oxygen\application\menu\MenuItems.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">Use</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">oxygen/pch.h</PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">true</PchOverride>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\..\oxygenengine\source\oxygen\application\menu\OxygenMenu.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">Use</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">oxygen/pch.h</PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">true</PchOverride>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\..\oxygenengine\source\oxygen\application\modding\Mod.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">Use</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">oxygen/pch.h</PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">true</PchOverride>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\..\oxygenengine\source\oxygen\application\modding\ModManager.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">Use</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">oxygen/pch.h</PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">true</PchOverride>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\..\oxygenengine\source\oxygen\application\overlays\BackdropView.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">Use</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">oxygen/pch.h</PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">true</PchOverride>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\..\oxygenengine\source\oxygen\application\overlays\CheatSheetOverlay.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">Use</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">oxygen/pch.h</PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">true</PchOverride>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\..\oxygenengine\source\oxygen\application\overlays\DebugLogView.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">Use</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">oxygen/pch.h</PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">true</PchOverride>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\..\oxygenengine\source\oxygen\application\overlays\DebugSidePanel.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">Use</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">oxygen/pch.h</PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">true</PchOverride>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\..\oxygenengine\source\oxygen\application\overlays\DebugSidePanelCategory.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">Use</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">oxygen/pch.h</PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">true</PchOverride>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\..\oxygenengine\source\oxygen\application\overlays\MemoryHexView.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">Use</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">oxygen/pch.h</PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">true</PchOverride>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\..\oxygenengine\source\oxygen\application\overlays\ProfilingView.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">Use</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">oxygen/pch.h</PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">true</PchOverride>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\..\oxygenengine\source\oxygen\application\overlays\SaveStateMenu.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">Use</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">oxygen/pch.h</PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">true</PchOverride>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\..\oxygenengine\source\oxygen\application\overlays\TouchControlsOverlay.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">Use</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">oxygen/pch.h</PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">true</PchOverride>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\..\oxygenengine\source\oxygen\application\video\VideoOut.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">Use</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">oxygen/pch.h</PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">true</PchOverride>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\..\oxygenengine\source\oxygen\download\DownloadManager.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">Use</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">oxygen/pch.h</PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">true</PchOverride>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\..\oxygenengine\source\oxygen\download\Downloader.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">Use</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">oxygen/pch.h</PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">true</PchOverride>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\..\oxygenengine\source\oxygen\download\DownloaderPS3.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">Use</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">oxygen/pch.h</PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">true</PchOverride>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\..\oxygenengine\source\oxygen\drawing\DrawCollection.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">Use</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">oxygen/pch.h</PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">true</PchOverride>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\..\oxygenengine\source\oxygen\drawing\DrawCommand.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">Use</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">oxygen/pch.h</PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">true</PchOverride>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\..\oxygenengine\source\oxygen\drawing\Drawer.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">Use</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">oxygen/pch.h</PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">true</PchOverride>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\..\oxygenengine\source\oxygen\drawing\DrawerTexture.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">Use</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">oxygen/pch.h</PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">true</PchOverride>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\..\oxygenengine\source\oxygen\drawing\opengl\OpenGLDrawer.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">Use</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">oxygen/pch.h</PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">true</PchOverride>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\..\oxygenengine\source\oxygen\drawing\opengl\OpenGLDrawerResources.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">Use</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">oxygen/pch.h</PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">true</PchOverride>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\..\oxygenengine\source\oxygen\drawing\opengl\OpenGLDrawerTexture.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">Use</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">oxygen/pch.h</PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">true</PchOverride>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\..\oxygenengine\source\oxygen\drawing\opengl\OpenGLSpriteTextureManager.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">Use</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">oxygen/pch.h</PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">true</PchOverride>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\..\oxygenengine\source\oxygen\drawing\opengl\OpenGLTexture.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">Use</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">oxygen/pch.h</PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">true</PchOverride>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\..\oxygenengine\source\oxygen\drawing\opengl\OpenGLUpscaler.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">Use</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">oxygen/pch.h</PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">true</PchOverride>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\..\oxygenengine\source\oxygen\drawing\opengl\SpuXbrz.cpp" />
+    <ClCompile Include="..\..\..\..\..\oxygenengine\source\oxygen\drawing\software\Blitter.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">Use</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">oxygen/pch.h</PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">true</PchOverride>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\..\oxygenengine\source\oxygen\drawing\software\SoftwareDrawer.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">Use</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">oxygen/pch.h</PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">true</PchOverride>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\..\oxygenengine\source\oxygen\drawing\software\SoftwareDrawerTexture.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">Use</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">oxygen/pch.h</PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">true</PchOverride>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\..\oxygenengine\source\oxygen\drawing\software\SoftwareRasterizer.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">Use</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">oxygen/pch.h</PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">true</PchOverride>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\..\oxygenengine\source\oxygen\file\FilePackage.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">Use</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">oxygen/pch.h</PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">true</PchOverride>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\..\oxygenengine\source\oxygen\file\FileStructureTree.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">Use</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">oxygen/pch.h</PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">true</PchOverride>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\..\oxygenengine\source\oxygen\file\PackedFileProvider.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">Use</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">oxygen/pch.h</PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">true</PchOverride>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\..\oxygenengine\source\oxygen\file\ZipFileProvider.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">Use</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">oxygen/pch.h</PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">true</PchOverride>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\..\oxygenengine\source\oxygen\helper\BitStream.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">Use</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">oxygen/pch.h</PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">true</PchOverride>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\..\oxygenengine\source\oxygen\helper\FileHelper.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">Use</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">oxygen/pch.h</PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">true</PchOverride>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\..\oxygenengine\source\oxygen\helper\HighResolutionTimer.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">Use</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">oxygen/pch.h</PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">true</PchOverride>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\..\oxygenengine\source\oxygen\helper\JsonHelper.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">Use</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">oxygen/pch.h</PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">true</PchOverride>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\..\oxygenengine\source\oxygen\helper\JsonSerializer.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">Use</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">oxygen/pch.h</PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">true</PchOverride>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\..\oxygenengine\source\oxygen\helper\Logging.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">Use</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">oxygen/pch.h</PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">true</PchOverride>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\..\oxygenengine\source\oxygen\helper\Profiling.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">Use</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">oxygen/pch.h</PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">true</PchOverride>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\..\oxygenengine\source\oxygen\helper\RandomNumberGenerator.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">Use</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">oxygen/pch.h</PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">true</PchOverride>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\..\oxygenengine\source\oxygen\helper\TextInputHandler.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">Use</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">oxygen/pch.h</PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">true</PchOverride>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\..\oxygenengine\source\oxygen\helper\Transform2D.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">Use</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">oxygen/pch.h</PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">true</PchOverride>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\..\oxygenengine\source\oxygen\helper\Utils.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">Use</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">oxygen/pch.h</PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">true</PchOverride>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\..\oxygenengine\source\oxygen\menu\devmode\DevModeMainWindow.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">Use</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">oxygen/pch.h</PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">true</PchOverride>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\..\oxygenengine\source\oxygen\menu\devmode\DevModeWindowBase.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">Use</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">oxygen/pch.h</PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">true</PchOverride>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\..\oxygenengine\source\oxygen\menu\devmode\windows\AudioBrowserWindow.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">Use</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">oxygen/pch.h</PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">true</PchOverride>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\..\oxygenengine\source\oxygen\menu\devmode\windows\CallFramesWindow.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">Use</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">oxygen/pch.h</PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">true</PchOverride>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\..\oxygenengine\source\oxygen\menu\devmode\windows\CustomSidePanelWindow.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">Use</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">oxygen/pch.h</PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">true</PchOverride>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\..\oxygenengine\source\oxygen\menu\devmode\windows\DebugLogWindow.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">Use</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">oxygen/pch.h</PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">true</PchOverride>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\..\oxygenengine\source\oxygen\menu\devmode\windows\FileBrowserWindow.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">Use</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">oxygen/pch.h</PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">true</PchOverride>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\..\oxygenengine\source\oxygen\menu\devmode\windows\GameSimWindow.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">Use</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">oxygen/pch.h</PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">true</PchOverride>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\..\oxygenengine\source\oxygen\menu\devmode\windows\GameVisualizationsWindow.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">Use</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">oxygen/pch.h</PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">true</PchOverride>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\..\oxygenengine\source\oxygen\menu\devmode\windows\MemoryHexViewWindow.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">Use</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">oxygen/pch.h</PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">true</PchOverride>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\..\oxygenengine\source\oxygen\menu\devmode\windows\NetworkingWindow.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">Use</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">oxygen/pch.h</PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">true</PchOverride>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\..\oxygenengine\source\oxygen\menu\devmode\windows\PaletteBrowserWindow.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">Use</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">oxygen/pch.h</PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">true</PchOverride>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\..\oxygenengine\source\oxygen\menu\devmode\windows\PaletteViewWindow.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">Use</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">oxygen/pch.h</PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">true</PchOverride>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\..\oxygenengine\source\oxygen\menu\devmode\windows\PersistentDataWindow.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">Use</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">oxygen/pch.h</PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">true</PchOverride>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\..\oxygenengine\source\oxygen\menu\devmode\windows\RenderedGeometryWindow.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">Use</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">oxygen/pch.h</PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">true</PchOverride>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\..\oxygenengine\source\oxygen\menu\devmode\windows\ScriptBuildWindow.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">Use</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">oxygen/pch.h</PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">true</PchOverride>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\..\oxygenengine\source\oxygen\menu\devmode\windows\SettingsWindow.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">Use</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">oxygen/pch.h</PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">true</PchOverride>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\..\oxygenengine\source\oxygen\menu\devmode\windows\SpriteBrowserWindow.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">Use</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">oxygen/pch.h</PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">true</PchOverride>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\..\oxygenengine\source\oxygen\menu\devmode\windows\VRAMWritesWindow.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">Use</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">oxygen/pch.h</PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">true</PchOverride>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\..\oxygenengine\source\oxygen\menu\devmode\windows\WatchesWindow.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">Use</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">oxygen/pch.h</PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">true</PchOverride>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\..\oxygenengine\source\oxygen\menu\imgui\ImGuiExtensions.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">Use</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">oxygen/pch.h</PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">true</PchOverride>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\..\oxygenengine\source\oxygen\menu\imgui\ImGuiHelpers.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">Use</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">oxygen/pch.h</PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">true</PchOverride>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\..\oxygenengine\source\oxygen\menu\imgui\ImGuiIntegration.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">Use</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">oxygen/pch.h</PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">true</PchOverride>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\..\oxygenengine\source\oxygen\menu\imgui\ImGuiManager.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">Use</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">oxygen/pch.h</PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">true</PchOverride>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\..\oxygenengine\source\oxygen\menu\imgui\ImGuiSoftwareRenderer.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">Use</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">oxygen/pch.h</PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">true</PchOverride>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\..\oxygenengine\source\oxygen\menu\imgui\implementations\ImGuiFileBrowser.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">Use</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">oxygen/pch.h</PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">true</PchOverride>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\..\oxygenengine\source\oxygen\network\EngineServerClient.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">Use</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">oxygen/pch.h</PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">true</PchOverride>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\..\oxygenengine\source\oxygen\network\netplay\ExternalAddressQuery.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">Use</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">oxygen/pch.h</PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">true</PchOverride>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\..\oxygenengine\source\oxygen\network\netplay\NetplayClient.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">Use</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">oxygen/pch.h</PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">true</PchOverride>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\..\oxygenengine\source\oxygen\network\netplay\NetplayHost.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">Use</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">oxygen/pch.h</PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">true</PchOverride>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\..\oxygenengine\source\oxygen\network\netplay\NetplayManager.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">Use</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">oxygen/pch.h</PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">true</PchOverride>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\..\oxygenengine\source\oxygen\pch.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">Create</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">oxygen/pch.h</PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">true</PchOverride>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\..\oxygenengine\source\oxygen\platform\CrashHandler.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">Use</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">oxygen/pch.h</PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">true</PchOverride>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\..\oxygenengine\source\oxygen\platform\PlatformFunctions.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">Use</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">oxygen/pch.h</PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">true</PchOverride>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\..\oxygenengine\source\oxygen\platform\android\AndroidJNIHelper.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">Use</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">oxygen/pch.h</PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">true</PchOverride>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\..\oxygenengine\source\oxygen\platform\android\AndroidJavaInterface.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">Use</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">oxygen/pch.h</PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">true</PchOverride>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\..\oxygenengine\source\oxygen\platform\ps3\Ps3SaveData.cpp" />
+    <ClCompile Include="..\..\..\..\..\oxygenengine\source\oxygen\platform\ps3\Ps3Xmb.cpp" />
+    <ClCompile Include="..\..\..\..\..\oxygenengine\source\oxygen\rendering\Geometry.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">Use</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">oxygen/pch.h</PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">true</PchOverride>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\..\oxygenengine\source\oxygen\rendering\RenderResources.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">Use</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">oxygen/pch.h</PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">true</PchOverride>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\..\oxygenengine\source\oxygen\rendering\Renderer.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">Use</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">oxygen/pch.h</PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">true</PchOverride>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\..\oxygenengine\source\oxygen\rendering\opengl\OpenGLRenderResources.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">Use</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">oxygen/pch.h</PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">true</PchOverride>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\..\oxygenengine\source\oxygen\rendering\opengl\OpenGLRenderer.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">Use</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">oxygen/pch.h</PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">true</PchOverride>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\..\oxygenengine\source\oxygen\rendering\opengl\shaders\DebugDrawPlaneShader.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">Use</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">oxygen/pch.h</PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">true</PchOverride>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\..\oxygenengine\source\oxygen\rendering\opengl\shaders\OpenGLShader.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">Use</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">oxygen/pch.h</PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">true</PchOverride>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\..\oxygenengine\source\oxygen\rendering\opengl\shaders\PostFXBlurShader.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">Use</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">oxygen/pch.h</PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">true</PchOverride>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\..\oxygenengine\source\oxygen\rendering\opengl\shaders\RenderComponentSpriteShader.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">Use</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">oxygen/pch.h</PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">true</PchOverride>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\..\oxygenengine\source\oxygen\rendering\opengl\shaders\RenderPaletteSpriteShader.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">Use</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">oxygen/pch.h</PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">true</PchOverride>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\..\oxygenengine\source\oxygen\rendering\opengl\shaders\RenderPlaneShader.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">Use</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">oxygen/pch.h</PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">true</PchOverride>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\..\oxygenengine\source\oxygen\rendering\opengl\shaders\RenderVdpSpriteShader.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">Use</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">oxygen/pch.h</PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">true</PchOverride>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\..\oxygenengine\source\oxygen\rendering\opengl\shaders\SimpleCopyScreenShader.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">Use</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">oxygen/pch.h</PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">true</PchOverride>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\..\oxygenengine\source\oxygen\rendering\opengl\shaders\SimpleRectColoredShader.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">Use</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">oxygen/pch.h</PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">true</PchOverride>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\..\oxygenengine\source\oxygen\rendering\opengl\shaders\SimpleRectIndexedShader.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">Use</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">oxygen/pch.h</PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">true</PchOverride>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\..\oxygenengine\source\oxygen\rendering\opengl\shaders\SimpleRectOverdrawShader.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">Use</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">oxygen/pch.h</PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">true</PchOverride>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\..\oxygenengine\source\oxygen\rendering\opengl\shaders\SimpleRectTexturedShader.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">Use</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">oxygen/pch.h</PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">true</PchOverride>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\..\oxygenengine\source\oxygen\rendering\opengl\shaders\SimpleRectTexturedUVShader.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">Use</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">oxygen/pch.h</PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">true</PchOverride>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\..\oxygenengine\source\oxygen\rendering\opengl\shaders\SimpleRectVertexColorShader.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">Use</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">oxygen/pch.h</PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">true</PchOverride>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\..\oxygenengine\source\oxygen\rendering\parts\PatternManager.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">Use</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">oxygen/pch.h</PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">true</PchOverride>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\..\oxygenengine\source\oxygen\rendering\parts\PlaneManager.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">Use</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">oxygen/pch.h</PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">true</PchOverride>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\..\oxygenengine\source\oxygen\rendering\parts\RenderItem.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">Use</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">oxygen/pch.h</PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">true</PchOverride>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\..\oxygenengine\source\oxygen\rendering\parts\RenderParts.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">Use</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">oxygen/pch.h</PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">true</PchOverride>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\..\oxygenengine\source\oxygen\rendering\parts\ScrollOffsetsManager.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">Use</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">oxygen/pch.h</PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">true</PchOverride>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\..\oxygenengine\source\oxygen\rendering\parts\SpriteManager.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">Use</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">oxygen/pch.h</PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">true</PchOverride>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\..\oxygenengine\source\oxygen\rendering\parts\palette\Palette.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">Use</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">oxygen/pch.h</PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">true</PchOverride>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\..\oxygenengine\source\oxygen\rendering\parts\palette\PaletteManager.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">Use</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">oxygen/pch.h</PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">true</PchOverride>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\..\oxygenengine\source\oxygen\rendering\software\SoftwareRenderer.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">Use</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">oxygen/pch.h</PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">true</PchOverride>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\..\oxygenengine\source\oxygen\rendering\sprite\ComponentSprite.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">Use</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">oxygen/pch.h</PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">true</PchOverride>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\..\oxygenengine\source\oxygen\rendering\sprite\PaletteSprite.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">Use</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">oxygen/pch.h</PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">true</PchOverride>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\..\oxygenengine\source\oxygen\rendering\sprite\SpriteDump.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">Use</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">oxygen/pch.h</PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">true</PchOverride>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\..\oxygenengine\source\oxygen\rendering\utils\BufferTexture.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">Use</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">oxygen/pch.h</PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">true</PchOverride>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\..\oxygenengine\source\oxygen\rendering\utils\Kosinski.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">Use</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">oxygen/pch.h</PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">true</PchOverride>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\..\oxygenengine\source\oxygen\rendering\utils\RenderUtils.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">Use</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">oxygen/pch.h</PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">true</PchOverride>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\..\oxygenengine\source\oxygen\resources\FontCollection.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">Use</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">oxygen/pch.h</PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">true</PchOverride>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\..\oxygenengine\source\oxygen\resources\PaletteCollection.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">Use</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">oxygen/pch.h</PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">true</PchOverride>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\..\oxygenengine\source\oxygen\resources\PrintedTextCache.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">Use</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">oxygen/pch.h</PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">true</PchOverride>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\..\oxygenengine\source\oxygen\resources\RawDataCollection.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">Use</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">oxygen/pch.h</PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">true</PchOverride>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\..\oxygenengine\source\oxygen\resources\ResourcesCache.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">Use</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">oxygen/pch.h</PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">true</PchOverride>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\..\oxygenengine\source\oxygen\resources\SpriteCollection.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">Use</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">oxygen/pch.h</PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">true</PchOverride>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\..\oxygenengine\source\oxygen\simulation\CodeExec.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">Use</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">oxygen/pch.h</PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">true</PchOverride>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\..\oxygenengine\source\oxygen\simulation\EmulatorInterface.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">Use</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">oxygen/pch.h</PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">true</PchOverride>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\..\oxygenengine\source\oxygen\simulation\GameRecorder.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">Use</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">oxygen/pch.h</PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">true</PchOverride>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\..\oxygenengine\source\oxygen\simulation\LemonScriptProgram.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">Use</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">oxygen/pch.h</PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">true</PchOverride>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\..\oxygenengine\source\oxygen\simulation\LemonScriptRuntime.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">Use</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">oxygen/pch.h</PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">true</PchOverride>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\..\oxygenengine\source\oxygen\simulation\LogDisplay.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">Use</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">oxygen/pch.h</PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">true</PchOverride>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\..\oxygenengine\source\oxygen\simulation\PersistentData.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">Use</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">oxygen/pch.h</PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">true</PchOverride>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\..\oxygenengine\source\oxygen\simulation\SaveStateSerializer.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">Use</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">oxygen/pch.h</PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">true</PchOverride>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\..\oxygenengine\source\oxygen\simulation\Simulation.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">Use</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">oxygen/pch.h</PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">true</PchOverride>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\..\oxygenengine\source\oxygen\simulation\SimulationState.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">Use</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">oxygen/pch.h</PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">true</PchOverride>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\..\oxygenengine\source\oxygen\simulation\analyse\ROMDataAnalyser.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">Use</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">oxygen/pch.h</PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">true</PchOverride>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\..\oxygenengine\source\oxygen\simulation\bindings\LemonScriptBindings.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">Use</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">oxygen/pch.h</PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">true</PchOverride>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\..\oxygenengine\source\oxygen\simulation\bindings\RendererBindings.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">Use</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">oxygen/pch.h</PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">true</PchOverride>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\..\oxygenengine\source\oxygen\simulation\debug\DebugTracking.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">Use</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">oxygen/pch.h</PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">true</PchOverride>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\..\oxygenengine\source\oxygen\simulation\sound\SoundDriver.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">Use</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">oxygen/pch.h</PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">true</PchOverride>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\..\oxygenengine\source\oxygen\simulation\sound\SoundEmulation.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">Use</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">oxygen/pch.h</PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">true</PchOverride>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\..\oxygenengine\source\oxygen\simulation\sound\blip_buf.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">Use</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">oxygen/pch.h</PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">true</PchOverride>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\..\oxygenengine\source\oxygen\simulation\sound\sn76489.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">Use</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">oxygen/pch.h</PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">true</PchOverride>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\..\oxygenengine\source\oxygen\simulation\sound\ym2612.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">Use</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">oxygen/pch.h</PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">true</PchOverride>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="..\..\..\..\..\oxygenengine\source\oxygen\application\Application.h" />
+    <ClInclude Include="..\..\..\..\..\oxygenengine\source\oxygen\application\ArgumentsReader.h" />
+    <ClInclude Include="..\..\..\..\..\oxygenengine\source\oxygen\application\audio\AudioSourceBase.h" />
+    <ClInclude Include="..\..\..\..\..\oxygenengine\source\oxygen\application\audio\AudioSourceManager.h" />
+    <ClInclude Include="..\..\..\..\..\oxygenengine\source\oxygen\application\audio\EmulationAudioSource.h" />
+    <ClInclude Include="..\..\..\..\..\oxygenengine\source\oxygen\application\audio\OggAudioSource.h" />
+    <ClInclude Include="..\..\..\..\..\oxygenengine\source\oxygen\application\Configuration.h" />
+    <ClInclude Include="..\..\..\..\..\oxygenengine\source\oxygen\application\EngineMain.h" />
+    <ClInclude Include="..\..\..\..\..\oxygenengine\source\oxygen\application\GameLoader.h" />
+    <ClInclude Include="..\..\..\..\..\oxygenengine\source\oxygen\application\GameProfile.h" />
+    <ClInclude Include="..\..\..\..\..\oxygenengine\source\oxygen\application\input\InputManager.h" />
+    <ClInclude Include="..\..\..\..\..\oxygenengine\source\oxygen\application\modding\Mod.h" />
+    <ClInclude Include="..\..\..\..\..\oxygenengine\source\oxygen\application\modding\ModManager.h" />
+    <ClInclude Include="..\..\..\..\..\oxygenengine\source\oxygen\application\video\ProfDebug.h" />
+    <ClInclude Include="..\..\..\..\..\oxygenengine\source\oxygen\drawing\opengl\FixedFunctionDrawer.h" />
+    <ClInclude Include="..\..\..\..\..\oxygenengine\source\oxygen\drawing\opengl\mnt_user-data_outputs_SpuXbrzJob.h" />
+    <ClInclude Include="..\..\..\..\..\oxygenengine\source\oxygen\drawing\opengl\OpenGLDrawer.h" />
+    <ClInclude Include="..\..\..\..\..\oxygenengine\source\oxygen\drawing\opengl\OpenGLDrawerResources.h" />
+    <ClInclude Include="..\..\..\..\..\oxygenengine\source\oxygen\drawing\opengl\OpenGLDrawerTexture.h" />
+    <ClInclude Include="..\..\..\..\..\oxygenengine\source\oxygen\drawing\opengl\OpenGLSpriteTextureManager.h" />
+    <ClInclude Include="..\..\..\..\..\oxygenengine\source\oxygen\drawing\opengl\OpenGLTexture.h" />
+    <ClInclude Include="..\..\..\..\..\oxygenengine\source\oxygen\drawing\opengl\OpenGLUpscaler.h" />
+    <ClInclude Include="..\..\..\..\..\oxygenengine\source\oxygen\drawing\opengl\S3AirCgShaders.h" />
+    <ClInclude Include="..\..\..\..\..\oxygenengine\source\oxygen\drawing\opengl\SpuXbrz.h" />
+    <ClInclude Include="..\..\..\..\..\oxygenengine\source\oxygen\drawing\software\Blitter.h" />
+    <ClInclude Include="..\..\..\..\..\oxygenengine\source\oxygen\drawing\software\BlitterHelper.h" />
+    <ClInclude Include="..\..\..\..\..\oxygenengine\source\oxygen\file\FilePackage.h" />
+    <ClInclude Include="..\..\..\..\..\oxygenengine\source\oxygen\file\FileStructureTree.h" />
+    <ClInclude Include="..\..\..\..\..\oxygenengine\source\oxygen\file\PackedFileProvider.h" />
+    <ClInclude Include="..\..\..\..\..\oxygenengine\source\oxygen\file\ZipFileProvider.h" />
+    <ClInclude Include="..\..\..\..\..\oxygenengine\source\oxygen\helper\BitStream.h" />
+    <ClInclude Include="..\..\..\..\..\oxygenengine\source\oxygen\helper\DrawerHelper.h" />
+    <ClInclude Include="..\..\..\..\..\oxygenengine\source\oxygen\helper\FileHelper.h" />
+    <ClInclude Include="..\..\..\..\..\oxygenengine\source\oxygen\helper\HighResolutionTimer.h" />
+    <ClInclude Include="..\..\..\..\..\oxygenengine\source\oxygen\helper\JsonHelper.h" />
+    <ClInclude Include="..\..\..\..\..\oxygenengine\source\oxygen\helper\JsonSerializer.h" />
+    <ClInclude Include="..\..\..\..\..\oxygenengine\source\oxygen\helper\Logging.h" />
+    <ClInclude Include="..\..\..\..\..\oxygenengine\source\oxygen\helper\Profiling.h" />
+    <ClInclude Include="..\..\..\..\..\oxygenengine\source\oxygen\helper\RandomNumberGenerator.h" />
+    <ClInclude Include="..\..\..\..\..\oxygenengine\source\oxygen\helper\S3AirCgShaderFiles.h" />
+    <ClInclude Include="..\..\..\..\..\oxygenengine\source\oxygen\helper\S3AirCgUpscalerShaders.h" />
+    <ClInclude Include="..\..\..\..\..\oxygenengine\source\oxygen\helper\TextInputHandler.h" />
+    <ClInclude Include="..\..\..\..\..\oxygenengine\source\oxygen\helper\Transform2D.h" />
+    <ClInclude Include="..\..\..\..\..\oxygenengine\source\oxygen\helper\Utils.h" />
+    <ClInclude Include="..\..\..\..\..\oxygenengine\source\oxygen\network\EngineServerClient.h" />
+    <ClInclude Include="..\..\..\..\..\oxygenengine\source\oxygen\platform\PlatformFunctions.h" />
+    <ClInclude Include="..\..\..\..\..\oxygenengine\source\oxygen\platform\ps3\Ps3SaveData.h" />
+    <ClInclude Include="..\..\..\..\..\oxygenengine\source\oxygen\platform\ps3\Ps3SaveIcon.h" />
+    <ClInclude Include="..\..\..\..\..\oxygenengine\source\oxygen\platform\ps3\Ps3Xmb.h" />
+    <ClInclude Include="..\..\..\..\..\oxygenengine\source\oxygen\rendering\opengl\shaders\OpenGLShader.h" />
+    <ClInclude Include="..\..\..\..\..\oxygenengine\source\oxygen\rendering\parts\palette\Palette.h" />
+    <ClInclude Include="..\..\..\..\..\oxygenengine\source\oxygen\rendering\parts\PatternManager.h" />
+    <ClInclude Include="..\..\..\..\..\oxygenengine\source\oxygen\rendering\parts\SpriteManager.h" />
+    <ClInclude Include="..\..\..\..\..\oxygenengine\source\oxygen\rendering\sprite\ComponentSprite.h" />
+    <ClInclude Include="..\..\..\..\..\oxygenengine\source\oxygen\rendering\sprite\PaletteSprite.h" />
+    <ClInclude Include="..\..\..\..\..\oxygenengine\source\oxygen\rendering\utils\BufferTexture.h" />
+    <ClInclude Include="..\..\..\..\..\oxygenengine\source\oxygen\resources\PaletteCollection.h" />
+    <ClInclude Include="..\..\..\..\..\oxygenengine\source\oxygen\resources\RawDataCollection.h" />
+    <ClInclude Include="..\..\..\..\..\oxygenengine\source\oxygen\resources\SpriteCollection.h" />
+  </ItemGroup>
+  <Import Condition="'$(ConfigurationType)' == 'Makefile' and Exists('$(VCTargetsPath)\Platforms\$(Platform)\SCE.Makefile.$(Platform).targets')" Project="$(VCTargetsPath)\Platforms\$(Platform)\SCE.Makefile.$(Platform).targets" />
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+  <ImportGroup Label="ExtensionTargets">
+  </ImportGroup>
+</Project>

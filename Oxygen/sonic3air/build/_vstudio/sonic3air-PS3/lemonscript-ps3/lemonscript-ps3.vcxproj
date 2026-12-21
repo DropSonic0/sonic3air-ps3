@@ -1,0 +1,209 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Debug|PS3">
+      <Configuration>Debug</Configuration>
+      <Platform>PS3</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|PS3">
+      <Configuration>Release</Configuration>
+      <Platform>PS3</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <VCTargetsPath Condition="'$(VCTargetsPath11)' != '' and '$(VSVersion)' == '' and '$(VisualStudioVersion)' == ''">$(VCTargetsPath11)</VCTargetsPath>
+    <ProjectGuid>{26F411F4-676A-4A86-A0B3-FCBA8FF0BD05}</ProjectGuid>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|PS3'" Label="Configuration">
+    <ConfigurationType>StaticLibrary</ConfigurationType>
+    <PlatformToolset>SNC</PlatformToolset>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|PS3'" Label="Configuration">
+    <ConfigurationType>StaticLibrary</ConfigurationType>
+    <PlatformToolset>SNC</PlatformToolset>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <PropertyGroup Condition="'$(DebuggerFlavor)'=='PS3Debugger'" Label="OverrideDebuggerDefaults">
+    <!--LocalDebuggerCommand>$(TargetPath)</LocalDebuggerCommand-->
+    <!--LocalDebuggerCommandArguments></LocalDebuggerCommandArguments-->
+    <!--LocalDebuggerCommandLine>-r -e -m</LocalDebuggerCommandLine-->
+    <!--LocalRunCommandLine>-r</LocalRunCommandLine-->
+    <!--LocalTunerCommandLine></LocalTunerCommandLine-->
+    <!--LocalDebuggerFileServingDirectory>$(ProjectDir)</LocalDebuggerFileServingDirectory-->
+    <!--LocalDebuggerHomeDirectory>$(ProjectDir)</LocalDebuggerHomeDirectory-->
+    <!--LocalDebuggerProjectFile></LocalDebuggerProjectFile-->
+    <!--LocalDebuggerResetType>Soft</LocalDebuggerResetType-->
+    <!--LocalDebuggerClearTty>False</LocalDebuggerClearTty-->
+  </PropertyGroup>
+  <ImportGroup Label="ExtensionSettings">
+  </ImportGroup>
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Debug|PS3'">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <PropertyGroup Label="UserMacros" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">
+    <OutDir>$(SolutionDir)$(Platform)_$(Configuration)\</OutDir>
+    <IntDir>$(Platform)_$(Configuration)\</IntDir>
+  </PropertyGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|PS3'">
+    <ClCompile>
+      <PreprocessorDefinitions>PPU;__CELLOS_LV2__;__ppc__;__PPU__;RMX_PLATFORM_PS3;RMX_NO_GLEW;RMX_NO_IMGUI;USE_GLES;IMGUI_DISABLE_DEFAULT_SHELL_FUNCTIONS;JSONCPP_NO_LOCALE_SUPPORT;JSON_USE_EXCEPTION=0;_DEBUG;__CELL_ASSERT__;MSB_FIRST;CELL_FS_MAX_FS_PATH_LENGTH;_CRT_SECURE_NO_WARNINGS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <AdditionalIncludeDirectories>..\..\..\..\..\..\librmx\source;..\..\..\..\..\..\framework\external\ps3\zlib;..\..\..\..\..\..\librmx\source\rmxmedia\_glew;..\..\..\..\..\lemonscript\source;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <CppLanguageStd>Cpp11</CppLanguageStd>
+    </ClCompile>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">
+    <ClCompile>
+      <PreprocessorDefinitions>PPU;__CELLOS_LV2__;__ppc__;__PPU__;RMX_PLATFORM_PS3;RMX_NO_GLEW;RMX_NO_IMGUI;USE_GLES;IMGUI_DISABLE_DEFAULT_SHELL_FUNCTIONS;JSONCPP_NO_LOCALE_SUPPORT;JSON_USE_EXCEPTION=0;_NDEBUG;__CELL_ASSERT__;MSB_FIRST;CELL_FS_MAX_FS_PATH_LENGTH;_CRT_SECURE_NO_WARNINGS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <OptimizationLevel>Level2</OptimizationLevel>
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <CppLanguageStd>Cpp11</CppLanguageStd>
+      <AdditionalIncludeDirectories>..\..\..\..\..\..\librmx\source;..\..\..\..\..\..\framework\external\ps3\zlib;..\..\..\..\..\..\librmx\source\rmxmedia\_glew;..\..\..\..\..\lemonscript\source;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <PrecompiledHeaderOutputFile>lemon/pch.h</PrecompiledHeaderOutputFile>
+      <PchOverride>true</PchOverride>
+      <AdditionalOptions>-O3 %(AdditionalOptions)</AdditionalOptions>
+    </ClCompile>
+  </ItemDefinitionGroup>
+  <ItemGroup>
+    <ClCompile Include="..\..\..\..\..\lemonscript\source\lemon\compiler\backend\FunctionCompiler.cpp" />
+    <ClCompile Include="..\..\..\..\..\lemonscript\source\lemon\compiler\backend\OpcodeOptimization.cpp" />
+    <ClCompile Include="..\..\..\..\..\lemonscript\source\lemon\compiler\Compiler.cpp" />
+    <ClCompile Include="..\..\..\..\..\lemonscript\source\lemon\compiler\frontend\CompilerFrontend.cpp" />
+    <ClCompile Include="..\..\..\..\..\lemonscript\source\lemon\compiler\frontend\TokenProcessing.cpp" />
+    <ClCompile Include="..\..\..\..\..\lemonscript\source\lemon\compiler\LineNumberTranslation.cpp" />
+    <ClCompile Include="..\..\..\..\..\lemonscript\source\lemon\compiler\Node.cpp" />
+    <ClCompile Include="..\..\..\..\..\lemonscript\source\lemon\compiler\Operators.cpp" />
+    <ClCompile Include="..\..\..\..\..\lemonscript\source\lemon\compiler\parser\Parser.cpp" />
+    <ClCompile Include="..\..\..\..\..\lemonscript\source\lemon\compiler\parser\ParserHelper.cpp" />
+    <ClCompile Include="..\..\..\..\..\lemonscript\source\lemon\compiler\Preprocessor.cpp" />
+    <ClCompile Include="..\..\..\..\..\lemonscript\source\lemon\compiler\Token.cpp" />
+    <ClCompile Include="..\..\..\..\..\lemonscript\source\lemon\compiler\TokenHelper.cpp" />
+    <ClCompile Include="..\..\..\..\..\lemonscript\source\lemon\compiler\TypeCasting.cpp" />
+    <ClCompile Include="..\..\..\..\..\lemonscript\source\lemon\pch.cpp">
+      <PrecompiledHeader>Create</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">lemon/pch.h</PrecompiledHeaderOutputFile>
+      <AdditionalOptions Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">-O3</AdditionalOptions>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\..\lemonscript\source\lemon\program\BaseType.cpp" />
+    <ClCompile Include="..\..\..\..\..\lemonscript\source\lemon\program\ConstantArray.cpp" />
+    <ClCompile Include="..\..\..\..\..\lemonscript\source\lemon\program\DataType.cpp" />
+    <ClCompile Include="..\..\..\..\..\lemonscript\source\lemon\program\Define.cpp" />
+    <ClCompile Include="..\..\..\..\..\lemonscript\source\lemon\program\function\Function.cpp" />
+    <ClCompile Include="..\..\..\..\..\lemonscript\source\lemon\program\function\FunctionWrapper.cpp" />
+    <ClCompile Include="..\..\..\..\..\lemonscript\source\lemon\program\function\NativeFunction.cpp" />
+    <ClCompile Include="..\..\..\..\..\lemonscript\source\lemon\program\function\ScriptFunction.cpp" />
+    <ClCompile Include="..\..\..\..\..\lemonscript\source\lemon\program\GlobalsLookup.cpp" />
+    <ClCompile Include="..\..\..\..\..\lemonscript\source\lemon\program\Module.cpp" />
+    <ClCompile Include="..\..\..\..\..\lemonscript\source\lemon\program\ModuleSerializer.cpp" />
+    <ClCompile Include="..\..\..\..\..\lemonscript\source\lemon\program\Opcode.cpp" />
+    <ClCompile Include="..\..\..\..\..\lemonscript\source\lemon\program\Program.cpp" />
+    <ClCompile Include="..\..\..\..\..\lemonscript\source\lemon\program\SourceFileInfo.cpp" />
+    <ClCompile Include="..\..\..\..\..\lemonscript\source\lemon\program\StringRef.cpp" />
+    <ClCompile Include="..\..\..\..\..\lemonscript\source\lemon\runtime\BuiltInFunctions.cpp" />
+    <ClCompile Include="..\..\..\..\..\lemonscript\source\lemon\runtime\ControlFlow.cpp" />
+    <ClCompile Include="..\..\..\..\..\lemonscript\source\lemon\runtime\OpcodeProcessor.cpp" />
+    <ClCompile Include="..\..\..\..\..\lemonscript\source\lemon\runtime\provider\DefaultOpcodeProvider.cpp" />
+    <ClCompile Include="..\..\..\..\..\lemonscript\source\lemon\runtime\provider\NativizedOpcodeProvider.cpp" />
+    <ClCompile Include="..\..\..\..\..\lemonscript\source\lemon\runtime\provider\OptimizedOpcodeProvider.cpp" />
+    <ClCompile Include="..\..\..\..\..\lemonscript\source\lemon\runtime\RuntimeFunction.cpp" />
+    <ClCompile Include="..\..\..\..\..\lemonscript\source\lemon\runtime\Runtime.cpp">
+      <RelaxAlias Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">Default</RelaxAlias>
+      <Branchless Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">Branchless0</Branchless>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\..\lemonscript\source\lemon\runtime\RuntimeRealtime.cpp" />
+    <ClCompile Include="..\..\..\..\..\lemonscript\source\lemon\runtime\StandardLibrary.cpp" />
+    <ClCompile Include="..\..\..\..\..\lemonscript\source\lemon\translator\Nativizer.cpp" />
+    <ClCompile Include="..\..\..\..\..\lemonscript\source\lemon\translator\NativizerInternal.cpp" />
+    <ClCompile Include="..\..\..\..\..\lemonscript\source\lemon\translator\SourceCodeWriter.cpp" />
+    <ClCompile Include="..\..\..\..\..\lemonscript\source\lemon\translator\Translator.cpp" />
+    <ClCompile Include="..\..\..\..\..\lemonscript\source\lemon\utility\DataTypeHelper.cpp" />
+    <ClCompile Include="..\..\..\..\..\lemonscript\source\lemon\utility\FlyweightString.cpp" />
+    <ClCompile Include="..\..\..\..\..\lemonscript\source\lemon\utility\PragmaSplitter.cpp" />
+    <ClCompile Include="..\..\..\..\..\lemonscript\source\lemon\utility\StringFormatter.cpp" />
+    <ClCompile Include="..\..\..\..\..\lemonscript\source\lemon\utility\StringFormatterLegacy.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="..\..\..\..\..\lemonscript\source\lemon\basics\GenericManager.h" />
+    <ClInclude Include="..\..\..\..\..\lemonscript\source\lemon\compiler\backend\FunctionCompiler.h" />
+    <ClInclude Include="..\..\..\..\..\lemonscript\source\lemon\compiler\backend\OpcodeOptimization.h" />
+    <ClInclude Include="..\..\..\..\..\lemonscript\source\lemon\compiler\Compiler.h" />
+    <ClInclude Include="..\..\..\..\..\lemonscript\source\lemon\compiler\Errors.h" />
+    <ClInclude Include="..\..\..\..\..\lemonscript\source\lemon\compiler\frontend\BlockNodeStack.h" />
+    <ClInclude Include="..\..\..\..\..\lemonscript\source\lemon\compiler\frontend\CompilerFrontend.h" />
+    <ClInclude Include="..\..\..\..\..\lemonscript\source\lemon\compiler\frontend\NodesIterator.h" />
+    <ClInclude Include="..\..\..\..\..\lemonscript\source\lemon\compiler\frontend\TokenProcessing.h" />
+    <ClInclude Include="..\..\..\..\..\lemonscript\source\lemon\compiler\LineNumberTranslation.h" />
+    <ClInclude Include="..\..\..\..\..\lemonscript\source\lemon\compiler\Node.h" />
+    <ClInclude Include="..\..\..\..\..\lemonscript\source\lemon\compiler\Definitions.h" />
+    <ClInclude Include="..\..\..\..\..\lemonscript\source\lemon\compiler\Operators.h" />
+    <ClInclude Include="..\..\..\..\..\lemonscript\source\lemon\compiler\parser\Parser.h" />
+    <ClInclude Include="..\..\..\..\..\lemonscript\source\lemon\compiler\parser\ParserHelper.h" />
+    <ClInclude Include="..\..\..\..\..\lemonscript\source\lemon\compiler\parser\ParserTokens.h" />
+    <ClInclude Include="..\..\..\..\..\lemonscript\source\lemon\compiler\Preprocessor.h" />
+    <ClInclude Include="..\..\..\..\..\lemonscript\source\lemon\compiler\PreprocessorDefinition.h" />
+    <ClInclude Include="..\..\..\..\..\lemonscript\source\lemon\compiler\Token.h" />
+    <ClInclude Include="..\..\..\..\..\lemonscript\source\lemon\compiler\TokenHelper.h" />
+    <ClInclude Include="..\..\..\..\..\lemonscript\source\lemon\compiler\TokenTypes.h" />
+    <ClInclude Include="..\..\..\..\..\lemonscript\source\lemon\compiler\TypeCasting.h" />
+    <ClInclude Include="..\..\..\..\..\lemonscript\source\lemon\compiler\Utility.h" />
+    <ClInclude Include="..\..\..\..\..\lemonscript\source\lemon\pch.h" />
+    <ClInclude Include="..\..\..\..\..\lemonscript\source\lemon\program\BaseType.h" />
+    <ClInclude Include="..\..\..\..\..\lemonscript\source\lemon\program\Constant.h" />
+    <ClInclude Include="..\..\..\..\..\lemonscript\source\lemon\program\ConstantArray.h" />
+    <ClInclude Include="..\..\..\..\..\lemonscript\source\lemon\program\DataType.h" />
+    <ClInclude Include="..\..\..\..\..\lemonscript\source\lemon\program\Define.h" />
+    <ClInclude Include="..\..\..\..\..\lemonscript\source\lemon\program\function\Function.h" />
+    <ClInclude Include="..\..\..\..\..\lemonscript\source\lemon\program\function\FunctionReference.h" />
+    <ClInclude Include="..\..\..\..\..\lemonscript\source\lemon\program\function\FunctionWrapper.h" />
+    <ClInclude Include="..\..\..\..\..\lemonscript\source\lemon\program\function\NativeFunction.h" />
+    <ClInclude Include="..\..\..\..\..\lemonscript\source\lemon\program\function\ScriptFunction.h" />
+    <ClInclude Include="..\..\..\..\..\lemonscript\source\lemon\program\GlobalsLookup.h" />
+    <ClInclude Include="..\..\..\..\..\lemonscript\source\lemon\program\Module.h" />
+    <ClInclude Include="..\..\..\..\..\lemonscript\source\lemon\program\ModuleBindingsBuilder.h" />
+    <ClInclude Include="..\..\..\..\..\lemonscript\source\lemon\program\ModuleSerializer.h" />
+    <ClInclude Include="..\..\..\..\..\lemonscript\source\lemon\program\Opcode.h" />
+    <ClInclude Include="..\..\..\..\..\lemonscript\source\lemon\program\OpcodeHelper.h" />
+    <ClInclude Include="..\..\..\..\..\lemonscript\source\lemon\program\Program.h" />
+    <ClInclude Include="..\..\..\..\..\lemonscript\source\lemon\program\SourceFileInfo.h" />
+    <ClInclude Include="..\..\..\..\..\lemonscript\source\lemon\program\StringRef.h" />
+    <ClInclude Include="..\..\..\..\..\lemonscript\source\lemon\program\Variable.h" />
+    <ClInclude Include="..\..\..\..\..\lemonscript\source\lemon\runtime\BuiltInFunctions.h" />
+    <ClInclude Include="..\..\..\..\..\lemonscript\source\lemon\runtime\ControlFlow.h" />
+    <ClInclude Include="..\..\..\..\..\lemonscript\source\lemon\runtime\OpcodeExecUtils.h" />
+    <ClInclude Include="..\..\..\..\..\lemonscript\source\lemon\runtime\OpcodeProcessor.h" />
+    <ClInclude Include="..\..\..\..\..\lemonscript\source\lemon\runtime\provider\DefaultOpcodeProvider.h" />
+    <ClInclude Include="..\..\..\..\..\lemonscript\source\lemon\runtime\provider\NativizedOpcodeProvider.h" />
+    <ClInclude Include="..\..\..\..\..\lemonscript\source\lemon\runtime\provider\OptimizedOpcodeProvider.h" />
+    <ClInclude Include="..\..\..\..\..\lemonscript\source\lemon\runtime\RuntimeFunction.h" />
+    <ClInclude Include="..\..\..\..\..\lemonscript\source\lemon\runtime\Runtime.h" />
+    <ClInclude Include="..\..\..\..\..\lemonscript\source\lemon\runtime\RuntimeOpcode.h" />
+    <ClInclude Include="..\..\..\..\..\lemonscript\source\lemon\runtime\RuntimeOpcodeContext.h" />
+    <ClInclude Include="..\..\..\..\..\lemonscript\source\lemon\runtime\RuntimeRealtime.h" />
+    <ClInclude Include="..\..\..\..\..\lemonscript\source\lemon\runtime\StandardLibrary.h" />
+    <ClInclude Include="..\..\..\..\..\lemonscript\source\lemon\translator\Nativizer.h" />
+    <ClInclude Include="..\..\..\..\..\lemonscript\source\lemon\translator\NativizerInternal.h" />
+    <ClInclude Include="..\..\..\..\..\lemonscript\source\lemon\translator\SourceCodeWriter.h" />
+    <ClInclude Include="..\..\..\..\..\lemonscript\source\lemon\translator\Translator.h" />
+    <ClInclude Include="..\..\..\..\..\lemonscript\source\lemon\utility\AnyBaseValue.h" />
+    <ClInclude Include="..\..\..\..\..\lemonscript\source\lemon\utility\DataTypeHelper.h" />
+    <ClInclude Include="..\..\..\..\..\lemonscript\source\lemon\utility\FastStringStream.h" />
+    <ClInclude Include="..\..\..\..\..\lemonscript\source\lemon\utility\FlyweightString.h" />
+    <ClInclude Include="..\..\..\..\..\lemonscript\source\lemon\utility\PragmaSplitter.h" />
+    <ClInclude Include="..\..\..\..\..\lemonscript\source\lemon\utility\QuickDataHasher.h" />
+    <ClInclude Include="..\..\..\..\..\lemonscript\source\lemon\utility\StringFormatter.h" />
+    <ClInclude Include="..\..\..\..\..\lemonscript\source\lemon\utility\StringFormatterLegacy.h" />
+  </ItemGroup>
+  <ItemGroup>
+    <Natvis Include="..\..\..\..\..\lemonscript\build\_vstudio\lemonscript.natvis" />
+  </ItemGroup>
+  <Import Condition="'$(ConfigurationType)' == 'Makefile' and Exists('$(VCTargetsPath)\Platforms\$(Platform)\SCE.Makefile.$(Platform).targets')" Project="$(VCTargetsPath)\Platforms\$(Platform)\SCE.Makefile.$(Platform).targets" />
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+  <ImportGroup Label="ExtensionTargets">
+  </ImportGroup>
+</Project>

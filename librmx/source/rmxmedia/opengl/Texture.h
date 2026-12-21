@@ -21,7 +21,23 @@ public:
 	Texture();
 	Texture(const Bitmap& bitmap);
 	Texture(const String& filename);
+#if !defined(RMX_PLATFORM_PS3)
 	Texture(const Texture& other) = delete;
+#else
+	Texture(const Texture& other) : mHandle(other.mHandle), mType(other.mType), mFormat(other.mFormat), mWidth(other.mWidth), mHeight(other.mHeight), mFilterLinear(other.mFilterLinear), mHasMipmaps(other.mHasMipmaps) {}
+	Texture& operator=(const Texture& other) {
+		if (this != &other) {
+			mHandle = other.mHandle;
+			mType = other.mType;
+			mFormat = other.mFormat;
+			mWidth = other.mWidth;
+			mHeight = other.mHeight;
+			mFilterLinear = other.mFilterLinear;
+			mHasMipmaps = other.mHasMipmaps;
+		}
+		return *this;
+	}
+#endif
 	Texture(Texture&& other);
 	~Texture();
 
@@ -38,6 +54,9 @@ public:
 	void load(const void* data, int width, int height);
 	void load(const void* data, const Vec2i& size);
 	void load(const Bitmap& bitmap);
+#if defined(RMX_PLATFORM_PS3)
+	void loadNative(const Bitmap& bitmap);
+#endif
 	void load(const String& filename);
 	void loadCubemap(const String& filename);
 

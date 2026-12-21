@@ -29,6 +29,9 @@
 #include "oxygen/platform/PlatformFunctions.h"
 #include "oxygen/simulation/GameRecorder.h"
 #include "oxygen/simulation/Simulation.h"
+#if defined(RMX_PLATFORM_PS3)
+#include "sonic3air/menu/Ps3FileBrowser.h"
+#endif
 
 
 namespace
@@ -56,7 +59,11 @@ namespace
 	// Hide certain options depending on:
 	//  - whether the options menu is opened from the pause menu (second parameter)
 	//  - and/or depending on secrets (third parameter)
+	#if defined(RMX_PLATFORM_PS3)
+	static const ConditionalOption CONDITIONAL_OPTIONS[] =
+	#else
 	static const std::vector<ConditionalOption> CONDITIONAL_OPTIONS =
+	#endif
 	{
 		ConditionalOption(option::SOUNDTRACK,				 true),
 		ConditionalOption(option::SOUNDTRACK_DOWNLOAD,		 true),
@@ -90,6 +97,13 @@ namespace
 		ConditionalOption(option::REGION,					 true),
 		ConditionalOption(option::GAME_SPEED,				 false, SharedDatabase::Secret::SECRET_GAME_SPEED)
 	};
+	#if defined(RMX_PLATFORM_PS3)
+
+	static bool compareAudioDefinitions(const AudioCollection::AudioDefinition* a, const AudioCollection::AudioDefinition* b)
+	{
+		return a->mKeyString < b->mKeyString;
+	}
+	#endif
 }
 
 
@@ -254,6 +268,19 @@ OptionsMenu::OptionsMenu(MenuBackground& menuBackground) :
 
 	{
 		// Gather unlockable entries
+	#if defined(RMX_PLATFORM_PS3)
+		static const option::Option unlockablesControls[] = { option::DROP_DASH, option::SUPER_PEELOUT };
+		static const option::Option unlockablesTweaks[]   = { option::DEBUG_MODE, option::TITLE_SCREEN, option::GAME_SPEED };
+
+		for (size_t i = 0; i < sizeof(unlockablesControls) / sizeof(unlockablesControls[0]); ++i)
+		{
+			mUnlockedSecretsEntries[0].push_back(mOptionEntries[unlockablesControls[i]].mGameMenuEntry);
+		}
+		for (size_t i = 0; i < sizeof(unlockablesTweaks) / sizeof(unlockablesTweaks[0]); ++i)
+		{
+			mUnlockedSecretsEntries[1].push_back(mOptionEntries[unlockablesTweaks[i]].mGameMenuEntry);
+		}
+	#else
 		const std::vector<option::Option> unlockables[2] =
 		{
 			{ option::DROP_DASH, option::SUPER_PEELOUT },						// Controls tab
@@ -266,6 +293,7 @@ OptionsMenu::OptionsMenu(MenuBackground& menuBackground) :
 				mUnlockedSecretsEntries[k].push_back(mOptionEntries[unlockable].mGameMenuEntry);
 			}
 		}
+	#endif
 	}
 }
 
@@ -340,8 +368,15 @@ void OptionsMenu::initialize()
 		mSoundTestAudioDefinitions.clear();
 		const bool devModeEnabled = Configuration::instance().mDevMode.mEnabled;
 		const auto& audioDefinitions = AudioOut::instance().getAudioCollection().getAudioDefinitions();
+	#if defined(RMX_PLATFORM_PS3)
+		for (auto it = audioDefinitions.begin(); it != audioDefinitions.end(); ++it)
+	#else
 		for (const auto& [key, audioDefinition] : audioDefinitions)
+	#endif
 		{
+	#if defined(RMX_PLATFORM_PS3)
+			const AudioCollection::AudioDefinition& audioDefinition = it->second;
+	#endif
 			bool visible = false;
 			const AudioCollection::AudioDefinition::Visibility visibility = audioDefinition.mSoundTestVisibility;
 			switch (visibility)
@@ -364,12 +399,20 @@ void OptionsMenu::initialize()
 
 			if (visible)
 			{
+	#if defined(RMX_PLATFORM_PS3)
+				mSoundTestAudioDefinitions.push_back(&audioDefinition);
+	#else
 				mSoundTestAudioDefinitions.emplace_back(&audioDefinition);
+	#endif
 			}
 		}
 
+	#if defined(RMX_PLATFORM_PS3)
+		std::sort(mSoundTestAudioDefinitions.begin(), mSoundTestAudioDefinitions.end(), compareAudioDefinitions);
+	#else
 		std::sort(mSoundTestAudioDefinitions.begin(), mSoundTestAudioDefinitions.end(),
 			[](const AudioCollection::AudioDefinition* a, const AudioCollection::AudioDefinition* b) { return a->mKeyString < b->mKeyString; });
+	#endif
 
 		GameMenuEntry& entry = *mOptionEntries[option::SOUND_TEST].mGameMenuEntry;
 		entry.mOptions.clear();
@@ -381,7 +424,11 @@ void OptionsMenu::initialize()
 	}
 
 	// Show or hide 3 and 4 player input settings
+#if defined(RMX_PLATFORM_PS3)
+	static_assert(InputManager::NUM_PLAYERS == 4, "NUM_PLAYERS must be 4");
+#else
 	static_assert(InputManager::NUM_PLAYERS == 4);
+#endif
 	for (int playerIndex = 1; playerIndex < InputManager::NUM_PLAYERS; ++playerIndex)
 	{
 		const bool validPlayerIndex = (playerIndex < Configuration::instance().mNumPlayers);
@@ -424,7 +471,11 @@ void OptionsMenu::update(float timeElapsed)
 	mActiveTabAnimated += clamp((float)mActiveTab - mActiveTabAnimated, -timeElapsed * 4.0f, timeElapsed * 4.0f);
 
 	// Don't react to input during transitions (i.e. when state is not SHOW), or when child menu is active
+#if defined(RMX_PLATFORM_PS3)
+	if (mState == State::SHOW && !mControllerSetupMenu->isVisible() && !Ps3FileBrowser::isOpen())
+#else
 	if (mState == State::SHOW && !mControllerSetupMenu->isVisible())
+#endif
 	{
 		ConfigurationImpl& config = ConfigurationImpl::instance();
 		const InputManager::ControllerScheme& keys = InputManager::instance().getController(0);
@@ -987,8 +1038,14 @@ void OptionsMenu::setupOptionsMenu(bool enteredFromIngame)
 {
 	mEnteredFromIngame = enteredFromIngame;
 
+#if defined(RMX_PLATFORM_PS3)
+	for (size_t i = 0; i < sizeof(CONDITIONAL_OPTIONS) / sizeof(CONDITIONAL_OPTIONS[0]); ++i)
+	{
+		const ConditionalOption& option = CONDITIONAL_OPTIONS[i];
+#else
 	for (const ConditionalOption& option : CONDITIONAL_OPTIONS)
 	{
+#endif
 		OptionsMenuEntry& optionsMenuEntry = *static_cast<OptionsMenuEntry*>(mOptionEntries[option.mOptionId].mGameMenuEntry);
 		const bool visible = option.shouldBeVisible(enteredFromIngame) && optionsMenuEntry.shouldBeShown();
 		optionsMenuEntry.setVisible(visible);

@@ -12,6 +12,35 @@
 
 #include <vector>
 
+#include <string>
+
+#if defined(RMX_PLATFORM_PS3)
+namespace std {
+    template<typename CHAR>
+    class basic_string_view : public std::basic_string<CHAR> {
+    public:
+        basic_string_view() {}
+        basic_string_view(const CHAR* s) : std::basic_string<CHAR>(s) {}
+        basic_string_view(const CHAR* s, size_t n) : std::basic_string<CHAR>(s, n) {}
+        basic_string_view(const std::basic_string<CHAR>& s) : std::basic_string<CHAR>(s) {}
+        CHAR back() const { return this->empty() ? CHAR(0) : (*this)[this->length() - 1]; }
+        void remove_prefix(size_t n) {
+            if (n < this->length())
+                this->assign(this->data() + n, this->length() - n);
+            else
+                this->clear();
+        }
+        void remove_suffix(size_t n) {
+            if (n < this->length())
+                this->assign(this->data(), this->length() - n);
+            else
+                this->clear();
+        }
+    };
+    typedef basic_string_view<char> string_view;
+    typedef basic_string_view<wchar_t> wstring_view;
+}
+#endif
 
 template<typename CHAR, typename CLASS> class StringTemplate;
 
@@ -262,7 +291,9 @@ public:
 	explicit WString(const String& str) : BASE(str.toWString()) {}
 	explicit WString(const char* str) : WString(String(str)) {}
 	explicit WString(const std::basic_string<char, std::char_traits<char>, std::allocator<char>>& str) : WString(String(str)) {}
+#if !defined(RMX_PLATFORM_PS3)
 	explicit WString(const std::basic_string_view<char>& str) : WString(String(str)) {}
+#endif
 	WString(int ignoreMe, const wchar_t* format, ...);
 
 	void formatString(const wchar_t* format, ...);

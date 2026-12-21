@@ -27,6 +27,14 @@
 #include <lemon/program/Program.h>
 #include <lemon/runtime/provider/NativizedOpcodeProvider.h>
 
+#if defined(RMX_PLATFORM_PS3)
+#include <algorithm>
+#include <lemon/runtime/ControlFlow.h>
+#include "oxygen/rendering/parts/RenderParts.h"
+#include "oxygen/rendering/parts/palette/PaletteManager.h"
+#include "oxygen/rendering/parts/SpriteManager.h"
+#include "sonic3air/EngineDelegateFastCalls.h"
+#endif
 
 namespace lemon
 {
@@ -110,10 +118,17 @@ bool EngineDelegate::setupCustomGameProfile()
 		gameProfile.mAsmStackRange.second = 0xfffffe00;
 
 		gameProfile.mDataPackages.clear();
+#if !defined(RMX_PLATFORM_PS3)
 		gameProfile.mDataPackages.emplace_back(L"enginedata.bin",    true);
 		gameProfile.mDataPackages.emplace_back(L"gamedata.bin",      true);
 		gameProfile.mDataPackages.emplace_back(L"audiodata.bin",     true);
 		gameProfile.mDataPackages.emplace_back(L"audioremaster.bin", false);	// Optional package
+#else
+		gameProfile.mDataPackages.push_back(GameProfile::DataPackage(L"enginedata.bin",    true));
+		gameProfile.mDataPackages.push_back(GameProfile::DataPackage(L"gamedata.bin",      true));
+		gameProfile.mDataPackages.push_back(GameProfile::DataPackage(L"audiodata.bin",     true));
+		gameProfile.mDataPackages.push_back(GameProfile::DataPackage(L"audioremaster.bin", false));
+#endif
 	}
 
 	// Return true, so the engine won't load the oxygenprofile.json by itself
@@ -147,6 +162,11 @@ void EngineDelegate::registerNativizedCode(lemon::Program& program)
 {
 	static lemon::NativizedOpcodeProvider instance(&lemon::createNativizedCodeLookup);
 	program.mNativizedOpcodeProvider = instance.isValid() ? &instance : nullptr;
+
+#if defined(RMX_PLATFORM_PS3)
+	fastcall::registerBaseFastCalls(program);
+	fastcall::registerModsFastCalls(program);
+#endif
 }
 
 void EngineDelegate::onRuntimeInit(CodeExec& codeExec)

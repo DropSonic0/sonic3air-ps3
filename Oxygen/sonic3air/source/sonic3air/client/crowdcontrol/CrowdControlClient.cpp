@@ -95,8 +95,16 @@ private:
 			"coon", "porchmonkey", "gypsy", "jigaboo", "raghead", "shemale", "nazi", "heilhitler"
 		};
 		std::string lowerName = name;
+#if !defined(RMX_PLATFORM_PS3)
 		std::transform(lowerName.begin(), lowerName.end(), lowerName.begin(), ::tolower);
 
+#else
+		for (size_t i = 0; i < lowerName.length(); ++i)
+		{
+			if (lowerName[i] >= 'A' && lowerName[i] <= 'Z')
+				lowerName[i] += ('a' - 'A');
+		}
+#endif
 		for (const auto& word : badWords)
 		{
 			if (lowerName.find(word) != std::string::npos)
@@ -107,16 +115,30 @@ private:
 
 	static char replaceDiacriticChar(char32_t ch)
 	{
+#if !defined(RMX_PLATFORM_PS3)
 		static const std::unordered_map<char32_t, char> replacements =
+#else
+		switch (ch)
+#endif
 		{
 			// Lowercase
+#if !defined(RMX_PLATFORM_PS3)
 			{ U'á', 'a' }, { U'à', 'a' }, { U'ä', 'a' }, { U'â', 'a' }, { U'ã', 'a' }, { U'å', 'a' },
 			{ U'é', 'e' }, { U'è', 'e' }, { U'ë', 'e' }, { U'ê', 'e' },
 			{ U'í', 'i' }, { U'ì', 'i' }, { U'ï', 'i' }, { U'î', 'i' },
 			{ U'ó', 'o' }, { U'ò', 'o' }, { U'ö', 'o' }, { U'ô', 'o' }, { U'õ', 'o' },
 			{ U'ú', 'u' }, { U'ù', 'u' }, { U'ü', 'u' }, { U'û', 'u' },
 			{ U'ñ', 'n' },
+#else
+			case 0x00e1: case 0x00e0: case 0x00e4: case 0x00e2: case 0x00e3: case 0x00e5: return 'a';
+			case 0x00e9: case 0x00e8: case 0x00eb: case 0x00ea: return 'e';
+			case 0x00ed: case 0x00ec: case 0x00ef: case 0x00ee: return 'i';
+			case 0x00f3: case 0x00f2: case 0x00f6: case 0x00f4: case 0x00f5: return 'o';
+			case 0x00fa: case 0x00f9: case 0x00fc: case 0x00fb: return 'u';
+			case 0x00f1: return 'n';
+#endif
 			// Uppercase
+#if !defined(RMX_PLATFORM_PS3)
 			{ U'Á', 'A' }, { U'À', 'A' }, { U'Ä', 'A' }, { U'Â', 'A' }, { U'Ã', 'A' }, { U'Å', 'A' },
 			{ U'É', 'E' }, { U'È', 'E' }, { U'Ë', 'E' }, { U'Ê', 'E' },
 			{ U'Í', 'I' }, { U'Ì', 'I' }, { U'Ï', 'I' }, { U'Î', 'I' },
@@ -127,6 +149,16 @@ private:
 
 		auto it = replacements.find(ch);
 		return it != replacements.end() ? it->second : 0;
+#else
+		case 0x00c1: case 0x00c0: case 0x00c4: case 0x00c2: case 0x00c3: case 0x00c5: return 'A';
+		case 0x00c9: case 0x00c8: case 0x00cb: case 0x00ca: return 'E';
+		case 0x00cd: case 0x00cc: case 0x00cf: case 0x00ce: return 'I';
+		case 0x00d3: case 0x00d2: case 0x00d6: case 0x00d4: case 0x00d5: return 'O';
+		case 0x00da: case 0x00d9: case 0x00dc: case 0x00db: return 'U';
+		case 0x00d1: return 'N';
+		default: return 0;
+		}
+#endif
 	}
 };
 
@@ -253,10 +285,18 @@ void CrowdControlClient::triggerEffect(const Request& request)
 	// Call signature: "void CrowdControl.triggerEffect(u32 id, string code, s32 quantity, s32 duration, string viewer)"
 	CodeExec::FunctionExecData execData;
 	execData.mParams.mReturnType = &lemon::PredefinedDataTypes::VOID;
+#if !defined(RMX_PLATFORM_PS3)
 	execData.mParams.mParams.emplace_back(lemon::PredefinedDataTypes::UINT_32, request.mId);
 	execData.mParams.mParams.emplace_back(lemon::PredefinedDataTypes::STRING, runtime.getInternalLemonRuntime().addString(request.mCode));
 	execData.mParams.mParams.emplace_back(lemon::PredefinedDataTypes::INT_32, request.mQuantity);
 	execData.mParams.mParams.emplace_back(lemon::PredefinedDataTypes::INT_32, request.mDuration);
 	execData.mParams.mParams.emplace_back(lemon::PredefinedDataTypes::STRING, runtime.getInternalLemonRuntime().addString(request.mViewer));
+#else
+	execData.mParams.mParams.push_back(lemon::Runtime::FunctionCallParameters::Parameter(lemon::PredefinedDataTypes::UINT_32, request.mId));
+	execData.mParams.mParams.push_back(lemon::Runtime::FunctionCallParameters::Parameter(lemon::PredefinedDataTypes::STRING, runtime.getInternalLemonRuntime().addString(request.mCode)));
+	execData.mParams.mParams.push_back(lemon::Runtime::FunctionCallParameters::Parameter(lemon::PredefinedDataTypes::INT_32, request.mQuantity));
+	execData.mParams.mParams.push_back(lemon::Runtime::FunctionCallParameters::Parameter(lemon::PredefinedDataTypes::INT_32, request.mDuration));
+	execData.mParams.mParams.push_back(lemon::Runtime::FunctionCallParameters::Parameter(lemon::PredefinedDataTypes::STRING, runtime.getInternalLemonRuntime().addString(request.mViewer)));
+#endif
 	codeExec.executeScriptFunction("CrowdControl.triggerEffect", false, &execData);
 }

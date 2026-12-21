@@ -34,8 +34,18 @@ public:
 		ADD
 	};
 
+#if defined(RMX_PLATFORM_PS3)
+	struct CgData;
+#endif
+#if !defined(RMX_PLATFORM_PS3)
 	static inline std::function<void(String&, ShaderType)> mShaderSourcePostProcessCallback;
 	static inline std::function<bool(BlendMode)> mShaderApplyBlendModeCallback;				// Internal application of blend function will only be done if this is not set, or returns false
+#else
+	typedef void (*ShaderSourcePostProcessCallbackFn)(String&, ShaderType);
+	static ShaderSourcePostProcessCallbackFn mShaderSourcePostProcessCallback;
+	typedef bool (*ShaderApplyBlendModeCallbackFn)(BlendMode);
+	static ShaderApplyBlendModeCallbackFn mShaderApplyBlendModeCallback;
+#endif
 
 public:
 	static void unbindShader();
@@ -113,6 +123,10 @@ private:
 	String mVertexSource;
 	String mFragmentSource;
 	String mCompileLog;
+
+#if defined(RMX_PLATFORM_PS3)
+	CgData* mCgData = nullptr;
+#endif
 };
 
 

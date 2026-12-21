@@ -7,7 +7,16 @@
 */
 
 #include "rmxbase.h"
+
+#if defined(RMX_PLATFORM_PS3)
+rmx::ErrorHandling::LoggerInterface* rmx::ErrorHandling::mLogger = nullptr;
+rmx::ErrorHandling::MessageBoxInterface* rmx::ErrorHandling::mMessageBoxImplementation = nullptr;
+rmx::ErrorHandling::NativeWindowHandleProviderFn rmx::ErrorHandling::mNativeWindowHandleProvider = nullptr;
+bool rmx::ErrorHandling::mShowAssertMessageBox = true;
+#endif
+#if !defined(RMX_PLATFORM_PS3)
 #include <locale>
+#endif
 
 #ifdef PLATFORM_WINDOWS
 	#define WIN32_LEAN_AND_MEAN
@@ -184,6 +193,16 @@ namespace rmx
 		{
 			mLogger->logMessage(errorSeverity, message);
 		}
+	else
+		{
+			switch (errorSeverity)
+			{
+			default:
+			case ErrorSeverity::INFO:	  Logging::log(LogLevel::INFO, message);	 break;
+			case ErrorSeverity::WARNING: Logging::log(LogLevel::WARNING, message); break;
+			case ErrorSeverity::ERROR:	  Logging::log(LogLevel::ERROR, message);	 break;
+			}
+		}
 	#else
 		sceClibPrintf("[ERROR] %s\n", message.c_str());
 	#endif
@@ -191,8 +210,29 @@ namespace rmx
 
 	bool ErrorHandling::handleAssertBreak(ErrorSeverity errorSeverity, const std::string& message, const char* filename, int line)
 	{
+#if defined(RMX_PLATFORM_PS3)
+		std::string formattedMessage = message;
+		if (nullptr != filename)
+		{
+			std::string name;
+			std::string ext;
+			FileIO::splitPath(filename, nullptr, &name, &ext);
+			if (!name.empty())
+			{
+				formattedMessage = message + " [" + name + (ext.empty() ? "" : "." + ext) + ", line " + std::to_string(line) + "]";
+			}
+			else
+			{
+				formattedMessage = message + " [" + std::string(filename) + ", line " + std::to_string(line) + "]";
+			}
+		}
+#endif
 		// Log message in any case
+#if defined(RMX_PLATFORM_PS3)
+		printToLog(errorSeverity, formattedMessage);
+#else
 		printToLog(errorSeverity, message);
+#endif
 
 		// Check if ignored
 		const uint64 hash = getMurmur2_64(filename) ^ (uint64)line;

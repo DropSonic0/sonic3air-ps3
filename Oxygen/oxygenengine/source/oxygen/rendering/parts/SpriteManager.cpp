@@ -14,6 +14,10 @@
 #include "oxygen/resources/SpriteCollection.h"
 #include "oxygen/simulation/EmulatorInterface.h"
 
+#if defined(RMX_PLATFORM_PS3) && defined(RMX_WITH_OPENGL_SUPPORT)
+#include "oxygen/drawing/opengl/OpenGLSpriteTextureManager.h"
+#endif
+
 
 SpriteManager::SpriteManager(PatternManager& patternManager, SpacesManager& spacesManager) :
 	mPatternManager(patternManager),
@@ -41,6 +45,21 @@ void SpriteManager::preFrameUpdate()
 	mSpriteTag = 0;
 	mTaggedSpritesLastFrame.swap(mTaggedSpritesThisFrame);
 	mTaggedSpritesThisFrame.clear();
+
+#if defined(RMX_PLATFORM_PS3) && defined(RMX_WITH_OPENGL_SUPPORT)
+	SpriteCollection& spriteCollection = SpriteCollection::instance();
+	spriteCollection.advanceFrame();
+	if (++mFramesSinceSpriteCleanup >= 300)
+	{
+		mFramesSinceSpriteCleanup = 0;
+		std::vector<uint64> unloadedKeys;
+		spriteCollection.unloadUnusedSprites(10800, 180000, unloadedKeys);
+		if (!unloadedKeys.empty())
+		{
+			OpenGLSpriteTextureManager::instance().releaseComponentSpriteTextures(unloadedKeys);
+		}
+	}
+#endif 
 }
 
 void SpriteManager::postFrameUpdate()
@@ -158,6 +177,42 @@ void SpriteManager::drawCustomSpriteWithTransform(uint64 key, const Vec2i& posit
 	//  - 0x40 = Priority flag
 	//  - 0x80 = Ignore global component tint (note this gets set automatically for palette sprites; to draw a palette sprite with global component tint, you need to use a sprite handle)
 
+#if defined(RMX_PLATFORM_PS3)
+	const SpriteCollection::Item* tiledItem = SpriteCollection::instance().getTiledSprite(key);
+	if (nullptr != tiledItem)
+	{
+		const int tileSize = tiledItem->mTileSize;
+		const Vec2i grid = tiledItem->mTileGrid;
+		const Vec2i origin = tiledItem->mSprite->mOffset;
+		const bool canCull = !transformation.hasNontrivialRotationOrScale() && (flags & 0x03) == 0;
+
+		Vec2i screenPosition = position;
+		if ((flags & 0x20) != 0)
+			screenPosition -= mSpacesManager.getWorldSpaceOffset();
+
+		const int CULL_LEFT = -256;
+		const int CULL_TOP = -256;
+		const int CULL_RIGHT = 1024 + 256;
+		const int CULL_BOTTOM = 640 + 256;
+
+		for (int ty = 0; ty < grid.y; ++ty)
+		{
+			for (int tx = 0; tx < grid.x; ++tx)
+			{
+				if (canCull)
+				{
+					const int left = screenPosition.x + origin.x + tx * tileSize;
+					const int top = screenPosition.y + origin.y + ty * tileSize;
+					if (left >= CULL_RIGHT || left + tileSize <= CULL_LEFT || top >= CULL_BOTTOM || top + tileSize <= CULL_TOP)
+						continue;
+				}
+				drawCustomSpriteWithTransform(tiledItem->mTileKeys[(size_t)ty * grid.x + tx], position, atex, flags, renderQueue, tintColor, transformation);
+			}
+		}
+		return;
+	}
+#endif
+
 	renderitems::CustomSpriteInfoBase* spritePtr = addSpriteByKey(key, renderQueue);
 	if (nullptr == spritePtr)
 		return;
@@ -192,7 +247,11 @@ void SpriteManager::drawCustomSpriteWithTransform(uint64 key, const Vec2i& posit
 	// For smoother rotation, use upscaled version of this sprite when actually rotating
 	//  -> This is basically the Fast SpriteRot algorithm (also see "applyScale3x" in PaletteSprite.cpp)
 	//  -> Currently only implemented for palette sprites, but could be added for component sprites as well if needed
+#if defined(RMX_PLATFORM_PS3)
+	if (!sprite.mCacheItem->mUsesComponentSprite && sprite.mTransformation.hasNontrivialRotationOrScale() && (flags & 0x08) == 0 && sprite.mCacheItem->mLazySourceGroupKey == 0)
+#else
 	if (!sprite.mCacheItem->mUsesComponentSprite && sprite.mTransformation.hasNontrivialRotationOrScale() && (flags & 0x08) == 0)
+#endif
 	{
 		sprite.mUseUpscaledSprite = true;
 
@@ -205,6 +264,50 @@ void SpriteManager::drawCustomSpriteWithTransform(uint64 key, const Vec2i& posit
 	}
 
 	checkSpriteTag(sprite);
+
+#if defined(RMX_PLATFORM_PS3)
+	if (sprite.mCacheItem->mUsesComponentSprite)
+	{
+		const ComponentSprite& componentSprite = *static_cast<const ComponentSprite*>(sprite.mCacheItem->mSprite);
+		const int repeatCount = componentSprite.getRepeatCountX();
+		if (repeatCount > 1)
+		{
+			const int tileWidth = componentSprite.getSize().x;
+			const Transform2D finalTransformation = sprite.mTransformation;
+			const Vec2i pivotOffset = sprite.mPivotOffset;
+			const bool useGlobalComponentTint = ((flags & 0x80) == 0);
+			const bool canCull = !finalTransformation.hasNontrivialRotationOrScale() && (flags & 0x20) == 0;
+			const int MAX_VISIBLE_X = 1024;
+
+			for (int k = 1; k < repeatCount; ++k)
+			{
+				const Vec2f shift = finalTransformation.transformVector(Vec2f((float)(k * tileWidth), 0.0f));
+				const Vec2i shiftedPosition(position.x + roundToInt(shift.x), position.y + roundToInt(shift.y));
+
+				if (canCull)
+				{
+					const int left = shiftedPosition.x + pivotOffset.x;
+					if (left >= MAX_VISIBLE_X || left + tileWidth <= 0)
+						continue;
+				}
+
+				renderitems::CustomSpriteInfoBase* copyPtr = addSpriteByKey(key, renderQueue);
+				if (nullptr == copyPtr)
+					break;
+
+				renderitems::CustomSpriteInfoBase& copy = *copyPtr;
+				copy.mPosition = shiftedPosition;
+				copy.mTransformation = finalTransformation;
+				copy.mTintColor = tintColor;
+				copy.mPriorityFlag = (flags & 0x40) != 0;
+				copy.mBlendMode = (flags & 0x10) ? BlendMode::OPAQUE : BlendMode::ALPHA;
+				copy.mCoordinatesSpace = ((flags & 0x20) != 0) ? Space::WORLD : Space::SCREEN;
+				copy.mUseGlobalComponentTint = useGlobalComponentTint;
+				checkSpriteTag(copy);
+			}
+		}
+	}
+#endif
 }
 
 void SpriteManager::addSpriteMask(const Vec2i& position, const Vec2i& size, uint16 renderQueue, bool priorityFlag, Space space)
@@ -398,7 +501,11 @@ renderitems::CustomSpriteInfoBase* SpriteManager::addSpriteByKey(uint64 key, uin
 			sprite.mKey = key;
 			sprite.mCacheItem = item;
 			sprite.mPivotOffset = item->mSprite->mOffset;
+#if defined(RMX_PLATFORM_PS3)
+			sprite.mSize = static_cast<ComponentSprite*>(item->mSprite)->getSize();
+#else
 			sprite.mSize = static_cast<ComponentSprite*>(item->mSprite)->getBitmap().getSize();
+#endif
 			sprite.mLogicalSpace = mLogicalSpriteSpace;
 			pushAddedItem(sprite, renderQueue);
 			return &sprite;
@@ -450,7 +557,11 @@ void SpriteManager::processSpriteHandles()
 		sprite.mPriorityFlag = data.mPriorityFlag;
 		sprite.mTintColor = data.mTintColor;
 		sprite.mAddedColor = data.mAddedColor;
+#if !defined(RMX_PLATFORM_PS3)
 		sprite.mUseGlobalComponentTint = data.mUseGlobalComponentTint.has_value() ? *data.mUseGlobalComponentTint : sprite.mCacheItem->mUsesComponentSprite;
+#else
+		sprite.mUseGlobalComponentTint = (data.mUseGlobalComponentTint >= 0) ? (data.mUseGlobalComponentTint != 0) : sprite.mCacheItem->mUsesComponentSprite;
+#endif
 		sprite.mBlendMode = data.mBlendMode;
 		sprite.mCoordinatesSpace = data.mCoordinatesSpace;
 		sprite.mUseUpscaledSprite = data.mUseUpscaledSprite;

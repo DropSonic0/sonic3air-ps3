@@ -30,6 +30,8 @@
 ** THE POSSIBILITY OF SUCH DAMAGE.
 */
 
+#if !defined(__PS3__)
+
 #ifndef GLEW_INCLUDE
 #include <GL/glew.h>
 #else
@@ -28581,3 +28583,5 @@ GLboolean eglewIsSupported (const char* name)
 }
 
 #endif /* _WIN32 */
+
+#endif /* __PS3__ */

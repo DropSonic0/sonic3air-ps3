@@ -6,6 +6,11 @@
 #ifndef JSON_READER_H_INCLUDED
 #define JSON_READER_H_INCLUDED
 
+#if defined(RMX_PLATFORM_PS3)
+#include <stddef.h>
+#include <cstddef>
+#endif
+
 #if !defined(JSON_IS_AMALGAMATION)
 #include "json_features.h"
 #include "value.h"

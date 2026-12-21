@@ -1,0 +1,148 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Debug|PS3">
+      <Configuration>Debug</Configuration>
+      <Platform>PS3</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|PS3">
+      <Configuration>Release</Configuration>
+      <Platform>PS3</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="..\..\..\..\..\..\..\librmx\source\rmxbase\_jsoncpp\json_reader.cpp" />
+    <ClCompile Include="..\..\..\..\..\..\..\librmx\source\rmxbase\_jsoncpp\json_value.cpp" />
+    <ClCompile Include="..\..\..\..\..\..\..\librmx\source\rmxbase\_jsoncpp\json_writer.cpp" />
+    <ClCompile Include="..\..\..\..\..\..\..\librmx\source\rmxbase\base\Basics.cpp" />
+    <ClCompile Include="..\..\..\..\..\..\..\librmx\source\rmxbase\base\ErrorHandler.cpp" />
+    <ClCompile Include="..\..\..\..\..\..\..\librmx\source\rmxbase\bitmap\Bitmap.cpp" />
+    <ClCompile Include="..\..\..\..\..\..\..\librmx\source\rmxbase\bitmap\BitmapCodecBMP.cpp" />
+    <ClCompile Include="..\..\..\..\..\..\..\librmx\source\rmxbase\bitmap\BitmapCodecICO.cpp" />
+    <ClCompile Include="..\..\..\..\..\..\..\librmx\source\rmxbase\bitmap\BitmapCodecJPG.cpp" />
+    <ClCompile Include="..\..\..\..\..\..\..\librmx\source\rmxbase\bitmap\BitmapCodecPNG.cpp" />
+    <ClCompile Include="..\..\..\..\..\..\..\librmx\source\rmxbase\bitmap\Color.cpp" />
+    <ClCompile Include="..\..\..\..\..\..\..\librmx\source\rmxbase\bitmap\PaletteBitmap.cpp" />
+    <ClCompile Include="..\..\..\..\..\..\..\librmx\source\rmxbase\data\WeakPtr.cpp" />
+    <ClCompile Include="..\..\..\..\..\..\..\librmx\source\rmxbase\file\FileCrawler.cpp" />
+    <ClCompile Include="..\..\..\..\..\..\..\librmx\source\rmxbase\file\FileHandle.cpp" />
+    <ClCompile Include="..\..\..\..\..\..\..\librmx\source\rmxbase\file\FileIO.cpp" />
+    <ClCompile Include="..\..\..\..\..\..\..\librmx\source\rmxbase\file\FileProvider.cpp" />
+    <ClCompile Include="..\..\..\..\..\..\..\librmx\source\rmxbase\file\FileSystem.cpp" />
+    <ClCompile Include="..\..\..\..\..\..\..\librmx\source\rmxbase\file\JsonHelper.cpp">
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\..\..\..\librmx\source\rmxbase\file\RealFileProvider.cpp" />
+    <ClCompile Include="..\..\..\..\..\..\..\librmx\source\rmxbase\math\Math.cpp" />
+    <ClCompile Include="..\..\..\..\..\..\..\librmx\source\rmxbase\memory\BinarySerializer.cpp" />
+    <ClCompile Include="..\..\..\..\..\..\..\librmx\source\rmxbase\memory\InputStream.cpp" />
+    <ClCompile Include="..\..\..\..\..\..\..\librmx\source\rmxbase\memory\OneTimeAllocPool.cpp" />
+    <ClCompile Include="..\..\..\..\..\..\..\librmx\source\rmxbase\memory\OutputStream.cpp" />
+    <ClCompile Include="..\..\..\..\..\..\..\librmx\source\rmxbase\memory\RC4Encryption.cpp" />
+    <ClCompile Include="..\..\..\..\..\..\..\librmx\source\rmxbase\memory\RmxDeflate.cpp" />
+    <ClCompile Include="..\..\..\..\..\..\..\librmx\source\rmxbase\memory\String.cpp" />
+    <ClCompile Include="..\..\..\..\..\..\..\librmx\source\rmxbase\memory\UTF8Conversion.cpp" />
+    <ClCompile Include="..\..\..\..\..\..\..\librmx\source\rmxbase\memory\UnalignedMemory.cpp" />
+    <ClCompile Include="..\..\..\..\..\..\..\librmx\source\rmxbase\memory\VectorBinarySerializer.cpp" />
+    <ClCompile Include="..\..\..\..\..\..\..\librmx\source\rmxbase\memory\ZlibDeflate.cpp" />
+    <ClCompile Include="..\..\..\..\..\..\..\librmx\source\rmxbase\rmxbase.cpp" />
+    <ClCompile Include="..\..\..\..\..\..\..\librmx\source\rmxbase\tools\Logging.cpp">
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\..\..\..\librmx\source\rmxbase\tools\Tools.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="..\..\..\..\..\..\..\librmx\source\PlatformDefinitions.h" />
+    <ClInclude Include="..\..\..\..\..\..\..\librmx\source\rmxbase.h" />
+    <ClInclude Include="..\..\..\..\..\..\..\librmx\source\rmxbase\bitmap\Bitmap.h" />
+    <ClInclude Include="..\..\..\..\..\..\..\librmx\source\rmxbase\bitmap\BitmapCodecs.h" />
+    <ClInclude Include="..\..\..\..\..\..\..\librmx\source\rmxbase\bitmap\BitmapView.h" />
+    <ClInclude Include="..\..\..\..\..\..\..\librmx\source\rmxbase\bitmap\Color.h" />
+    <ClInclude Include="..\..\..\..\..\..\..\librmx\source\rmxbase\bitmap\PaletteBitmap.h" />
+    <ClInclude Include="..\..\..\..\..\..\..\librmx\source\rmxbase\data\CArray.h" />
+    <ClInclude Include="..\..\..\..\..\..\..\librmx\source\rmxbase\data\GlobalObjectPtr.h" />
+    <ClInclude Include="..\..\..\..\..\..\..\librmx\source\rmxbase\data\SingleInstance.h" />
+    <ClInclude Include="..\..\..\..\..\..\..\librmx\source\rmxbase\data\SinglePtr.h" />
+    <ClInclude Include="..\..\..\..\..\..\..\librmx\source\rmxbase\data\Singleton.h" />
+    <ClInclude Include="..\..\..\..\..\..\..\librmx\source\rmxbase\data\SmartPtr.h" />
+    <ClInclude Include="..\..\..\..\..\..\..\librmx\source\rmxbase\data\WeakPtr.h" />
+    <ClInclude Include="..\..\..\..\..\..\..\librmx\source\rmxbase\file\FileCrawler.h" />
+    <ClInclude Include="..\..\..\..\..\..\..\librmx\source\rmxbase\file\FileHandle.h" />
+    <ClInclude Include="..\..\..\..\..\..\..\librmx\source\rmxbase\file\FileIO.h" />
+    <ClInclude Include="..\..\..\..\..\..\..\librmx\source\rmxbase\file\FileProvider.h" />
+    <ClInclude Include="..\..\..\..\..\..\..\librmx\source\rmxbase\file\FileSystem.h" />
+    <ClInclude Include="..\..\..\..\..\..\..\librmx\source\rmxbase\file\JsonHelper.h" />
+    <ClInclude Include="..\..\..\..\..\..\..\librmx\source\rmxbase\file\RealFileProvider.h" />
+    <ClInclude Include="..\..\..\..\..\..\..\librmx\source\rmxbase\memory\InputStream.h" />
+    <ClInclude Include="..\..\..\..\..\..\..\librmx\source\rmxbase\memory\UnalignedMemory.h" />
+    <ClInclude Include="..\..\..\..\..\..\..\librmx\source\rmxbase\tools\Logging.h" />
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <VCTargetsPath Condition="'$(VCTargetsPath11)' != '' and '$(VSVersion)' == '' and '$(VisualStudioVersion)' == ''">$(VCTargetsPath11)</VCTargetsPath>
+    <ProjectGuid>{CA600C02-2E7F-4CFD-8609-DACBE234B4E1}</ProjectGuid>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|PS3'" Label="Configuration">
+    <ConfigurationType>StaticLibrary</ConfigurationType>
+    <PlatformToolset>SNC</PlatformToolset>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|PS3'" Label="Configuration">
+    <ConfigurationType>StaticLibrary</ConfigurationType>
+    <PlatformToolset>SNC</PlatformToolset>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <PropertyGroup Condition="'$(DebuggerFlavor)'=='PS3Debugger'" Label="OverrideDebuggerDefaults">
+    <!--LocalDebuggerCommand>$(TargetPath)</LocalDebuggerCommand-->
+    <!--LocalDebuggerCommandArguments></LocalDebuggerCommandArguments-->
+    <!--LocalDebuggerCommandLine>-r -e -m</LocalDebuggerCommandLine-->
+    <!--LocalRunCommandLine>-r</LocalRunCommandLine-->
+    <!--LocalTunerCommandLine></LocalTunerCommandLine-->
+    <!--LocalDebuggerFileServingDirectory>$(ProjectDir)</LocalDebuggerFileServingDirectory-->
+    <!--LocalDebuggerHomeDirectory>$(ProjectDir)</LocalDebuggerHomeDirectory-->
+    <!--LocalDebuggerProjectFile></LocalDebuggerProjectFile-->
+    <!--LocalDebuggerResetType>Soft</LocalDebuggerResetType-->
+    <!--LocalDebuggerClearTty>False</LocalDebuggerClearTty-->
+  </PropertyGroup>
+  <ImportGroup Label="ExtensionSettings">
+  </ImportGroup>
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Debug|PS3'">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <PropertyGroup Label="UserMacros" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">
+    <OutDir>$(SolutionDir)$(Platform)_$(Configuration)\</OutDir>
+    <IntDir>$(Platform)_$(Configuration)\</IntDir>
+    <TargetExt>.a</TargetExt>
+  </PropertyGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|PS3'">
+    <ClCompile>
+      <PreprocessorDefinitions>PPU;__CELLOS_LV2__;__ppc__;__PPU__;RMX_PLATFORM_PS3;RMX_NO_GLEW;RMX_NO_IMGUI;USE_GLES;IMGUI_DISABLE_DEFAULT_SHELL_FUNCTIONS;JSONCPP_NO_LOCALE_SUPPORT;JSON_USE_EXCEPTION=0;_DEBUG;__CELL_ASSERT__;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <AdditionalIncludeDirectories>..\..\..\..\..\..\..\framework\external\ps3\zlib;..\..\..\..\..\..\..\librmx\source;..\..\..\..\..\..\..\Oxygen;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <CppLanguageStd>Cpp11</CppLanguageStd>
+    </ClCompile>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">
+    <ClCompile>
+      <PreprocessorDefinitions>PPU;__CELLOS_LV2__;__ppc__;__PPU__;RMX_PLATFORM_PS3;RMX_NO_GLEW;RMX_NO_IMGUI;USE_GLES;IMGUI_DISABLE_DEFAULT_SHELL_FUNCTIONS;JSONCPP_NO_LOCALE_SUPPORT;JSON_USE_EXCEPTION=0;_NDEBUG;__CELL_ASSERT__;%(PreprocessorDefinitions);</PreprocessorDefinitions>
+      <OptimizationLevel>Level2</OptimizationLevel>
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <AdditionalIncludeDirectories>..\..\..\..\..\..\..\framework\external\ps3\zlib;..\..\..\..\..\..\..\librmx\source;..\..\..\..\..\..\..\Oxygen;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <SystemIncludeDirectories>
+      </SystemIncludeDirectories>
+      <CppLanguageStd>Cpp11</CppLanguageStd>
+      <PrecompiledHeaderOutputFile>
+      </PrecompiledHeaderOutputFile>
+      <AdditionalOptions>-O3 %(AdditionalOptions)</AdditionalOptions>
+    </ClCompile>
+    <Link>
+      <OutputFormat>FSELFFile</OutputFormat>
+    </Link>
+  </ItemDefinitionGroup>
+  <Import Condition="'$(ConfigurationType)' == 'Makefile' and Exists('$(VCTargetsPath)\Platforms\$(Platform)\SCE.Makefile.$(Platform).targets')" Project="$(VCTargetsPath)\Platforms\$(Platform)\SCE.Makefile.$(Platform).targets" />
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+  <ImportGroup Label="ExtensionTargets">
+  </ImportGroup>
+</Project>

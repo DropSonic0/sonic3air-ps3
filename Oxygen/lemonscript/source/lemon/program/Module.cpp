@@ -264,7 +264,11 @@ namespace lemon
 			const PreprocessorDefinition* definition = preprocessorDefinitions.getDefinition(hash);
 			RMX_ASSERT(nullptr != definition, "Invalid entry in PreprocessorDefinitionMap's new definitions set");
 			Constant& constant = addPreprocessorDefinition(definition->mIdentifier, definition->mValue);
+#if !defined(RMX_PLATFORM_PS3)
 			mPreprocessorDefinitions.emplace_back(&constant);
+#else
+			mPreprocessorDefinitions.push_back(&constant);
+#endif
 		}
 		preprocessorDefinitions.clearNewDefinitions();
 	}
@@ -275,7 +279,11 @@ namespace lemon
 		constant.mName = name;
 		constant.mDataType = &PredefinedDataTypes::INT_64;
 		constant.mValue.set(value);
+#if !defined(RMX_PLATFORM_PS3)
 		mPreprocessorDefinitions.emplace_back(&constant);
+#else
+		mPreprocessorDefinitions.push_back(&constant);
+#endif
 		return constant;
 	}
 
@@ -380,7 +388,11 @@ namespace lemon
 		variable.mName = name;
 		variable.mDataType = dataType;
 		variable.mID = mFirstVariableID + (uint32)mGlobalVariables.size() + ((uint32)variable.mType << 28);
+#if !defined(RMX_PLATFORM_PS3)
 		mGlobalVariables.emplace_back(&variable);
+#else
+		mGlobalVariables.push_back(&variable);
+#endif
 	}
 
 	LocalVariable& Module::createLocalVariable()
@@ -399,7 +411,11 @@ namespace lemon
 		constant.mName = name;
 		constant.mDataType = dataType;
 		constant.mValue = value;
+#if !defined(RMX_PLATFORM_PS3)
 		mConstants.emplace_back(&constant);
+#else
+		mConstants.push_back(&constant);
+#endif
 		return constant;
 	}
 
@@ -413,7 +429,11 @@ namespace lemon
 			constantArray.setContent(values, size);
 		else if (size > 0)
 			constantArray.setSize(size);
+#if !defined(RMX_PLATFORM_PS3)
 		mConstantArrays.emplace_back(&constantArray);
+#else
+		mConstantArrays.push_back(&constantArray);
+#endif
 
 		if (isGlobalDefinition)
 		{
@@ -428,7 +448,11 @@ namespace lemon
 		Define& define = mDefinePool.createObject();
 		define.mName = name;
 		define.mDataType = dataType;
+#if !defined(RMX_PLATFORM_PS3)
 		mDefines.emplace_back(&define);
+#else
+		mDefines.push_back(&define);
+#endif
 		return define;
 	}
 

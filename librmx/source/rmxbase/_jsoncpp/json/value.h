@@ -14,7 +14,9 @@
 // a) suppress false positives from static code analysis
 // b) possibly improve optimization opportunities.
 #if !defined(JSONCPP_NORETURN)
-#if defined(_MSC_VER) && _MSC_VER == 1800
+#if defined(RMX_PLATFORM_PS3)
+#define JSONCPP_NORETURN __attribute__((noreturn))
+#elif defined(_MSC_VER) && _MSC_VER == 1800
 #define JSONCPP_NORETURN __declspec(noreturn)
 #else
 #define JSONCPP_NORETURN [[noreturn]]
@@ -24,6 +26,10 @@
 // Support for '= delete' with template declarations was a late addition
 // to the c++11 standard and is rejected by clang 3.8 and Apple clang 8.2
 // even though these declare themselves to be c++11 compilers.
+#if defined(RMX_PLATFORM_PS3)
+#define JSONCPP_TEMPLATE_DELETE
+#endif
+
 #if !defined(JSONCPP_TEMPLATE_DELETE)
 #if defined(__clang__) && defined(__apple_build_version__)
 #if __apple_build_version__ <= 8000042
@@ -39,7 +45,53 @@
 #endif
 #endif
 
+#if defined(RMX_PLATFORM_PS3)
+#include <stddef.h>
+
+namespace std {
+    template<typename T>
+    class unique_ptr {
+        T* ptr;
+    public:
+        unique_ptr() : ptr(NULL) {}
+        explicit unique_ptr(T* p) : ptr(p) {}
+        ~unique_ptr() { delete ptr; }
+        unique_ptr(const unique_ptr& other) {
+            unique_ptr& non_const_other = const_cast<unique_ptr&>(other);
+            ptr = non_const_other.ptr;
+            non_const_other.ptr = NULL;
+        }
+        unique_ptr& operator=(const unique_ptr& other) {
+            if (this != &other) {
+                unique_ptr& non_const_other = const_cast<unique_ptr&>(other);
+                delete ptr;
+                ptr = non_const_other.ptr;
+                non_const_other.ptr = NULL;
+            }
+            return *this;
+        }
+        T& operator*() const { return *ptr; }
+        T* operator->() const { return ptr; }
+        T* get() const { return ptr; }
+        operator bool() const { return ptr != NULL; }
+        void reset(T* p = NULL) {
+            if (ptr != p) {
+                delete ptr;
+                ptr = p;
+            }
+        }
+        T* release() {
+            T* tmp = ptr;
+            ptr = NULL;
+            return tmp;
+        }
+    };
+}
+#endif
+
+#if !defined(RMX_PLATFORM_PS3)
 #include <array>
+#endif
 #include <exception>
 #include <map>
 #include <memory>
@@ -633,7 +685,11 @@ private:
 
   class Comments {
   public:
+#if defined(RMX_PLATFORM_PS3)
+    Comments();
+#else
     Comments() = default;
+#endif
     Comments(const Comments& that);
     Comments(Comments&& that) noexcept;
     Comments& operator=(const Comments& that);
@@ -643,7 +699,15 @@ private:
     void set(CommentPlacement slot, String comment);
 
   private:
+#if defined(RMX_PLATFORM_PS3)
+    struct Array {
+        String elems[numberOfCommentPlacement];
+        String& operator[](size_t i) { return elems[i]; }
+        const String& operator[](size_t i) const { return elems[i]; }
+    };
+#else
     using Array = std::array<String, numberOfCommentPlacement>;
+#endif
     std::unique_ptr<Array> ptr_;
   };
   Comments comments_;
@@ -699,8 +763,13 @@ public:
 private:
   enum Kind { kindNone = 0, kindIndex, kindKey };
   String key_;
+#if defined(RMX_PLATFORM_PS3)
+  ArrayIndex index_;
+  Kind kind_;
+#else
   ArrayIndex index_{};
   Kind kind_{kindNone};
+#endif
 };
 
 /** \brief Experimental and untested: represents a "path" to access a node.
@@ -805,7 +874,11 @@ protected:
 private:
   Value::ObjectValues::iterator current_;
   // Indicates that iterator is for a null value.
+#if defined(RMX_PLATFORM_PS3)
+  bool isNull_;
+#else
   bool isNull_{true};
+#endif
 
 public:
   // For some reason, BORLAND needs these at the end, rather

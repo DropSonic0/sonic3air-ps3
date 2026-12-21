@@ -50,6 +50,9 @@ public:
 
 	uint32 getSetting(uint32 settingId, bool ignoreGameMode) const;
 	void setSetting(uint32 settingId, uint32 value);
+	#if defined(RMX_PLATFORM_PS3)
+	void writeBlueSpheresData(uint32 targetAddress, uint32 sourceAddress, uint16 px, uint16 py, uint8 rotation);
+	#endif
 
 	void checkForUnlockedSecrets();
 
@@ -72,6 +75,12 @@ public:
 	void updateSpecialInput(float timeElapsed);
 
 	inline bool isInNormalGameMode() const	{ return mMode == Mode::NORMAL_GAME; }
+	#if defined(RMX_PLATFORM_PS3)
+	inline bool isRestartAllowedInGamePause() const	{ return mAllowRestartInGamePause; }
+	bool isScriptPaused() const;
+	void requestScriptPause();
+	void resetScriptPauseRequest();
+	#endif
 	inline bool isInTimeAttackMode() const	{ return mMode == Mode::TIME_ATTACK; }
 	inline bool isInMainMenuMode() const	{ return mMode == Mode::MAIN_MENU_BG; }
 	inline void resetCurrentMode()			{ mMode = Mode::UNDEFINED; }
@@ -123,7 +132,9 @@ private:
 	void changePlanePatternRectAtex(uint16 px, uint16 py, uint16 width, uint16 height, uint8 planeIndex, uint8 atex);
 
 	void setupBlueSpheresGroundSprites();
+	#if !defined(RMX_PLATFORM_PS3)
 	void writeBlueSpheresData(uint32 targetAddress, uint32 sourceAddress, uint16 px, uint16 py, uint8 rotation);
+	#endif
 
 	void startSkippableCutscene();
 	void endSkippableCutscene();
@@ -151,6 +162,11 @@ private:
 	bool mRestartTriggered = false;
 	bool mRestartingTimeAttack = false;
 	bool mAllowRestartInGamePause = false;
+	#if defined(RMX_PLATFORM_PS3)
+	bool mScriptPauseRequested = false;
+	int mScriptPauseCooldown = 0;
+	int mScriptPauseAttempts = 0;
+	#endif
 
 	uint32 mSkippableCutsceneFrames = 0;	// If > 0, a skippable cutscene is active
 	bool mButtonYPressedDuringSkippableCutscene = false;

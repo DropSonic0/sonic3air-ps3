@@ -32,12 +32,15 @@ private:
 	struct ContainedFile
 	{
 		rmx::FileIO::FileEntry mFileEntry;
-		std::vector<uint8> mContent;		// Cached content
+		std::vector<uint8> mContent;		// Cached content (only used for small files)
 	};
 
 private:
 	bool scanZipFile(const std::wstring& zipFilename);
 	const ContainedFile* readFile(const std::wstring& filename);
+#if defined(RMX_PLATFORM_PS3)
+	bool loadFromZip(ContainedFile& containedFile, std::vector<uint8>& outData);
+#endif
 
 	ContainedFile* findContainedFile(const std::wstring& filePath);
 	const ContainedFile* findContainedFile(const std::wstring& filePath) const;

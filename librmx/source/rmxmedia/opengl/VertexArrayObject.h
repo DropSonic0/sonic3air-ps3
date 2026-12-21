@@ -13,6 +13,14 @@
 
 #ifdef RMX_WITH_OPENGL_SUPPORT
 
+#if defined(RMX_PLATFORM_PS3)
+	#ifndef RMX_OPENGL_PS3_CG
+		#define RMX_OPENGL_PS3_CG
+	#endif
+	#include <vector>
+	void ps3DrawArrays(GLenum mode, GLint first, GLsizei count);
+#endif
+
 namespace opengl
 {
 	class VertexArrayObject
@@ -55,6 +63,13 @@ namespace opengl
 		size_t mNumBufferedVertices = 0;
 		size_t mNumVertexAttributes = 0;
 		size_t mFloatsPerVertex = 0;
+
+	#ifdef RMX_OPENGL_PS3_CG
+	private:
+		friend void ::ps3DrawArrays(GLenum mode, GLint first, GLsizei count);
+		static VertexArrayObject* sCurrent;
+		std::vector<float> mClientData;
+	#endif
 	};
 }
 

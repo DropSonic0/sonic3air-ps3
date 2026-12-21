@@ -20,12 +20,17 @@ class OpenGLSpriteTextureManager : public SingleInstance<OpenGLSpriteTextureMana
 public:
 	BufferTexture* getPaletteSpriteTexture(const SpriteCollection::Item& cacheItem, bool useUpscaledSprite);
 	OpenGLTexture* getComponentSpriteTexture(const SpriteCollection::Item& cacheItem);
+#if defined(RMX_PLATFORM_PS3)
+	size_t releaseComponentSpriteTextures(const std::vector<uint64>& keys);
+	size_t releaseOrphanedTextures();
+	void clear();
+#endif
 
 private:
 	template<typename T> struct ChangeCounted
 	{
 		T mTexture;
-		uint32 mChangeCounter = -1;
+		uint32 mChangeCounter = 0xffffffff;
 	};
 	std::unordered_map<uint64, ChangeCounted<BufferTexture>> mPaletteSpriteTextures;
 	std::unordered_map<uint64, ChangeCounted<OpenGLTexture>> mComponentSpriteTextures;

@@ -10,7 +10,10 @@
 
 #include "lemon/program/Opcode.h"
 #include "lemon/runtime/Runtime.h"
-
+#if defined(RMX_PLATFORM_PS3)
+#include "lemon/utility/AnyBaseValue.h"
+#include <cstring>
+#endif
 
 namespace lemon
 {
@@ -26,6 +29,9 @@ namespace lemon
 	class API_EXPORT RuntimeOpcodeProvider
 	{
 	public:
+#if defined(RMX_PLATFORM_PS3)
+		virtual ~RuntimeOpcodeProvider() {}
+#endif
 		virtual bool buildRuntimeOpcode(RuntimeOpcodeBuffer& buffer, const Opcode* opcodes, int numOpcodesAvailable, int firstOpcodeIndex, int& outNumOpcodesConsumed, const Runtime& runtime, const ScriptFunction& function) = 0;
 	};
 
@@ -35,6 +41,9 @@ namespace lemon
 	public:
 		enum class Flag : uint8
 		{
+#if defined(RMX_PLATFORM_PS3)
+			FAST_PATH				 = 0x01,	// For CALL opcodes only: Fast-path native execution
+#endif
 			CALL_IS_BASE_CALL		 = 0x20,	// For CALL opcodes only: It is a base call
 			CALL_TARGET_RESOLVED	 = 0x40,	// For CALL opcodes only: Call target is already resolved and can be found in the parameter (as pointer)
 			CALL_TARGET_RUNTIME_FUNC = 0x80		// For CALL opcodes only: Call target is resolved and is a RuntimeFunction, not a Function
@@ -63,6 +72,14 @@ namespace lemon
 			return *reinterpret_cast<const T*>((uint8*)this + PARAMETER_OFFSET + offset);
 		}
 
+#if defined(RMX_PLATFORM_PS3)
+		template<typename T> FORCE_INLINE T getIntParameter(size_t offset = 0) const
+		{
+			uint64 value = 0;
+			memcpy(&value, (const uint8*)this + PARAMETER_OFFSET + offset, sizeof(value));
+			return BaseTypeConversion::convert<uint64, T>(value);
+		}
+#endif
 		template<typename T> void setParameter(T value)
 		{
 			*reinterpret_cast<T*>((uint8*)this + PARAMETER_OFFSET) = value;

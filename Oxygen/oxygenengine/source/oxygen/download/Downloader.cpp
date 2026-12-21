@@ -35,6 +35,10 @@
 #elif defined(PLATFORM_WEB)
 	#define PLATFORM_SUPPORTS_DOWNLOADER
 	#include <emscripten/fetch.h>
+
+#elif defined(RMX_PLATFORM_PS3)
+	#define PLATFORM_SUPPORTS_DOWNLOADER
+	#include "oxygen/download/DownloaderPS3.h"
 #endif
 
 
@@ -63,6 +67,8 @@ void Downloader::startDownload()
 	mState = State::RUNNING;
 #ifdef PLATFORM_WEB
 	performDownloadStatic(this);
+#elif defined(RMX_PLATFORM_PS3)
+	DownloaderPS3::start(this);
 #else
 	mThread = new std::thread(&Downloader::performDownloadStatic, this);
 #endif
@@ -71,6 +77,9 @@ void Downloader::startDownload()
 void Downloader::stopDownload()
 {
 	// Stop the thread if it's running
+#if defined(RMX_PLATFORM_PS3)
+	DownloaderPS3::stop(this);
+#else
 	if (nullptr != mThread)
 	{
 		mThreadRunning = false;
@@ -78,6 +87,7 @@ void Downloader::stopDownload()
 		delete mThread;
 		mThread = nullptr;
 	}
+#endif
 
 #ifdef PLATFORM_WEB
 	if (nullptr != mFetch)

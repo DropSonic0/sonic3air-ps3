@@ -21,11 +21,25 @@ constant u8 SPRITE_FLAG_PRIO			= 0x40
 constant u8 SPRITE_FLAG_NO_GLOBAL_TINT	= 0x80
 
 
+// Fallback implementation, replaced by a fast call in C++ (EngineDelegateBase.cpp)
+//  -> Returning true means "run the full checks", so without the fast call the behavior is unchanged
+function bool Standalone.isSpecialRenderObject(u32 updateAddress, u32 mappingOffset)
+{
+	return true
+}
+
+
 function bool Standalone.onWriteToSpriteTable(s16 px, s16 py, u16 renderQueue)
 {
 	// This function gets called once when rendering an object, even if it consists of multiple VDP sprites
 	//  -> That is in contrast to e.g. "Standalone.onDrawVdpSprite" which gets called for each VDP sprite
 	//  -> So if an object's sprites should be replaced with a new loaded graphics, this here is the place to go
+
+	// Fast exit: objects that none of the checks below can match get rejected right away
+	//  -> "Standalone.isSpecialRenderObject" gets replaced by a fast call in C++ (EngineDelegateBase.cpp)
+	//  -> Every update address / mapping offset compared in this function must be known to that fast call
+	if (objA0.update_address != addressof(TitleCard.RedBarElement.Update) && !Standalone.isSpecialRenderObject(objA0.update_address, objA0.mapping_offset))
+		return false
 
 	u8 gameMode = global.game_mode & 0x7f
 	bool prioFlag = (objA0.sprite_attributes & sprite_attribute.PRIORITY) != 0

@@ -26,6 +26,8 @@ public:
 	};
 
 public:
+	PatternManager();
+
 	void refresh();
 
 	uint8 getLastUsedAtex(uint16 patternIndex) const;

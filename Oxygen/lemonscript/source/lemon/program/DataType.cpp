@@ -12,6 +12,24 @@
 
 namespace lemon
 {
+#if defined(RMX_PLATFORM_PS3)
+	const VoidDataType PredefinedDataTypes::VOID				= VoidDataType();
+	const AnyDataType PredefinedDataTypes::ANY				= AnyDataType();
+	const IntegerDataType PredefinedDataTypes::BOOL			= IntegerDataType("bool", 2, 1, IntegerDataType::Semantics::BOOLEAN, false, BaseType::UINT_8);
+	const IntegerDataType PredefinedDataTypes::UINT_8		= IntegerDataType("u8",   2, 1, IntegerDataType::Semantics::DEFAULT, false, BaseType::UINT_8);
+	const IntegerDataType PredefinedDataTypes::UINT_16		= IntegerDataType("u16",  3, 2, IntegerDataType::Semantics::DEFAULT, false, BaseType::UINT_16);
+	const IntegerDataType PredefinedDataTypes::UINT_32		= IntegerDataType("u32",  4, 4, IntegerDataType::Semantics::DEFAULT, false, BaseType::UINT_32);
+	const IntegerDataType PredefinedDataTypes::UINT_64		= IntegerDataType("u64",  5, 8, IntegerDataType::Semantics::DEFAULT, false, BaseType::UINT_64);
+	const IntegerDataType PredefinedDataTypes::INT_8		= IntegerDataType("s8",   6, 1, IntegerDataType::Semantics::DEFAULT, true,  BaseType::INT_8);
+	const IntegerDataType PredefinedDataTypes::INT_16		= IntegerDataType("s16",  7, 2, IntegerDataType::Semantics::DEFAULT, true,  BaseType::INT_16);
+	const IntegerDataType PredefinedDataTypes::INT_32		= IntegerDataType("s32",  8, 4, IntegerDataType::Semantics::DEFAULT, true,  BaseType::INT_32);
+	const IntegerDataType PredefinedDataTypes::INT_64		= IntegerDataType("s64",  9, 8, IntegerDataType::Semantics::DEFAULT, true,  BaseType::INT_64);
+	const IntegerDataType PredefinedDataTypes::CONST_INT	= IntegerDataType("const_int", 10, 8, IntegerDataType::Semantics::CONSTANT, true, BaseType::INT_CONST);
+	const FloatDataType PredefinedDataTypes::FLOAT			= FloatDataType("float", 11, 4);
+	const FloatDataType PredefinedDataTypes::DOUBLE			= FloatDataType("double", 12, 8);
+	const StringDataType PredefinedDataTypes::STRING		= StringDataType(13);
+	const CustomDataType PredefinedDataTypes::ARRAY_BASE	= CustomDataType("$array_base", 14, BaseType::INT_32);
+#endif
 
 	inline DataTypeDefinition::DataTypeDefinition(std::string_view name, uint16 id, Class class_, size_t bytes, BaseType baseType) :
 		mNameString(name),
@@ -89,7 +107,13 @@ namespace lemon
 
 	FlyweightString ArrayDataType::buildArrayDataTypeName(const DataTypeDefinition& elementType, size_t arraySize)
 	{
+#if !defined(RMX_PLATFORM_PS3)
 		const std::string str = std::string(elementType.getName().getString()) + '[' + std::to_string(arraySize) + ']';
+#else
+		char buffer[32];
+		sprintf(buffer, "%u", (unsigned int)arraySize);
+		const std::string str = std::string(elementType.getName().getString()) + '[' + buffer + ']';
+#endif
 		return FlyweightString(str);
 	}
 

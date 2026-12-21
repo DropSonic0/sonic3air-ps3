@@ -8,6 +8,11 @@
 
 #pragma once
 
+#if defined(RMX_PLATFORM_PS3)
+#include <PSGL/psgl.h>
+#include <PSGL/psglu.h>
+#include <sysutil/sysutil_sysparam.h>
+#endif
 
 namespace rmx
 {
@@ -55,6 +60,10 @@ namespace rmx
 		bool setVideoMode(const VideoConfig& videoconfig);
 
 	private:
+#if defined(RMX_PLATFORM_PS3)
+		PSGLdevice* mPSGLDevice = nullptr;
+		PSGLcontext* mPSGLContext = nullptr;
+#endif
 		bool mInitialized = false;
 		VideoConfig mVideoConfig;
 		bool mReshaped = false;

@@ -68,13 +68,20 @@ AudioSourceBase* AudioSourceManager::getAudioSourceForPlayback(SourceRegistratio
 		// Create a new audio source
 		if (sourceRegistration.mType == SourceRegistration::Type::FILE)
 		{
-			const bool useCaching = !String(sourceRegistration.mAudioDefinition->mKeyString).endsWith("_fast");
+			bool useCaching = !String(sourceRegistration.mAudioDefinition->mKeyString).endsWith("_fast");
 			audioSource = addOggAudioSource(sourceRegistration.mSourceFile, useCaching, sourceRegistration.mIsLooping, sourceRegistration.mLoopStart);
 		}
 		else
 		{
-			const AudioSourceBase::CachingType cachingType = (sourceRegistration.mType == SourceRegistration::Type::EMULATION_BUFFERED) ? AudioSourceBase::CachingType::STREAMING_STATIC :
+			AudioSourceBase::CachingType cachingType = (sourceRegistration.mType == SourceRegistration::Type::EMULATION_BUFFERED) ? AudioSourceBase::CachingType::STREAMING_STATIC :
 															 (sourceRegistration.mType == SourceRegistration::Type::EMULATION_DIRECT) ? AudioSourceBase::CachingType::STREAMING_DYNAMIC : AudioSourceBase::CachingType::FULL_DYNAMIC;
+#if defined(RMX_PLATFORM_PS3)
+#define AUDIO_PS3_FORCE_DYNAMIC_EMULATION 0
+#if AUDIO_PS3_FORCE_DYNAMIC_EMULATION
+			if (cachingType == AudioSourceBase::CachingType::STREAMING_STATIC)
+				cachingType = AudioSourceBase::CachingType::STREAMING_DYNAMIC;
+#endif
+#endif
 			audioSource = addEmulationAudioSource(sourceRegistration.mEmulationSfxId, cachingType, sourceRegistration.mSourceFile, sourceRegistration.mSourceAddress, sourceRegistration.mContentOffset);
 		}
 

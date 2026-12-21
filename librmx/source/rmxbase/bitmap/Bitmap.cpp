@@ -12,6 +12,27 @@
 rmx::BitmapCodecList rmx::BitmapCodecList::mCodecs;
 
 
+#if defined(RMX_PLATFORM_PS3)
+#include <stdlib.h>
+static inline uint32* allocBitmapData(size_t count)
+{
+	return static_cast<uint32*>(memalign(128, count * sizeof(uint32)));
+}
+static inline void freeBitmapData(uint32* ptr)
+{
+	if (ptr) free(ptr);
+}
+#else
+static inline uint32* allocBitmapData(size_t count)
+{
+	return new uint32[count];
+}
+static inline void freeBitmapData(uint32* ptr)
+{
+	delete[] ptr;
+}
+#endif
+
 Bitmap::Bitmap()
 {
 }
@@ -46,7 +67,7 @@ void Bitmap::copy(const Bitmap& source)
 
 		mWidth = source.mWidth;
 		mHeight = source.mHeight;
-		mData = new uint32[mWidth*mHeight];
+		mData = allocBitmapData(mWidth*mHeight);
 	}
 	memcpy(mData, source.mData, mWidth*mHeight*4);
 }
@@ -70,7 +91,7 @@ void Bitmap::copy(const Bitmap& source, const Recti& rect)
 
 	mWidth = sx;
 	mHeight = sy;
-	mData = new uint32[mWidth*mHeight];
+	mData = allocBitmapData(mWidth*mHeight);
 	memcpyRect(mData, mWidth, &source.mData[px+py*source.mWidth], source.mWidth, mWidth, mHeight);
 }
 
@@ -82,7 +103,7 @@ void Bitmap::copy(const void* source, int wid, int hgt)
 
 	mWidth = wid;
 	mHeight = hgt;
-	mData = new uint32[mWidth*mHeight];
+	mData = allocBitmapData(mWidth*mHeight);
 	memcpy(mData, source, mWidth*mHeight*4);
 }
 
@@ -91,10 +112,17 @@ void Bitmap::create(int wid, int hgt)
 	if (nullptr != mData && mWidth == wid && mHeight == hgt)
 		return;
 
-	delete[] mData;
+	freeBitmapData(mData);
 	mWidth = wid;
 	mHeight = hgt;
-	mData = new uint32[mWidth*mHeight];
+	mData = allocBitmapData(mWidth*mHeight);
+#if defined(RMX_PLATFORM_PS3)
+	if (nullptr == mData)
+	{
+		mWidth = 0;
+		mHeight = 0;
+	}
+#endif
 }
 
 void Bitmap::create(int wid, int hgt, uint32 color)
@@ -127,7 +155,7 @@ void Bitmap::createReusingMemory(int wid, int hgt, int& reservedSize, uint32 col
 void Bitmap::clear()
 {
 	if (nullptr != mData)
-		delete[] mData;
+		freeBitmapData(mData);
 	mData = nullptr;
 	mWidth = 0;
 	mHeight = 0;
@@ -174,7 +202,11 @@ void Bitmap::clearAlpha(uint8 alpha)
 	if (nullptr == mData)
 		return;
 
+#if defined(RMX_PLATFORM_PS3)
+	uint8* dst = (uint8*)mData + 0;
+#else
 	uint8* dst = (uint8*)mData + 3;
+#endif
 	uint8* end = dst + getPixelCount() * 4;
 	for (; dst < end; dst += 4)
 	{
@@ -228,6 +260,21 @@ uint32 Bitmap::sampleLinear(float x, float y) const
 	get_int_frac(x, ix, fx, mWidth);
 	get_int_frac(y, iy, fy, mHeight);
 	uint32 color = 0;
+#if defined(RMX_PLATFORM_PS3)
+	const uint8* p00 = (const uint8*)&mData[ix + iy * mWidth];
+	const uint8* p10 = (const uint8*)&mData[ix + 1 + iy * mWidth];
+	const uint8* p01 = (const uint8*)&mData[ix + (iy + 1) * mWidth];
+	const uint8* p11 = (const uint8*)&mData[ix + 1 + (iy + 1) * mWidth];
+	uint8* dst = (uint8*)&color;
+	for (int i = 0; i < 4; ++i)
+	{
+		const float c = (float)p00[i] * (1.0f - fx) * (1.0f - fy)
+			+ (float)p10[i] * fx * (1.0f - fy)
+			+ (float)p01[i] * (1.0f - fx) * fy
+			+ (float)p11[i] * fx * fy;
+		dst[i] = (uint8)(c + 0.5f);
+	}
+#else
 	for (int i = 0; i < 3; ++i)
 	{
 		const float c = (float)((mData[ix+iy*mWidth]	   >> (i*8)) & 0xff) * (1.0f - fx) * (1.0f - fy)
@@ -236,6 +283,7 @@ uint32 Bitmap::sampleLinear(float x, float y) const
 					  + (float)((mData[ix+1+(iy+1)*mWidth] >> (i*8)) & 0xff) * fx * fy;
 		color += (int)(c + 0.5f) << (i*8);
 	}
+#endif
 	return color;
 }
 
@@ -248,10 +296,17 @@ void Bitmap::setPixel(int x, int y, uint32 color)
 
 void Bitmap::setPixel(int x, int y, float red, float green, float blue, float alpha)
 {
+#if defined(RMX_PLATFORM_PS3)
+	setPixel(x, y, ((uint32)(saturate(alpha) * 255.0f) << 24)
+				+ ((uint32)(saturate(red)   * 255.0f) << 16)
+				+ ((uint32)(saturate(green) * 255.0f) << 8)
+				+ ((uint32)(saturate(blue)  * 255.0f)));
+#else
 	setPixel(x, y, (uint32)(saturate(red)   * 255.0f)
 				+ ((uint32)(saturate(green) * 255.0f) << 8)
 				+ ((uint32)(saturate(blue)  * 255.0f) << 16)
 				+ ((uint32)(saturate(alpha) * 255.0f) << 24));
+#endif
 }
 
 bool Bitmap::decode(InputStream& stream, Bitmap::LoadResult& outResult, const char* format)
@@ -299,7 +354,11 @@ uint8* Bitmap::convert(ColorFormat format, int& size, uint32* palette)
 		case ColorFormat::RGB24:
 		{
 			size *= 3;
+#if !defined(RMX_PLATFORM_PS3)
 			output = new uint8[size];
+#else
+			output = static_cast<uint8*>(memalign(128, size));
+#endif
 			for (int i = 0; i < pixels; ++i)
 				memcpy(&output[i*3], &mData[i], 3);
 			return output;
@@ -309,7 +368,11 @@ uint8* Bitmap::convert(ColorFormat format, int& size, uint32* palette)
 		case ColorFormat::RGB16:
 		{
 			size *= 2;
+#if !defined(RMX_PLATFORM_PS3)
 			output = new uint8[size];
+#else
+			output = static_cast<uint8*>(memalign(128, size));
+#endif
 			for (int i = 0; i < pixels; ++i)
 			{
 				uint16 color = 0;
@@ -326,7 +389,11 @@ uint8* Bitmap::convert(ColorFormat format, int& size, uint32* palette)
 		{
 			if (!palette)
 				break;
+#if !defined(RMX_PLATFORM_PS3)
 			output = new uint8[size];
+#else
+			output = static_cast<uint8*>(memalign(128, size));
+#endif
 			convert2palette(output, 256, palette);
 			return output;
 		}
@@ -336,13 +403,25 @@ uint8* Bitmap::convert(ColorFormat format, int& size, uint32* palette)
 		{
 			if (!palette)
 				break;
+#if !defined(RMX_PLATFORM_PS3)
 			uint8* tmp = new uint8[size];
+#else
+			uint8* tmp = static_cast<uint8*>(memalign(128, size));
+#endif
 			convert2palette(tmp, 16, palette);
 			size /= 2;
+#if !defined(RMX_PLATFORM_PS3)
 			output = new uint8[size];
+#else
+			output = static_cast<uint8*>(memalign(128, size));
+#endif
 			for (int i = 0; i < pixels; i += 2)
 				output[i/2] = (tmp[i] << 4) + tmp[i+1];
+#if !defined(RMX_PLATFORM_PS3)
 			delete[] tmp;
+#else
+			free(tmp);
+#endif
 			return output;
 		}
 
@@ -350,7 +429,11 @@ uint8* Bitmap::convert(ColorFormat format, int& size, uint32* palette)
 		default:
 		{
 			size *= 4;
+#if !defined(RMX_PLATFORM_PS3)
 			output = new uint8[size];
+#else
+			output = static_cast<uint8*>(memalign(128, size));
+#endif
 			memcpy(output, mData, size);
 			return output;
 		}
@@ -495,9 +578,9 @@ void Bitmap::resize(int wid, int hgt)
 		clear();
 		return;
 	}
-	uint32* mData2 = new uint32[wid*hgt];
+	uint32* mData2 = allocBitmapData(wid*hgt);
 	memcpyRect(mData2, wid, mData, mWidth, std::min(wid, mWidth), std::min(hgt, mHeight));
-	delete[] mData;
+	freeBitmapData(mData);
 	mData = mData2;
 	mWidth = wid;
 	mHeight = hgt;
@@ -520,11 +603,11 @@ void Bitmap::mirrorHorizontal()
 {
 	if (nullptr == mData)
 		return;
-	uint32* mData2 = new uint32[mWidth*mHeight];
+	uint32* mData2 = allocBitmapData(mWidth*mHeight);
 	for (int y = 0; y < mHeight; ++y)
 		for (int x = 0; x < mWidth; ++x)
 			mData2[x+y*mWidth] = mData[(mWidth-x-1)+y*mWidth];
-	delete[] mData;
+	freeBitmapData(mData);
 	mData = mData2;
 }
 
@@ -532,10 +615,10 @@ void Bitmap::mirrorVertical()
 {
 	if (nullptr == mData)
 		return;
-	uint32* mData2 = new uint32[mWidth*mHeight];
+	uint32* mData2 = allocBitmapData(mWidth*mHeight);
 	for (int y = 0; y < mHeight; ++y)
 		memcpy(&mData2[y*mWidth], &mData[(mHeight-y-1)*mWidth], mWidth*4);
-	delete[] mData;
+	freeBitmapData(mData);
 	mData = mData2;
 }
 
@@ -685,7 +768,7 @@ void Bitmap::sampleDown(const Bitmap& source, bool roundup)
 	int nx = (sx == 1) ? 1 : roundup ? (sx+1)/2 : sx/2;
 	int ny = (sy == 1) ? 1 : roundup ? (sy+1)/2 : sy/2;
 	int max_x = (nx <= sx/2) ? nx : sx/2;
-	uint32* newData = new uint32[nx*ny];
+	uint32* newData = allocBitmapData(nx*ny);
 	for (int y = 0; y < ny; ++y)
 	{
 		uint32* src = &source.mData[y*2*sx];
@@ -704,7 +787,7 @@ void Bitmap::sampleDown(const Bitmap& source, bool roundup)
 		if (nx*2-1 >= sx)
 			dst[max_x] = ((dst[max_x] & 0xfefefefe) >> 1) + ((src[max_x*2] & 0xfefefefe) >> 1);
 	}
-	delete[] mData;
+	freeBitmapData(mData);
 	mData = newData;
 	mWidth = nx;
 	mHeight = ny;
@@ -849,12 +932,21 @@ inline void Bitmap::memcpyBlend(uint32* dst, int dwid, const uint32* src, int sw
 		{
 			uint8* dstPtr = (uint8*)(&dst[x+y*dwid]);
 			const uint8* srcPtr = (const uint8*)(&src[x+y*swid]);
+#if defined(RMX_PLATFORM_PS3)
+			float alpha = (float)srcPtr[0] / 255.0f;
+			float alpha_dst = (float)dstPtr[0] / 255.0f;
+			float A = 1.0f - (1.0f - alpha) * (1.0f - alpha_dst);
+			for (int c = 0; c < 3; ++c)
+				dstPtr[c + 1] = (uint8)(((float)srcPtr[c + 1] * alpha + (float)dstPtr[c + 1] * alpha_dst * (1.0f - alpha)) / A);
+			dstPtr[0] = (uint8)(A * 255.0f);
+#else
 			float alpha = (float)srcPtr[3] / 255.0f;
 			float alpha_dst = (float)dstPtr[3] / 255.0f;
 			float A = 1.0f - (1.0f - alpha) * (1.0f - alpha_dst);
 			for (int c = 0; c < 3; ++c)
 				dstPtr[c] = (uint8)(((float)srcPtr[c] * alpha + (float)dstPtr[c] * alpha_dst * (1.0f - alpha)) / A);
 			dstPtr[3] = (uint8)(A * 255.0f);
+#endif
 		}
 	}
 }

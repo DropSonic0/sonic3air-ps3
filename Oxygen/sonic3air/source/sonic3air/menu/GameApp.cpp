@@ -35,11 +35,27 @@
 #include "oxygen/simulation/EmulatorInterface.h"
 #include "oxygen/simulation/Simulation.h"
 
+#if defined(RMX_PLATFORM_PS3)
+#include "oxygen/platform/PlatformFunctions.h"
+#include "oxygen/platform/ps3/Ps3SaveData.h"
+#include "oxygen/platform/ps3/Ps3Xmb.h"
+#include "sonic3air/menu/Ps3FileBrowser.h"
+#endif
 
 namespace
 {
 	static const constexpr float DISCLAIMER_FADE_IN_TIME  = 0.8f;
 	static const constexpr float DISCLAIMER_FADE_OUT_TIME = 0.2f;
+
+#if defined(RMX_PLATFORM_PS3)
+	Ps3FileBrowser* sPs3FileBrowser = nullptr;
+	bool sXmbWasOpen = false;
+
+	void ps3XmbRenderFrame()
+	{
+		Application::instance().render();
+	}
+#endif
 }
 
 
@@ -110,6 +126,28 @@ void GameApp::keyboard(const rmx::KeyboardEvent& ev)
 
 void GameApp::update(float timeElapsed)
 {
+#if defined(RMX_PLATFORM_PS3)
+	if (Ps3Xmb::isOpen())
+	{
+		if (mCurrentState == State::INGAME)
+		{
+			Game::instance().requestScriptPause();
+		}
+		else
+		{
+			Ps3Xmb::blockUntilClosed(&ps3XmbRenderFrame);
+
+			InputManager::instance().resetPS3InputAfterXmb();
+			ControlsIn::instance().setAllIgnores();
+			return;
+		}
+	}
+	else
+	{
+		Game::instance().resetScriptPauseRequest();
+	}
+#endif
+
 	GuiBase::update(timeElapsed);
 
 	// Update disclaimer fade-in / fade-out
@@ -144,6 +182,14 @@ void GameApp::update(float timeElapsed)
 		// Input
 		Game::instance().updateSpecialInput(timeElapsed);
 	}
+
+#if defined(RMX_PLATFORM_PS3)
+	{
+		const bool paused = (nullptr != mPauseMenu->getParent()) || Game::instance().isScriptPaused();
+		const bool allowSave = (mCurrentState != State::INGAME) || paused;
+		Ps3SaveData::setSaveAllowed(allowSave);
+	}
+#endif
 
 	// GUI
 	mGameMenuManager->updateMenus();
@@ -345,7 +391,7 @@ void GameApp::showSkippableCutsceneWindow(bool show)
 
 bool GameApp::supportsFileBrowser()
 {
-#if defined(SUPPORT_IMGUI)
+#if defined(SUPPORT_IMGUI) || defined(RMX_PLATFORM_PS3)
 	return true;
 #else
 	return false;
@@ -356,6 +402,17 @@ bool GameApp::openFileBrowser()
 {
 #if defined(SUPPORT_IMGUI)
 	ImGuiManager::instance().getOrAddImGuiContentProvider<ImGuiFileBrowser>(100);
+	return true;
+#elif defined(RMX_PLATFORM_PS3)
+	if (nullptr == sPs3FileBrowser)
+	{
+		sPs3FileBrowser = new Ps3FileBrowser();
+	}
+	if (nullptr == sPs3FileBrowser->getParent())
+	{
+		sPs3FileBrowser->setupBrowser(false);
+		mGameMenuManager->addMenu(*sPs3FileBrowser);
+	}
 	return true;
 #else
 	return false;

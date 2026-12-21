@@ -1,0 +1,127 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Debug|PS3">
+      <Configuration>Debug</Configuration>
+      <Platform>PS3</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|PS3">
+      <Configuration>Release</Configuration>
+      <Platform>PS3</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <VCTargetsPath Condition="'$(VCTargetsPath11)' != '' and '$(VSVersion)' == '' and '$(VisualStudioVersion)' == ''">$(VCTargetsPath11)</VCTargetsPath>
+    <ProjectGuid>{FF07E442-07BF-4710-972A-CB1ECB5D83C3}</ProjectGuid>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|PS3'" Label="Configuration">
+    <ConfigurationType>StaticLibrary</ConfigurationType>
+    <PlatformToolset>SNC</PlatformToolset>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|PS3'" Label="Configuration">
+    <ConfigurationType>StaticLibrary</ConfigurationType>
+    <PlatformToolset>SNC</PlatformToolset>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <PropertyGroup Condition="'$(DebuggerFlavor)'=='PS3Debugger'" Label="OverrideDebuggerDefaults">
+    <!--LocalDebuggerCommand>$(TargetPath)</LocalDebuggerCommand-->
+    <!--LocalDebuggerCommandArguments></LocalDebuggerCommandArguments-->
+    <!--LocalDebuggerCommandLine>-r -e -m</LocalDebuggerCommandLine-->
+    <!--LocalRunCommandLine>-r</LocalRunCommandLine-->
+    <!--LocalTunerCommandLine></LocalTunerCommandLine-->
+    <!--LocalDebuggerFileServingDirectory>$(ProjectDir)</LocalDebuggerFileServingDirectory-->
+    <!--LocalDebuggerHomeDirectory>$(ProjectDir)</LocalDebuggerHomeDirectory-->
+    <!--LocalDebuggerProjectFile></LocalDebuggerProjectFile-->
+    <!--LocalDebuggerResetType>Soft</LocalDebuggerResetType-->
+    <!--LocalDebuggerClearTty>False</LocalDebuggerClearTty-->
+  </PropertyGroup>
+  <ImportGroup Label="ExtensionSettings">
+  </ImportGroup>
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Debug|PS3'">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <PropertyGroup Label="UserMacros" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">
+    <OutDir>$(SolutionDir)$(Platform)_$(Configuration)\</OutDir>
+    <IntDir>$(Platform)_$(Configuration)\</IntDir>
+  </PropertyGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|PS3'">
+    <ClCompile>
+      <PreprocessorDefinitions>PPU;__CELLOS_LV2__;__ppc__;__PPU__;RMX_PLATFORM_PS3;RMX_NO_GLEW;RMX_NO_IMGUI;USE_GLES;IMGUI_DISABLE_DEFAULT_SHELL_FUNCTIONS;JSONCPP_NO_LOCALE_SUPPORT;JSON_USE_EXCEPTION=0;_DEBUG;__CELL_ASSERT__;MAXPATHLEN=256;_CRT_SECURE_NO_WARNINGS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <AdditionalIncludeDirectories>..\..\..\..\..\..\librmx\source;..\..\..\..\..\..\framework\external\ps3\zlib;..\..\..\..\..\..\librmx\source\rmxmedia\_glew;..\..\..\..\..\lemonscript\source;..\..\..\..\..\oxygenengine\source;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <CppLanguageStd>Cpp11</CppLanguageStd>
+    </ClCompile>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">
+    <ClCompile>
+      <PreprocessorDefinitions>PPU;__CELLOS_LV2__;__ppc__;__PPU__;RMX_PLATFORM_PS3;RMX_NO_GLEW;RMX_NO_IMGUI;USE_GLES;IMGUI_DISABLE_DEFAULT_SHELL_FUNCTIONS;JSONCPP_NO_LOCALE_SUPPORT;JSON_USE_EXCEPTION=0;_NDEBUG;__CELL_ASSERT__;MAXPATHLEN=256;_CRT_SECURE_NO_WARNINGS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <OptimizationLevel>Level2</OptimizationLevel>
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <CppLanguageStd>Cpp11</CppLanguageStd>
+      <AdditionalIncludeDirectories>..\..\..\..\..\..\librmx\source;..\..\..\..\..\..\framework\external\ps3\zlib;..\..\..\..\..\..\librmx\source\rmxmedia\_glew;..\..\..\..\..\lemonscript\source;..\..\..\..\..\oxygenengine\source;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalOptions>-O3 %(AdditionalOptions)</AdditionalOptions>
+    </ClCompile>
+  </ItemDefinitionGroup>
+  <ItemGroup>
+    <ClCompile Include="..\..\..\..\..\oxygenengine\source\oxygen_netcore\network\ConnectionManager.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">Use</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">oxygen_netcore/pch.h</PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">true</PchOverride>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\..\oxygenengine\source\oxygen_netcore\network\NetConnection.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">Use</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">oxygen_netcore/pch.h</PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">true</PchOverride>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\..\oxygenengine\source\oxygen_netcore\network\RequestBase.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">Use</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">oxygen_netcore/pch.h</PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">true</PchOverride>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\..\oxygenengine\source\oxygen_netcore\network\Sockets.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">Use</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">oxygen_netcore/pch.h</PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">true</PchOverride>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\..\oxygenengine\source\oxygen_netcore\network\internal\CryptoFunctions.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">Use</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">oxygen_netcore/pch.h</PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">true</PchOverride>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\..\oxygenengine\source\oxygen_netcore\network\internal\ReceivedPacketCache.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">Use</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">oxygen_netcore/pch.h</PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">true</PchOverride>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\..\oxygenengine\source\oxygen_netcore\network\internal\SentPacketCache.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">Use</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">oxygen_netcore/pch.h</PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">true</PchOverride>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\..\oxygenengine\source\oxygen_netcore\network\internal\WebSocketClient.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">Use</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">oxygen_netcore/pch.h</PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">true</PchOverride>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\..\oxygenengine\source\oxygen_netcore\network\internal\WebSocketWrapper.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">Use</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">oxygen_netcore/pch.h</PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">true</PchOverride>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\..\oxygenengine\source\oxygen_netcore\pch.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">Create</PrecompiledHeader>
+      <PrecompiledHeaderOutputFile Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">oxygen_netcore/pch.h</PrecompiledHeaderOutputFile>
+      <PchOverride Condition="'$(Configuration)|$(Platform)'=='Release|PS3'">true</PchOverride>
+    </ClCompile>
+  </ItemGroup>
+  <Import Condition="'$(ConfigurationType)' == 'Makefile' and Exists('$(VCTargetsPath)\Platforms\$(Platform)\SCE.Makefile.$(Platform).targets')" Project="$(VCTargetsPath)\Platforms\$(Platform)\SCE.Makefile.$(Platform).targets" />
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+  <ImportGroup Label="ExtensionTargets">
+  </ImportGroup>
+</Project>

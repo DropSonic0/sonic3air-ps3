@@ -16,6 +16,10 @@
 #include "oxygen/rendering/utils/RenderUtils.h"
 #include "oxygen/simulation/LogDisplay.h"
 
+#if defined(RMX_PLATFORM_PS3)
+#include "oxygen/platform/ps3/Ps3SaveData.h"
+#include "oxygen/platform/ps3/Ps3Xmb.h"
+#endif
 
 namespace
 {
@@ -43,11 +47,19 @@ namespace
 		static std::vector<uint64> blacklistedHashes;
 		if (blacklistedHashes.empty())
 		{
+#if defined(RMX_PLATFORM_PS3)
+			std::vector<std::string> blacklist;
+			blacklist.push_back("virtual-search");
+			blacklist.push_back("IPControl_UPnP_RemoteService");
+			blacklist.push_back("shield-ask-remote");
+			blacklist.push_back("uinput-fpc");
+#else
 			const std::vector<std::string> blacklist =
 			{
 				"virtual-search", "IPControl_UPnP_RemoteService", "shield-ask-remote",	// Dummy controllers that Nvidia Shield seems to create
 				"uinput-fpc"															// Some other device
 			};
+#endif
 			for (const std::string& str : blacklist)
 			{
 				blacklistedHashes.push_back(rmx::getMurmur2_64(str));
@@ -119,24 +131,24 @@ namespace
 		using Button = InputConfig::DeviceDefinition::Button;
 		std::vector<SDL_GameControllerButtonBind> bindings[InputConfig::DeviceDefinition::NUM_BUTTONS];
 
-		bindings[(size_t)Button::UP]   .emplace_back(SDL_GameControllerGetBindForAxis  (&gameController, SDL_CONTROLLER_AXIS_LEFTY));
-		bindings[(size_t)Button::UP]   .emplace_back(SDL_GameControllerGetBindForButton(&gameController, SDL_CONTROLLER_BUTTON_DPAD_UP));
-		bindings[(size_t)Button::DOWN] .emplace_back(SDL_GameControllerGetBindForAxis  (&gameController, SDL_CONTROLLER_AXIS_LEFTY));
-		bindings[(size_t)Button::DOWN] .emplace_back(SDL_GameControllerGetBindForButton(&gameController, SDL_CONTROLLER_BUTTON_DPAD_DOWN));
-		bindings[(size_t)Button::LEFT] .emplace_back(SDL_GameControllerGetBindForAxis  (&gameController, SDL_CONTROLLER_AXIS_LEFTX));
-		bindings[(size_t)Button::LEFT] .emplace_back(SDL_GameControllerGetBindForButton(&gameController, SDL_CONTROLLER_BUTTON_DPAD_LEFT));
-		bindings[(size_t)Button::RIGHT].emplace_back(SDL_GameControllerGetBindForAxis  (&gameController, SDL_CONTROLLER_AXIS_LEFTX));
-		bindings[(size_t)Button::RIGHT].emplace_back(SDL_GameControllerGetBindForButton(&gameController, SDL_CONTROLLER_BUTTON_DPAD_RIGHT));
+		bindings[(size_t)Button::UP].push_back(SDL_GameControllerGetBindForAxis(&gameController, SDL_CONTROLLER_AXIS_LEFTY));
+		bindings[(size_t)Button::UP].push_back(SDL_GameControllerGetBindForButton(&gameController, SDL_CONTROLLER_BUTTON_DPAD_UP));
+		bindings[(size_t)Button::DOWN].push_back(SDL_GameControllerGetBindForAxis(&gameController, SDL_CONTROLLER_AXIS_LEFTY));
+		bindings[(size_t)Button::DOWN].push_back(SDL_GameControllerGetBindForButton(&gameController, SDL_CONTROLLER_BUTTON_DPAD_DOWN));
+		bindings[(size_t)Button::LEFT].push_back(SDL_GameControllerGetBindForAxis(&gameController, SDL_CONTROLLER_AXIS_LEFTX));
+		bindings[(size_t)Button::LEFT].push_back(SDL_GameControllerGetBindForButton(&gameController, SDL_CONTROLLER_BUTTON_DPAD_LEFT));
+		bindings[(size_t)Button::RIGHT].push_back(SDL_GameControllerGetBindForAxis(&gameController, SDL_CONTROLLER_AXIS_LEFTX));
+		bindings[(size_t)Button::RIGHT].push_back(SDL_GameControllerGetBindForButton(&gameController, SDL_CONTROLLER_BUTTON_DPAD_RIGHT));
 
-		bindings[(size_t)Button::A]    .emplace_back(SDL_GameControllerGetBindForButton(&gameController, SDL_CONTROLLER_BUTTON_A));
-		bindings[(size_t)Button::B]    .emplace_back(SDL_GameControllerGetBindForButton(&gameController, SDL_CONTROLLER_BUTTON_B));
-		bindings[(size_t)Button::X]    .emplace_back(SDL_GameControllerGetBindForButton(&gameController, SDL_CONTROLLER_BUTTON_X));
-		bindings[(size_t)Button::Y]    .emplace_back(SDL_GameControllerGetBindForButton(&gameController, SDL_CONTROLLER_BUTTON_Y));
-		bindings[(size_t)Button::START].emplace_back(SDL_GameControllerGetBindForButton(&gameController, SDL_CONTROLLER_BUTTON_START));
-		bindings[(size_t)Button::START].emplace_back(SDL_GameControllerGetBindForButton(&gameController, SDL_CONTROLLER_BUTTON_GUIDE));
-		bindings[(size_t)Button::BACK] .emplace_back(SDL_GameControllerGetBindForButton(&gameController, SDL_CONTROLLER_BUTTON_BACK));
-		bindings[(size_t)Button::L]    .emplace_back(SDL_GameControllerGetBindForButton(&gameController, SDL_CONTROLLER_BUTTON_LEFTSHOULDER));
-		bindings[(size_t)Button::R]    .emplace_back(SDL_GameControllerGetBindForButton(&gameController, SDL_CONTROLLER_BUTTON_RIGHTSHOULDER));
+		bindings[(size_t)Button::A].push_back(SDL_GameControllerGetBindForButton(&gameController, SDL_CONTROLLER_BUTTON_A));
+		bindings[(size_t)Button::B].push_back(SDL_GameControllerGetBindForButton(&gameController, SDL_CONTROLLER_BUTTON_B));
+		bindings[(size_t)Button::X].push_back(SDL_GameControllerGetBindForButton(&gameController, SDL_CONTROLLER_BUTTON_X));
+		bindings[(size_t)Button::Y].push_back(SDL_GameControllerGetBindForButton(&gameController, SDL_CONTROLLER_BUTTON_Y));
+		bindings[(size_t)Button::START].push_back(SDL_GameControllerGetBindForButton(&gameController, SDL_CONTROLLER_BUTTON_START));
+		bindings[(size_t)Button::START].push_back(SDL_GameControllerGetBindForButton(&gameController, SDL_CONTROLLER_BUTTON_GUIDE));
+		bindings[(size_t)Button::BACK].push_back(SDL_GameControllerGetBindForButton(&gameController, SDL_CONTROLLER_BUTTON_BACK));
+		bindings[(size_t)Button::L].push_back(SDL_GameControllerGetBindForButton(&gameController, SDL_CONTROLLER_BUTTON_LEFTSHOULDER));
+		bindings[(size_t)Button::R].push_back(SDL_GameControllerGetBindForButton(&gameController, SDL_CONTROLLER_BUTTON_RIGHTSHOULDER));
 
 		device.mControlMappings.resize(InputConfig::DeviceDefinition::NUM_BUTTONS);
 		for (size_t controlIndex = 0; controlIndex < device.mControlMappings.size(); ++controlIndex)
@@ -147,7 +159,7 @@ namespace
 				InputConfig::Assignment assignment;
 				if (getControlAssignmentBySDLBinding(assignment, binding, controlIndex % 2))
 				{
-					assignments.emplace_back(assignment);
+					assignments.push_back(assignment);
 				}
 			}
 		}
@@ -163,8 +175,8 @@ namespace
 			InputConfig::Assignment assignmentR;
 			getControlAssignmentBySDLBinding(assignmentL, SDL_GameControllerGetBindForButton(&gameController, SDL_CONTROLLER_BUTTON_LEFTSHOULDER), 0);
 			getControlAssignmentBySDLBinding(assignmentR, SDL_GameControllerGetBindForButton(&gameController, SDL_CONTROLLER_BUTTON_RIGHTSHOULDER), 0);
-			inputDeviceDefinition.mMappings[(size_t)InputConfig::DeviceDefinition::Button::L].mAssignments.emplace_back(assignmentL);
-			inputDeviceDefinition.mMappings[(size_t)InputConfig::DeviceDefinition::Button::R].mAssignments.emplace_back(assignmentR);
+			inputDeviceDefinition.mMappings[(size_t)InputConfig::DeviceDefinition::Button::L].mAssignments.push_back(assignmentL);
+			inputDeviceDefinition.mMappings[(size_t)InputConfig::DeviceDefinition::Button::R].mAssignments.push_back(assignmentR);
 		}
 	}
 
@@ -186,7 +198,11 @@ namespace
 		}
 		joystickName.lowerCase();
 		const uint64 nameHashes[2] = { rmx::getMurmur2_64(joystickName), controllerName.empty() ? 0 : rmx::getMurmur2_64(controllerName) };
+#if defined(RMX_PLATFORM_PS3)
+		static const uint64 WILDCARD_HASH = rmx::constMurmur2_64("*");
+#else
 		constexpr uint64 WILDCARD_HASH = rmx::constMurmur2_64("*");
+#endif
 
 		for (size_t k = 0; k < definitions.size(); ++k)
 		{
@@ -283,6 +299,16 @@ const std::string InputManager::KEYBOARD_DEVICE_NAMES[NUM_PLAYERS] = { "Keyboard
 
 InputManager::InputManager()
 {
+#if defined(RMX_PLATFORM_PS3)
+	mPS3PadsInitialized = false;
+	mPS3KbInitialized = false;
+	mPS3KeyboardModifiers = 0;
+	mPS3PadConnectedMask = 0xFFFFFFFF;
+	memset(mPS3KbConnected, 0, sizeof(mPS3KbConnected));
+	memset(mPS3KeyboardState, 0, sizeof(mPS3KeyboardState));
+	memset(mPS3CachedPadValid, 0, sizeof(mPS3CachedPadValid));
+#endif
+
 	mKeyboards.reserve(NUM_PLAYERS);
 	mGamepads.reserve(8);	// That's quite a lot, but we have to make sure this is never exceeded by the actual number of devices
 
@@ -299,12 +325,400 @@ InputManager::InputManager()
 	}
 }
 
+#if defined(RMX_PLATFORM_PS3)
+#include <sys/process.h>
+
+#ifndef CELL_SYSUTIL_REQUEST_EXITGAME
+#define CELL_SYSUTIL_REQUEST_EXITGAME 0x0000000000000001ULL
+#endif
+
+static volatile bool sPS3ExitRequested = false;
+
+static void ps3_sysutil_callback(uint64_t status, uint64_t param, void* userdata)
+{
+	(void)param;
+	(void)userdata;
+	switch (status)
+	{
+	case CELL_SYSUTIL_SYSTEM_MENU_OPEN:
+		Ps3Xmb::onDrawingBegin();
+		break;
+	case CELL_SYSUTIL_SYSTEM_MENU_CLOSE:
+		Ps3Xmb::onDrawingEnd();
+		break;
+	case CELL_SYSUTIL_DRAWING_BEGIN:
+	case CELL_SYSUTIL_DRAWING_END:
+		break;
+	case CELL_SYSUTIL_REQUEST_EXITGAME:
+		sPS3ExitRequested = true;
+		Ps3Xmb::onExitRequested();
+		break;
+	}
+}
+
+#ifndef CELL_KB_MAX_KEYCODES
+#define CELL_KB_MAX_KEYCODES 62
+#endif
+#ifndef CELL_KB_CODETYPE_RAW
+#define CELL_KB_CODETYPE_RAW 0
+#endif
+#ifndef CELL_KB_RMODE_PACKET
+#define CELL_KB_RMODE_PACKET 1
+#endif
+
+#ifndef CELL_KB_MKEY_L_SHIFT
+#define CELL_KB_MKEY_L_SHIFT  (1<<1)
+#endif
+#ifndef CELL_KB_MKEY_R_SHIFT
+#define CELL_KB_MKEY_R_SHIFT  (1<<5)
+#endif
+#ifndef CELL_KB_MKEY_L_CTRL
+#define CELL_KB_MKEY_L_CTRL   (1<<0)
+#endif
+#ifndef CELL_KB_MKEY_R_CTRL
+#define CELL_KB_MKEY_R_CTRL   (1<<4)
+#endif
+#ifndef CELL_KB_MKEY_L_ALT
+#define CELL_KB_MKEY_L_ALT    (1<<2)
+#endif
+#ifndef CELL_KB_MKEY_R_ALT
+#define CELL_KB_MKEY_R_ALT    (1<<6)
+#endif
+#ifndef CELL_KB_MKEY_L_GUI
+#define CELL_KB_MKEY_L_GUI    (1<<3)
+#endif
+#ifndef CELL_KB_MKEY_R_GUI
+#define CELL_KB_MKEY_R_GUI    (1<<7)
+#endif
+
+extern "C" {
+	extern int cellKbSetCodeType(uint32_t port_no, uint32_t type);
+	extern int cellKbSetReadMode(uint32_t port_no, uint32_t mode);
+}
+
+static struct {
+	uint32_t mask;
+	SDL_Keycode key;
+} ps3_modifiers_map[8] = {
+	{ CELL_KB_MKEY_L_SHIFT, SDLK_LSHIFT },
+	{ CELL_KB_MKEY_R_SHIFT, SDLK_RSHIFT },
+	{ CELL_KB_MKEY_L_CTRL, SDLK_LCTRL },
+	{ CELL_KB_MKEY_R_CTRL, SDLK_RCTRL },
+	{ CELL_KB_MKEY_L_ALT, SDLK_LALT },
+	{ CELL_KB_MKEY_R_ALT, SDLK_RALT },
+	{ CELL_KB_MKEY_L_GUI, SDLK_LGUI },
+	{ CELL_KB_MKEY_R_GUI, SDLK_RGUI }
+};
+
+int32_t InputManager::getPS3Axis(const CellPadData* data, int offset)
+{
+	int val = (int)(data->button[offset] & 0xFF);
+	int centered = val - 128;
+	if (centered > -50 && centered < 50)
+		return 0;
+	return centered * 256;
+}
+
+int32_t InputManager::convertPS3HIDToKeycode(uint8_t code)
+{
+	if (code >= 0x04 && code <= 0x1D) return 'a' + (code - 0x04);
+	if (code >= 0x1E && code <= 0x26) return '1' + (code - 0x1E);
+	if (code == 0x27) return '0';
+	if (code >= 0x3A && code <= 0x43) return SDLK_F1 + (code - 0x3A);
+	if (code == 0x44) return SDLK_F11;
+	if (code == 0x45) return SDLK_F12;
+
+	switch (code)
+	{
+	case 0x28: return SDLK_RETURN;
+	case 0x29: return SDLK_ESCAPE;
+	case 0x2A: return SDLK_BACKSPACE;
+	case 0x2B: return SDLK_TAB;
+	case 0x2C: return SDLK_SPACE;
+	case 0x2D: return SDLK_MINUS;
+	case 0x2E: return SDLK_EQUALS;
+	case 0x2F: return '[';
+	case 0x30: return ']';
+	case 0x31: return '\\';
+	case 0x33: return ';';
+	case 0x34: return '\'';
+	case 0x35: return '`';
+	case 0x36: return ',';
+	case 0x37: return '.';
+	case 0x38: return '/';
+	case 0x39: return SDLK_CAPSLOCK;
+	case 0x47: return SDLK_SCROLLLOCK;
+	case 0x48: return SDLK_PAUSE;
+	case 0x49: return SDLK_INSERT;
+	case 0x4A: return SDLK_HOME;
+	case 0x4B: return SDLK_PAGEUP;
+	case 0x4C: return SDLK_DELETE;
+	case 0x4D: return SDLK_END;
+	case 0x4E: return SDLK_PAGEDOWN;
+	case 0x4F: return SDLK_RIGHT;
+	case 0x50: return SDLK_LEFT;
+	case 0x51: return SDLK_DOWN;
+	case 0x52: return SDLK_UP;
+	case 0x53: return SDLK_NUMLOCKCLEAR;
+	case 0x54: return SDLK_KP_DIVIDE;
+	case 0x55: return SDLK_KP_MULTIPLY;
+	case 0x56: return SDLK_KP_MINUS;
+	case 0x57: return SDLK_KP_PLUS;
+	case 0x58: return SDLK_KP_ENTER;
+	case 0x59: return SDLK_KP_1;
+	case 0x5A: return SDLK_KP_2;
+	case 0x5B: return SDLK_KP_3;
+	case 0x5C: return SDLK_KP_4;
+	case 0x5D: return SDLK_KP_5;
+	case 0x5E: return SDLK_KP_6;
+	case 0x5F: return SDLK_KP_7;
+	case 0x60: return SDLK_KP_8;
+	case 0x61: return SDLK_KP_9;
+	case 0x62: return SDLK_KP_0;
+	case 0x63: return SDLK_KP_PERIOD;
+	default:   break;
+	}
+	return 0;
+}
+
+void InputManager::initPS3Input()
+{
+	cellSysutilRegisterCallback(0, ps3_sysutil_callback, NULL);
+
+	if (!mPS3PadsInitialized)
+	{
+		int padRes = cellPadInit(7);
+		if (padRes == CELL_PAD_OK)
+		{
+			mPS3PadsInitialized = true;
+			memset(mPS3CachedPadData, 0, sizeof(mPS3CachedPadData));
+			memset(mPS3CachedPadValid, 0, sizeof(mPS3CachedPadValid));
+		}
+	}
+	if (!mPS3KbInitialized)
+	{
+		int kbRes = cellKbInit(2);
+		if (kbRes == 0)
+		{
+			mPS3KbInitialized = true;
+			memset(mPS3KeyboardState, 0, sizeof(mPS3KeyboardState));
+			mPS3KeyboardModifiers = 0;
+			memset(mPS3KbConnected, 0, sizeof(mPS3KbConnected));
+			memset(mPS3LastKbState, 0, sizeof(mPS3LastKbState));
+		}
+	}
+}
+
+void InputManager::pollPS3Input()
+{
+	cellSysutilCheckCallback();
+
+	if (sPS3ExitRequested)
+	{
+		Ps3SaveData::shutdownFlush();
+		for (int p = 0; p < 7; ++p) {
+			CellPadActParam off; memset(&off, 0, sizeof(off));
+			cellPadSetActDirect(p, &off);
+		}
+		sys_process_exit(0);
+	}
+
+	if (mPS3PadsInitialized)
+	{
+		CellPadInfo2 padInfo;
+		uint32_t mask = mPS3PadConnectedMask;
+		if (cellPadGetInfo2(&padInfo) == CELL_PAD_OK)
+		{
+			mask = 0;
+			for (int port = 0; port < 7; port++)
+			{
+				if (padInfo.port_status[port] & CELL_PAD_STATUS_CONNECTED)
+					mask |= (1u << port);
+				else
+					mPS3CachedPadValid[port] = false;
+			}
+		}
+		if (mask != mPS3PadConnectedMask)
+		{
+			const bool firstPoll = (mPS3PadConnectedMask == 0xFFFFFFFF);
+			std::string message;
+
+			for (int port = 0; port < 7; port++)
+			{
+				const bool nowConnected = (mask & (1u << port)) != 0;
+				const bool wasConnected = !firstPoll && (mPS3PadConnectedMask & (1u << port)) != 0;
+
+				if (nowConnected && !wasConnected)
+				{
+					cellPadClearBuf(port);
+					if (!firstPoll)
+					{
+						if (!message.empty())
+							message += "  |  ";
+						message += "PS3 Controller Connected ";
+						message += (char)('1' + port);
+					}
+				}
+				else if (!nowConnected && wasConnected)
+				{
+					if (!message.empty())
+						message += "  |  ";
+					message += "PS3 Controller Disconnected ";
+					message += (char)('1' + port);
+				}
+			}
+
+			mPS3PadConnectedMask = mask;
+			mLastCheckJoysticks = -1;
+			rescanRealDevices();
+
+			if (!message.empty())
+				LogDisplay::instance().setLogDisplay(message.c_str());
+		}
+
+		_SDL_PS3_FlushRumble();
+
+		const bool xmbOpen = Ps3Xmb::isOpen();
+		if (xmbOpen || mPS3XmbWasOpen)
+		{
+			for (int port = 0; port < 7; port++)
+			{
+				cellPadClearBuf(port);
+				mPS3CachedPadValid[port] = false;
+			}
+		}
+		else
+		{
+			for (int port = 0; port < 7; port++)
+			{
+				CellPadData data;
+				if (cellPadGetData(port, &data) == CELL_PAD_OK && data.len > 0)
+				{
+					mPS3CachedPadData[port] = data;
+					mPS3CachedPadValid[port] = true;
+				}
+			}
+		}
+		mPS3XmbWasOpen = xmbOpen;
+	}
+
+	if (mPS3KbInitialized)
+	{
+		CellKbInfo kbInfo;
+		if (cellKbGetInfo(&kbInfo) == 0)
+		{
+			uint8_t currentHeld[256];
+			memset(currentHeld, 0, sizeof(currentHeld));
+			uint32_t currentModifiers = 0;
+
+			for (int i = 0; i < 2; i++)
+			{
+				if (i < (int)kbInfo.max_connect && kbInfo.status[i] != 0)
+				{
+					if (!mPS3KbConnected[i])
+					{
+						cellKbSetCodeType(i, CELL_KB_CODETYPE_RAW);
+						cellKbSetReadMode(i, CELL_KB_RMODE_PACKET);
+						mPS3KbConnected[i] = 1;
+						memset(&mPS3LastKbState[i], 0, sizeof(CellKbData));
+					}
+
+					int safety = 0;
+					CellKbData kbData;
+					while (safety < 64)
+					{
+						kbData.len = 0xFFFFFFFF;
+						kbData.mkey = 0xFFFFFFFF;
+						int readRes = cellKbRead(i, &kbData);
+						if (readRes == CELL_KB_ERROR_NO_DEVICE || readRes == CELL_KB_ERROR_UNINITIALIZED)
+						{
+							memset(&mPS3LastKbState[i], 0, sizeof(CellKbData));
+							mPS3KbConnected[i] = 0;
+							break;
+						}
+						if (readRes != 0 || kbData.len == 0xFFFFFFFF || kbData.mkey == 0xFFFFFFFF)
+						{
+							break;
+						}
+						mPS3LastKbState[i] = kbData;
+						safety++;
+					}
+				}
+				else
+				{
+					if (mPS3KbConnected[i])
+					{
+						memset(&mPS3LastKbState[i], 0, sizeof(CellKbData));
+						mPS3KbConnected[i] = 0;
+					}
+				}
+
+				if (mPS3KbConnected[i])
+				{
+					int len = mPS3LastKbState[i].len;
+					if (len > CELL_KB_MAX_KEYCODES) len = CELL_KB_MAX_KEYCODES;
+					for (int k = 0; k < len; k++)
+					{
+						uint8_t code = mPS3LastKbState[i].keycode[k] & 0xFF;
+						if (code > 0) currentHeld[code] = 1;
+					}
+					if (mPS3LastKbState[i].mkey != 0xFFFFFFFF)
+					{
+						currentModifiers |= mPS3LastKbState[i].mkey;
+					}
+				}
+			}
+
+			for (int i = 0; i < 256; i++)
+			{
+				if (currentHeld[i] && !mPS3KeyboardState[i])
+				{
+					SDL_Keycode sym = convertPS3HIDToKeycode(i);
+					if (sym != 0)
+					{
+						mOneFrameKeyboardInputs.insert(sym);
+						mHasKeyboard = true;
+					}
+				}
+				mPS3KeyboardState[i] = currentHeld[i];
+			}
+
+			for (int m = 0; m < 8; m++)
+			{
+				uint8_t newState = (currentModifiers & ps3_modifiers_map[m].mask) ? 1 : 0;
+				uint8_t oldState = (mPS3KeyboardModifiers & ps3_modifiers_map[m].mask) ? 1 : 0;
+				if (newState && !oldState)
+				{
+					mOneFrameKeyboardInputs.insert(ps3_modifiers_map[m].key);
+					mHasKeyboard = true;
+				}
+			}
+			mPS3KeyboardModifiers = currentModifiers;
+		}
+	}
+}
+#endif
+
 void InputManager::startup()
 {
+#if defined(RMX_PLATFORM_PS3)
+	initPS3Input();
+#endif
 	// Initialize gamepad
 	SDL_InitSubSystem(SDL_INIT_JOYSTICK);
 	rescanRealDevices();
 }
+
+#if defined(RMX_PLATFORM_PS3)
+void InputManager::resetPS3InputAfterXmb()
+{
+	for (int port = 0; port < 7; ++port)
+	{
+		cellPadClearBuf(port);
+		mPS3CachedPadValid[port] = false;
+	}
+}
+#endif
 
 void InputManager::enableTouchInput(bool enable)
 {
@@ -313,6 +727,10 @@ void InputManager::enableTouchInput(bool enable)
 
 void InputManager::updateInput(float timeElapsed)
 {
+#if defined(RMX_PLATFORM_PS3)
+	pollPS3Input();
+#endif
+
 #if 0
 	if (!mGamepads.empty())
 	{
@@ -498,11 +916,70 @@ void InputManager::getPressedGamepadInputs(std::vector<InputConfig::Assignment>&
 	if (device.mType != InputConfig::DeviceType::GAMEPAD)
 		return;
 
+#if defined(RMX_PLATFORM_PS3)
+	int port = (nullptr != device.mSDLJoystick) ? device.mSDLJoystick->port : device.mAssignedPlayer;
+	if (port < 0 || port >= 7) port = 0;
+	if (mPS3CachedPadValid[port] && mPS3CachedPadData[port].len > 0)
+	{
+		const CellPadData& padData = mPS3CachedPadData[port];
+		uint16_t digital1 = (uint16_t)padData.button[CELL_PAD_BTN_OFFSET_DIGITAL1];
+		uint16_t digital2 = (uint16_t)padData.button[CELL_PAD_BTN_OFFSET_DIGITAL2];
+
+		if (digital2 & CELL_PAD_CTRL_CROSS)    outInputs.push_back(InputConfig::Assignment(InputConfig::Assignment::Type::BUTTON, 0));
+		if (digital2 & CELL_PAD_CTRL_CIRCLE)   outInputs.push_back(InputConfig::Assignment(InputConfig::Assignment::Type::BUTTON, 1));
+		if (digital2 & CELL_PAD_CTRL_SQUARE)   outInputs.push_back(InputConfig::Assignment(InputConfig::Assignment::Type::BUTTON, 2));
+		if (digital2 & CELL_PAD_CTRL_TRIANGLE) outInputs.push_back(InputConfig::Assignment(InputConfig::Assignment::Type::BUTTON, 3));
+		if (digital1 & CELL_PAD_CTRL_START)    outInputs.push_back(InputConfig::Assignment(InputConfig::Assignment::Type::BUTTON, 4));
+		if (digital1 & CELL_PAD_CTRL_SELECT)   outInputs.push_back(InputConfig::Assignment(InputConfig::Assignment::Type::BUTTON, 5));
+		if (digital2 & CELL_PAD_CTRL_L1)       outInputs.push_back(InputConfig::Assignment(InputConfig::Assignment::Type::BUTTON, 6));
+		if (digital2 & CELL_PAD_CTRL_R1)       outInputs.push_back(InputConfig::Assignment(InputConfig::Assignment::Type::BUTTON, 7));
+		if (digital2 & CELL_PAD_CTRL_L2)       outInputs.push_back(InputConfig::Assignment(InputConfig::Assignment::Type::BUTTON, 8));
+		if (digital2 & CELL_PAD_CTRL_R2)       outInputs.push_back(InputConfig::Assignment(InputConfig::Assignment::Type::BUTTON, 9));
+		if (digital1 & CELL_PAD_CTRL_L3)       outInputs.push_back(InputConfig::Assignment(InputConfig::Assignment::Type::BUTTON, 10));
+		if (digital1 & CELL_PAD_CTRL_R3)       outInputs.push_back(InputConfig::Assignment(InputConfig::Assignment::Type::BUTTON, 11));
+
+		int axes[4] = {
+			getPS3Axis(&padData, CELL_PAD_BTN_OFFSET_ANALOG_LEFT_X),
+			getPS3Axis(&padData, CELL_PAD_BTN_OFFSET_ANALOG_LEFT_Y),
+			getPS3Axis(&padData, CELL_PAD_BTN_OFFSET_ANALOG_RIGHT_X),
+			getPS3Axis(&padData, CELL_PAD_BTN_OFFSET_ANALOG_RIGHT_Y)
+		};
+		for (int a = 0; a < 4; ++a)
+		{
+			if (axes[a] < -0x4500)
+			{
+				outInputs.push_back(InputConfig::Assignment(InputConfig::Assignment::Type::AXIS, a * 2));
+			}
+			else if (axes[a] > 0x4500)
+			{
+				outInputs.push_back(InputConfig::Assignment(InputConfig::Assignment::Type::AXIS, a * 2 + 1));
+			}
+		}
+
+		uint8 hatMask = 0;
+		if (digital1 & CELL_PAD_CTRL_UP)    hatMask |= 1;
+		if (digital1 & CELL_PAD_CTRL_RIGHT) hatMask |= 2;
+		if (digital1 & CELL_PAD_CTRL_DOWN)  hatMask |= 4;
+		if (digital1 & CELL_PAD_CTRL_LEFT)  hatMask |= 8;
+		if (hatMask != 0)
+		{
+			for (int bit = 1; bit < 0x100; bit *= 2)
+			{
+				if (hatMask & bit)
+				{
+					outInputs.push_back(InputConfig::Assignment(InputConfig::Assignment::Type::POV, bit));
+				}
+			}
+		}
+		return;
+	}
+#endif
+
 	for (int k = 0; k < SDL_JoystickNumButtons(device.mSDLJoystick); ++k)
 	{
 		if (SDL_JoystickGetButton(device.mSDLJoystick, k) != 0)
 		{
-			outInputs.emplace_back(InputConfig::Assignment::Type::BUTTON, k);
+			outInputs.push_back(InputConfig::Assignment(InputConfig::Assignment::Type::BUTTON, k));
 		}
 	}
 
@@ -511,11 +988,11 @@ void InputManager::getPressedGamepadInputs(std::vector<InputConfig::Assignment>&
 		const int16 value = SDL_JoystickGetAxis(device.mSDLJoystick, k);
 		if (value < -0x6000)
 		{
-			outInputs.emplace_back(InputConfig::Assignment::Type::AXIS, k*2);
+			outInputs.push_back(InputConfig::Assignment(InputConfig::Assignment::Type::AXIS, k * 2));
 		}
 		else if (value > 0x6000)
 		{
-			outInputs.emplace_back(InputConfig::Assignment::Type::AXIS, k*2+1);
+			outInputs.push_back(InputConfig::Assignment(InputConfig::Assignment::Type::AXIS, k * 2 + 1));
 		}
 	}
 
@@ -528,12 +1005,13 @@ void InputManager::getPressedGamepadInputs(std::vector<InputConfig::Assignment>&
 			{
 				if (value & bit)
 				{
-					outInputs.emplace_back(InputConfig::Assignment::Type::POV, k * 0x100 + bit);
+					outInputs.push_back(InputConfig::Assignment(InputConfig::Assignment::Type::POV, k * 0x100 + bit));
 					break;
 				}
 			}
 		}
-	}}
+	}
+}
 
 InputManager::RescanResult InputManager::rescanRealDevices()
 {
@@ -591,13 +1069,19 @@ InputManager::RescanResult InputManager::rescanRealDevices()
 
 		// Is this gamepad already in our list?
 		SDL_Joystick* joystick = SDL_JoystickOpen(i);
+#if defined(RMX_PLATFORM_PS3)
+		if (nullptr == joystick)
+			continue;
+#endif
 		const int32 joystickInstanceId = SDL_JoystickInstanceID(joystick);
 		{
 			RealDevice* existingGamepad = findGamepadBySDLJoystickInstanceId(joystickInstanceId);
 			if (nullptr != existingGamepad)
 			{
-				// Mark as still existing, and go to the next
 				existingGamepad->mDirty = false;
+#if defined(RMX_PLATFORM_PS3)
+				SDL_JoystickClose(joystick);
+#endif
 				continue;
 			}
 		}
@@ -616,7 +1100,7 @@ InputManager::RescanResult InputManager::rescanRealDevices()
 		device.mSDLJoystick = joystick;
 		device.mSDLGameController = controller;
 		device.mSDLJoystickInstanceId = joystickInstanceId;
-	#if SDL_VERSION_ATLEAST(2, 0, 18)
+#if SDL_VERSION_ATLEAST(2, 0, 18) || defined(RMX_PLATFORM_PS3)
 		device.mSupportsRumble = SDL_JoystickHasRumble(joystick);
 	#endif
 
@@ -644,7 +1128,29 @@ InputManager::RescanResult InputManager::rescanRealDevices()
 		}
 		else
 		{
+#if defined(RMX_PLATFORM_PS3)
+			using Button = InputConfig::DeviceDefinition::Button;
+			device.mControlMappings.resize(InputConfig::DeviceDefinition::NUM_BUTTONS);
+			device.mControlMappings[(size_t)Button::UP].mAssignments.push_back(InputConfig::Assignment(InputConfig::Assignment::Type::POV, 1));
+			device.mControlMappings[(size_t)Button::UP].mAssignments.push_back(InputConfig::Assignment(InputConfig::Assignment::Type::AXIS, 2));
+			device.mControlMappings[(size_t)Button::DOWN].mAssignments.push_back(InputConfig::Assignment(InputConfig::Assignment::Type::POV, 4));
+			device.mControlMappings[(size_t)Button::DOWN].mAssignments.push_back(InputConfig::Assignment(InputConfig::Assignment::Type::AXIS, 3));
+			device.mControlMappings[(size_t)Button::LEFT].mAssignments.push_back(InputConfig::Assignment(InputConfig::Assignment::Type::POV, 8));
+			device.mControlMappings[(size_t)Button::LEFT].mAssignments.push_back(InputConfig::Assignment(InputConfig::Assignment::Type::AXIS, 0));
+			device.mControlMappings[(size_t)Button::RIGHT].mAssignments.push_back(InputConfig::Assignment(InputConfig::Assignment::Type::POV, 2));
+			device.mControlMappings[(size_t)Button::RIGHT].mAssignments.push_back(InputConfig::Assignment(InputConfig::Assignment::Type::AXIS, 1));
+
+			device.mControlMappings[(size_t)Button::A].mAssignments.push_back(InputConfig::Assignment(InputConfig::Assignment::Type::BUTTON, 0));
+			device.mControlMappings[(size_t)Button::B].mAssignments.push_back(InputConfig::Assignment(InputConfig::Assignment::Type::BUTTON, 1));
+			device.mControlMappings[(size_t)Button::X].mAssignments.push_back(InputConfig::Assignment(InputConfig::Assignment::Type::BUTTON, 2));
+			device.mControlMappings[(size_t)Button::Y].mAssignments.push_back(InputConfig::Assignment(InputConfig::Assignment::Type::BUTTON, 3));
+			device.mControlMappings[(size_t)Button::START].mAssignments.push_back(InputConfig::Assignment(InputConfig::Assignment::Type::BUTTON, 4));
+			device.mControlMappings[(size_t)Button::BACK].mAssignments.push_back(InputConfig::Assignment(InputConfig::Assignment::Type::BUTTON, 5));
+			device.mControlMappings[(size_t)Button::L].mAssignments.push_back(InputConfig::Assignment(InputConfig::Assignment::Type::BUTTON, 6));
+			device.mControlMappings[(size_t)Button::R].mAssignments.push_back(InputConfig::Assignment(InputConfig::Assignment::Type::BUTTON, 7));
+#else
 			continue;
+#endif
 		}
 
 		// Log input mapping as JSON
@@ -718,7 +1224,16 @@ InputManager::RescanResult InputManager::rescanRealDevices()
 				const std::string& preferredGamepad = Configuration::instance().mPreferredGamepad[playerIndex];
 				if (!preferredGamepad.empty() && (preferredGamepad == joystickName || preferredGamepad == controllerName))
 				{
+#if defined(RMX_PLATFORM_PS3)
+					bool alreadyUsed = false;
+					for (int other = 0; other < (int)NUM_PLAYERS; ++other)
+					if (other != playerIndex && mPlayers[other].mPreferredGamepad.mSDLJoystickInstanceId == joystickInstanceId)
+						alreadyUsed = true;
+					if (!alreadyUsed)
 					mPlayers[playerIndex].mPreferredGamepad.mSDLJoystickInstanceId = joystickInstanceId;
+#else
+					mPlayers[playerIndex].mPreferredGamepad.mSDLJoystickInstanceId = joystickInstanceId;
+#endif
 				}
 			}
 		}
@@ -729,6 +1244,13 @@ InputManager::RescanResult InputManager::rescanRealDevices()
 	{
 		if (mGamepads[i].mDirty)
 		{
+#if defined(RMX_PLATFORM_PS3)
+			for (int p = 0; p < (int)NUM_PLAYERS; ++p)
+			{
+				mPlayers[p].mLastInputDevice = nullptr;
+				mPlayers[p].mRumblingDevice = nullptr;
+			}
+#endif
 			mGamepads.erase(mGamepads.begin() + i);
 			--i;
 		}
@@ -755,6 +1277,33 @@ void InputManager::updatePlayerGamepadAssignments()
 	{
 		gamepad.mAssignedPlayer = Configuration::instance().mAutoAssignGamepadPlayerIndex;
 	}
+
+#if defined(RMX_PLATFORM_PS3)
+	{
+		bool taken[NUM_PLAYERS] = {};
+		for (int p = 0; p < (int)NUM_PLAYERS; ++p)
+			taken[p] = (findGamepadBySDLJoystickInstanceId(mPlayers[p].mPreferredGamepad.mSDLJoystickInstanceId) != nullptr);
+
+		int nextPlayer = 0;
+		for (RealDevice& gamepad : mGamepads)
+		{
+			bool isPreferred = false;
+			for (int p = 0; p < (int)NUM_PLAYERS; ++p)
+			if (mPlayers[p].mPreferredGamepad.mSDLJoystickInstanceId == gamepad.mSDLJoystickInstanceId)
+				isPreferred = true;
+			if (isPreferred)
+				continue;
+
+			while (nextPlayer < (int)NUM_PLAYERS && taken[nextPlayer]) ++nextPlayer;
+			if (nextPlayer < (int)NUM_PLAYERS)
+			{
+				gamepad.mAssignedPlayer = nextPlayer;
+				taken[nextPlayer] = true;
+			}
+		}
+	}
+#endif
+
 	for (int playerIndex = NUM_PLAYERS - 1; playerIndex >= 0; --playerIndex)	// Reverse order to make sure player 1 overwrites player 2
 	{
 		RealDevice* gamepad = findGamepadBySDLJoystickInstanceId(mPlayers[playerIndex].mPreferredGamepad.mSDLJoystickInstanceId);
@@ -946,7 +1495,11 @@ void InputManager::setControllerLEDsForPlayer(int playerIndex, const Color& colo
 
 void InputManager::handleActiveModsChanged()
 {
+#if defined(RMX_PLATFORM_PS3)
+	static const uint64 FEATURE_NAME_HASH = rmx::constMurmur2_64("Controls_LR");
+#else
 	constexpr uint64 FEATURE_NAME_HASH = rmx::constMurmur2_64("Controls_LR");
+#endif
 	mUsingControlsLR = ModManager::instance().anyActiveModUsesFeature(FEATURE_NAME_HASH);
 
 	if (TouchControlsOverlay::hasInstance())
@@ -1026,6 +1579,63 @@ bool InputManager::isPressed(const ControlInput& input)
 
 bool InputManager::isPressed(SDL_Joystick* joystick, const ControlInput& input)
 {
+#if defined(RMX_PLATFORM_PS3)
+	int port = (nullptr != joystick) ? joystick->port : ((nullptr != input.mDevice) ? input.mDevice->mAssignedPlayer : 0);
+	if (port < 0 || port >= 7) port = 0;
+	if (mPS3CachedPadValid[port] && mPS3CachedPadData[port].len > 0)
+	{
+		const CellPadData& padData = mPS3CachedPadData[port];
+		uint16_t digital1 = (uint16_t)padData.button[CELL_PAD_BTN_OFFSET_DIGITAL1];
+		uint16_t digital2 = (uint16_t)padData.button[CELL_PAD_BTN_OFFSET_DIGITAL2];
+		switch (input.mType)
+		{
+		case InputConfig::Assignment::Type::AXIS:
+		{
+													int axisIndex = input.mIndex / 2;
+													int axisVal = 0;
+													if (axisIndex == 0) axisVal = getPS3Axis(&padData, CELL_PAD_BTN_OFFSET_ANALOG_LEFT_X);
+													else if (axisIndex == 1) axisVal = getPS3Axis(&padData, CELL_PAD_BTN_OFFSET_ANALOG_LEFT_Y);
+													else if (axisIndex == 2) axisVal = getPS3Axis(&padData, CELL_PAD_BTN_OFFSET_ANALOG_RIGHT_X);
+													else if (axisIndex == 3) axisVal = getPS3Axis(&padData, CELL_PAD_BTN_OFFSET_ANALOG_RIGHT_Y);
+
+													const float value = (float)axisVal / 32767.0f;
+													if ((input.mIndex % 2) == 0)
+														return (value < -0.45f);
+													else
+														return (value > 0.45f);
+		}
+		case InputConfig::Assignment::Type::BUTTON:
+		{
+													  switch (input.mIndex)
+													  {
+													  case 0: return (digital2 & CELL_PAD_CTRL_CROSS) != 0;
+													  case 1: return (digital2 & CELL_PAD_CTRL_CIRCLE) != 0;
+													  case 2: return (digital2 & CELL_PAD_CTRL_SQUARE) != 0;
+													  case 3: return (digital2 & CELL_PAD_CTRL_TRIANGLE) != 0;
+													  case 4: return (digital1 & CELL_PAD_CTRL_START) != 0;
+													  case 5: return (digital1 & CELL_PAD_CTRL_SELECT) != 0;
+													  case 6: return (digital2 & CELL_PAD_CTRL_L1) != 0;
+													  case 7: return (digital2 & CELL_PAD_CTRL_R1) != 0;
+													  case 8: return (digital2 & CELL_PAD_CTRL_L2) != 0;
+													  case 9: return (digital2 & CELL_PAD_CTRL_R2) != 0;
+													  case 10: return (digital1 & CELL_PAD_CTRL_L3) != 0;
+													  case 11: return (digital1 & CELL_PAD_CTRL_R3) != 0;
+													  }
+													  return (SDL_JoystickGetButton(joystick, input.mIndex) > 0);
+		}
+		case InputConfig::Assignment::Type::POV:
+		{
+												   uint8 hatMask = 0;
+												   if (digital1 & CELL_PAD_CTRL_UP) hatMask |= 1;
+												   if (digital1 & CELL_PAD_CTRL_RIGHT) hatMask |= 2;
+												   if (digital1 & CELL_PAD_CTRL_DOWN) hatMask |= 4;
+												   if (digital1 & CELL_PAD_CTRL_LEFT) hatMask |= 8;
+												   return (hatMask & (input.mIndex & 0xff)) != 0;
+		}
+		}
+	}
+#endif
+
 	if (nullptr != joystick)
 	{
 		switch (input.mType)
@@ -1061,7 +1671,7 @@ bool InputManager::isPressed(SDL_Joystick* joystick, const ControlInput& input)
 
 void InputManager::reapplyControllerRumble(int playerIndex)
 {
-#if SDL_VERSION_ATLEAST(2, 0, 18)
+#if SDL_VERSION_ATLEAST(2, 0, 18) || defined(RMX_PLATFORM_PS3)
 	RealDevice* device = mPlayers[playerIndex].mLastInputDevice;
 	if (nullptr != device && device->mType == InputConfig::DeviceType::GAMEPAD && nullptr != device->mSDLJoystick && device->mAssignedPlayer == playerIndex)
 	{
@@ -1079,7 +1689,7 @@ void InputManager::reapplyControllerRumble(int playerIndex)
 
 void InputManager::stopControllerRumbleForDevice(RealDevice& device)
 {
-#if SDL_VERSION_ATLEAST(2, 0, 18)
+#if SDL_VERSION_ATLEAST(2, 0, 18) || defined(RMX_PLATFORM_PS3)
 	if (nullptr != device.mSDLJoystick)
 	{
 		SDL_JoystickRumble(device.mSDLJoystick, 0, 0, 0);

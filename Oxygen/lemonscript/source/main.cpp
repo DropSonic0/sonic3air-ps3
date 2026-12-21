@@ -44,7 +44,11 @@ void moveOutOfBinDir(const std::string& path)
 			++pos;
 
 		// Get part as string
+#if !defined(RMX_PLATFORM_PS3)
 		parts.emplace_back(path.substr(start, pos-start));
+#else
+		parts.push_back(path.substr(start, pos-start));
+#endif
 	}
 
 	for (size_t index = 0; index < parts.size(); ++index)

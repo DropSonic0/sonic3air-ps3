@@ -142,7 +142,11 @@ void SecretUnlockedWindow::show(EntryType entryType, const std::string& title, c
 	else
 	{
 		// Enqueue entry
+#if !defined(RMX_PLATFORM_PS3)
 		mEnqueuedEntries.emplace_back(newEntry);
+#else
+		mEnqueuedEntries.push_back(newEntry);
+#endif
 	}
 }
 

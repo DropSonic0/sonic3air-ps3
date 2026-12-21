@@ -186,7 +186,13 @@ namespace lemon
 
 				default:
 				{
+#if !defined(RMX_PLATFORM_PS3)
 					writer.writeLine("<unknown_node_" + std::to_string((int)node.getType()) + ">");
+#else
+					char buf[32];
+					sprintf(buf, "%d", (int)node.getType());
+					writer.writeLine("<unknown_node_" + std::string(buf) + ">");
+#endif
 					break;
 				}
 			}

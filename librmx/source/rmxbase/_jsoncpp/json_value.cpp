@@ -8,10 +8,18 @@
 #include "json/value.h"
 #include "json/writer.h"
 #endif // if !defined(JSON_IS_AMALGAMATION)
+
+#if defined(RMX_PLATFORM_PS3)
+#include <cstdlib>
+#include <stdlib.h>
+#include <stddef.h>
+#endif
+
 #include <algorithm>
 #include <cassert>
 #include <cmath>
 #include <cstddef>
+#include <stddef.h>
 #include <cstring>
 #include <iostream>
 #include <sstream>
@@ -48,6 +56,14 @@ int JSON_API msvc_pre1900_c99_snprintf(char* outBuf, size_t size,
 #define JSON_ASSERT_UNREACHABLE assert(false)
 
 namespace Json {
+
+#if defined(RMX_PLATFORM_PS3)
+	using std::malloc;
+	using std::free;
+	using std::abort;
+	using std::modf;
+#endif
+
 template <typename T>
 static std::unique_ptr<T> cloneUnique(const std::unique_ptr<T>& p) {
   std::unique_ptr<T> r;
@@ -813,8 +829,12 @@ bool Value::asBool() const {
     return value_.uint_ != 0;
   case realValue: {
     // According to JavaScript language zero or NaN is regarded as false
+#if defined(RMX_PLATFORM_PS3)
+	return value_.real_ != 0.0 && (value_.real_ == value_.real_);
+#else
     const auto value_classification = std::fpclassify(value_.real_);
     return value_classification != FP_ZERO && value_classification != FP_NAN;
+#endif
   }
   default:
     break;
@@ -1131,7 +1151,11 @@ Value& Value::append(Value&& value) {
   if (type() == nullValue) {
     *this = Value(arrayValue);
   }
+#if defined(RMX_PLATFORM_PS3)
+  return this->value_.map_->insert(ObjectValues::value_type(size(), std::move(value))).first->second;
+#else
   return this->value_.map_->emplace(size(), std::move(value)).first->second;
+#endif
 }
 
 bool Value::insert(ArrayIndex index, const Value& newValue) {
@@ -1371,11 +1395,15 @@ bool Value::isArray() const { return type() == arrayValue; }
 
 bool Value::isObject() const { return type() == objectValue; }
 
+#if defined(RMX_PLATFORM_PS3)
+Value::Comments::Comments() : ptr_() {}
+#endif
+
 Value::Comments::Comments(const Comments& that)
-    : ptr_{cloneUnique(that.ptr_)} {}
+: ptr_(cloneUnique(that.ptr_)) {}
 
 Value::Comments::Comments(Comments&& that) noexcept
-    : ptr_{std::move(that.ptr_)} {}
+: ptr_(std::move(that.ptr_)) {}
 
 Value::Comments& Value::Comments::operator=(const Comments& that) {
   ptr_ = cloneUnique(that.ptr_);
@@ -1406,9 +1434,14 @@ void Value::Comments::set(CommentPlacement slot, String comment) {
 }
 
 void Value::setComment(String comment, CommentPlacement placement) {
+#if defined(RMX_PLATFORM_PS3)
+	if (!comment.empty() && (comment[comment.length() - 1] == '\n')) {
+	comment.resize(comment.length() - 1);
+#else
   if (!comment.empty() && (comment.back() == '\n')) {
     // Always discard trailing newline, to aid indentation.
     comment.pop_back();
+#endif
   }
   JSON_ASSERT(!comment.empty());
   JSON_ASSERT_MESSAGE(

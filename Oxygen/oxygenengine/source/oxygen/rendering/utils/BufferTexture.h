@@ -30,8 +30,13 @@ public:
 	BufferTexture();
 	~BufferTexture();
 
+#if defined(RMX_PLATFORM_PS3)
+	void create(PixelFormat pixelFormat, int width = 0, int height = 1, const void* data = nullptr, bool cpuUpdated = true);
+	void create(PixelFormat pixelFormat, Vec2i size, const void* data = nullptr, bool cpuUpdated = true);
+#else
 	void create(PixelFormat pixelFormat, int width = 0, int height = 1, const void* data = nullptr);
 	void create(PixelFormat pixelFormat, Vec2i size, const void* data = nullptr);
+#endif
 
 	inline bool isValid() const				{ return mTextureHandle != 0; }
 	inline GLuint getTextureHandle() const	{ return mTextureHandle; }
@@ -45,11 +50,22 @@ public:
 
 	void bufferData(const void* data, int width, int height);
 
+#if defined(RMX_PLATFORM_PS3)
+	static uint64 getTotalAllocatedBytes();
+#endif
+
 private:
+#if defined(RMX_PLATFORM_PS3)
+	uint64 mAllocatedBytes = 0;
+#endif
 	GLuint mTextureHandle = 0;
 	GLuint mTexBuffer = (GLuint)~0;
 	PixelFormat mPixelFormat = PixelFormat::UINT_8;
 	Vec2i mSize;
+#if defined(RMX_PLATFORM_PS3)
+	int mAllocWidth = 0;
+	int mAllocHeight = 0;
+#endif
 };
 
 #endif

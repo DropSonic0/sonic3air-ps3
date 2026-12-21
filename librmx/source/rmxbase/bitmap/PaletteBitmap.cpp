@@ -47,7 +47,11 @@ PaletteBitmap::PaletteBitmap(const PaletteBitmap& toCopy)
 
 PaletteBitmap::~PaletteBitmap()
 {
+#if !defined(RMX_PLATFORM_PS3)
 	delete[] mData;
+#else
+	if (mData) free(mData);
+#endif
 }
 
 void PaletteBitmap::setPixel(int x, int y, uint8 color)
@@ -61,8 +65,13 @@ void PaletteBitmap::create(int width, int height)
 {
 	if (width != mWidth || height != mHeight)
 	{
+#if !defined(RMX_PLATFORM_PS3)
 		delete[] mData;
 		mData = new uint8[width * height];
+#else
+		if (mData) free(mData);
+		mData = static_cast<uint8*>(memalign(128, width * height));
+#endif
 		mWidth = width;
 		mHeight = height;
 	}
@@ -180,6 +189,24 @@ bool PaletteBitmap::loadBMP(const std::vector<uint8>& bmpContent, std::vector<ui
 	if (memcmp(header.signature, "BM", 2) != 0)
 		return false;
 
+#if defined(RMX_PLATFORM_PS3)
+	header.fileSize = swapBytes32(header.fileSize);
+	header.creator1 = swapBytes16(header.creator1);
+	header.creator2 = swapBytes16(header.creator2);
+	header.headerSize = swapBytes32(header.headerSize);
+	header.dibHeaderSize = swapBytes32(header.dibHeaderSize);
+	header.width = swapBytes32(header.width);
+	header.height = swapBytes32(header.height);
+	header.numPlanes = swapBytes16(header.numPlanes);
+	header.bpp = swapBytes16(header.bpp);
+	header.compression = swapBytes32(header.compression);
+	header.dataSize = swapBytes32(header.dataSize);
+	header.resolutionX = swapBytes32(header.resolutionX);
+	header.resolutionY = swapBytes32(header.resolutionY);
+	header.numColors = swapBytes32(header.numColors);
+	header.importantColors = swapBytes32(header.importantColors);
+#endif
+
 	// Size
 	const int width = header.width;
 	const int height = header.height;
@@ -211,7 +238,11 @@ bool PaletteBitmap::loadBMP(const std::vector<uint8>& bmpContent, std::vector<ui
 		serializer.read(&palette[0], palSize * sizeof(uint32));
 		for (int i = 0; i < palSize; ++i)
 		{
+#if defined(RMX_PLATFORM_PS3)
+			palette[i] = swapBytes32(palette[i]) | 0xff000000;
+#else
 			palette[i] = swapRedBlue(palette[i] | 0xff000000);
+#endif
 		}
 	}
 	else
@@ -317,6 +348,44 @@ void PaletteBitmap::convertToRGBA(Bitmap& output, const uint32* palette, size_t 
 		++dst;
 	}
 }
+
+#if defined(RMX_PLATFORM_PS3)
+void PaletteBitmap::rescale(const PaletteBitmap& source, int wid, int hgt)
+{
+	if (nullptr == source.mData || wid <= 0 || hgt <= 0)
+		return;
+
+	if (&source == this)
+	{
+		PaletteBitmap temp(source);
+		rescale(temp, wid, hgt);
+		return;
+	}
+
+	create(wid, hgt);
+
+	const float scaleX = (float)source.mWidth / (float)wid;
+	const float scaleY = (float)source.mHeight / (float)hgt;
+
+	for (int y = 0; y < hgt; ++y)
+	{
+		const int srcY = std::min((int)(y * scaleY), source.mHeight - 1);
+		const uint8* srcRow = &source.mData[srcY * source.mWidth];
+		uint8* dstRow = &mData[y * wid];
+
+		for (int x = 0; x < wid; ++x)
+		{
+			const int srcX = std::min((int)(x * scaleX), source.mWidth - 1);
+			dstRow[x] = srcRow[srcX];
+		}
+	}
+}
+
+void PaletteBitmap::rescale(int wid, int hgt)
+{
+	rescale(*this, wid, hgt);
+}
+#endif
 
 void PaletteBitmap::memcpyRect(uint8* dst, int dwid, const uint8* src, int swid, int wid, int hgt)
 {

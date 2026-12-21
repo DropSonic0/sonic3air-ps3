@@ -1,0 +1,50 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="12.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <ClCompile Include="..\..\..\..\..\..\..\librmx\source\rmxmedia\_glew\glew.c" />
+    <ClCompile Include="..\..\..\..\..\..\..\librmx\source\rmxmedia\audiovideo\AudioBuffer.cpp" />
+    <ClCompile Include="..\..\..\..\..\..\..\librmx\source\rmxmedia\audiovideo\AudioManager.cpp" />
+    <ClCompile Include="..\..\..\..\..\..\..\librmx\source\rmxmedia\audiovideo\AudioMixer.cpp" />
+    <ClCompile Include="..\..\..\..\..\..\..\librmx\source\rmxmedia\audiovideo\AudioReference.cpp" />
+    <ClCompile Include="..\..\..\..\..\..\..\librmx\source\rmxmedia\audiovideo\VideoBuffer.cpp" />
+    <ClCompile Include="..\..\..\..\..\..\..\librmx\source\rmxmedia\font\Font.cpp" />
+    <ClCompile Include="..\..\..\..\..\..\..\librmx\source\rmxmedia\font\FontProcessor.cpp" />
+    <ClCompile Include="..\..\..\..\..\..\..\librmx\source\rmxmedia\font\FontSource.cpp" />
+    <ClCompile Include="..\..\..\..\..\..\..\librmx\source\rmxmedia\framework\AppFramework.cpp" />
+    <ClCompile Include="..\..\..\..\..\..\..\librmx\source\rmxmedia\framework\GuiBase.cpp" />
+    <ClCompile Include="..\..\..\..\..\..\..\librmx\source\rmxmedia\framework\InputContext.cpp" />
+    <ClCompile Include="..\..\..\..\..\..\..\librmx\source\rmxmedia\framework\SystemManager.cpp" />
+    <ClCompile Include="..\..\..\..\..\..\..\librmx\source\rmxmedia\framework\VideoManager.cpp" />
+    <ClCompile Include="..\..\..\..\..\..\..\librmx\source\rmxmedia\opengl\Framebuffer.cpp" />
+    <ClCompile Include="..\..\..\..\..\..\..\librmx\source\rmxmedia\opengl\GLTools.cpp" />
+    <ClCompile Include="..\..\..\..\..\..\..\librmx\source\rmxmedia\opengl\OpenGLFontOutput.cpp" />
+    <ClCompile Include="..\..\..\..\..\..\..\librmx\source\rmxmedia\opengl\Painter.cpp" />
+    <ClCompile Include="..\..\..\..\..\..\..\librmx\source\rmxmedia\opengl\Shader.cpp" />
+    <ClCompile Include="..\..\..\..\..\..\..\librmx\source\rmxmedia\opengl\SpriteAtlas.cpp" />
+    <ClCompile Include="..\..\..\..\..\..\..\librmx\source\rmxmedia\opengl\Texture.cpp" />
+    <ClCompile Include="..\..\..\..\..\..\..\librmx\source\rmxmedia\opengl\VertexArrayObject.cpp" />
+    <ClCompile Include="..\..\..\..\..\..\..\librmx\source\rmxmedia\rmxmedia.cpp" />
+    <ClCompile Include="..\..\..\..\..\..\..\librmx\source\rmxmedia\threads\JobManager.cpp" />
+    <ClCompile Include="..\..\..\..\..\..\..\librmx\source\rmxmedia\threads\Thread.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="..\..\..\..\..\..\..\librmx\source\rmxmedia.h" />
+    <ClInclude Include="..\..\..\..\..\..\..\librmx\source\rmxmedia\audiovideo\AudioManager.h" />
+    <ClInclude Include="..\..\..\..\..\..\..\librmx\source\rmxmedia\audiovideo\AudioMixer.h" />
+    <ClInclude Include="..\..\..\..\..\..\..\librmx\source\rmxmedia\opengl\Framebuffer.h" />
+    <ClInclude Include="..\..\..\..\..\..\..\librmx\source\rmxmedia\opengl\GLTools.h" />
+    <ClInclude Include="..\..\..\..\..\..\..\librmx\source\rmxmedia\opengl\OpenGLFontOutput.h" />
+    <ClInclude Include="..\..\..\..\..\..\..\librmx\source\rmxmedia\opengl\OpenGLHelper.h" />
+    <ClInclude Include="..\..\..\..\..\..\..\librmx\source\rmxmedia\opengl\Painter.h" />
+    <ClInclude Include="..\..\..\..\..\..\..\librmx\source\rmxmedia\opengl\PS3GLCompat.h" />
+    <ClInclude Include="..\..\..\..\..\..\..\librmx\source\rmxmedia\opengl\Shader.h" />
+    <ClInclude Include="..\..\..\..\..\..\..\librmx\source\rmxmedia\opengl\SpriteAtlas.h" />
+    <ClInclude Include="..\..\..\..\..\..\..\librmx\source\rmxmedia\opengl\Texture.h" />
+    <ClInclude Include="..\..\..\..\..\..\..\librmx\source\rmxmedia\opengl\VertexArrayObject.h" />
+    <ClInclude Include="..\..\..\..\..\..\..\librmx\source\rmxmedia\threads\JobManager.h" />
+    <ClInclude Include="..\..\..\..\..\..\..\librmx\source\rmxmedia_externals.h" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="..\..\..\..\..\..\..\librmx\source\rmxmedia\opengl\Shader_PS3.inl" />
+  </ItemGroup>
+</Project>

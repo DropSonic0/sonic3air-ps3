@@ -15,7 +15,11 @@ namespace Json {
 // //////////////////////////////////////////////////////////////////
 // //////////////////////////////////////////////////////////////////
 
+#if defined(RMX_PLATFORM_PS3)
+ValueIteratorBase::ValueIteratorBase() : current_(), isNull_(true) {}
+#else
 ValueIteratorBase::ValueIteratorBase() : current_() {}
+#endif
 
 ValueIteratorBase::ValueIteratorBase(
     const Value::ObjectValues::iterator& current)
@@ -113,7 +117,11 @@ char const* ValueIteratorBase::memberName(char const** end) const {
 // //////////////////////////////////////////////////////////////////
 // //////////////////////////////////////////////////////////////////
 
+#if defined(RMX_PLATFORM_PS3)
+ValueConstIterator::ValueConstIterator() : ValueIteratorBase() {}
+#else
 ValueConstIterator::ValueConstIterator() = default;
+#endif
 
 ValueConstIterator::ValueConstIterator(
     const Value::ObjectValues::iterator& current)
@@ -136,7 +144,11 @@ operator=(const ValueIteratorBase& other) {
 // //////////////////////////////////////////////////////////////////
 // //////////////////////////////////////////////////////////////////
 
+#if defined(RMX_PLATFORM_PS3)
+ValueIterator::ValueIterator() : ValueIteratorBase() {}
+#else
 ValueIterator::ValueIterator() = default;
+#endif
 
 ValueIterator::ValueIterator(const Value::ObjectValues::iterator& current)
     : ValueIteratorBase(current) {}
@@ -146,7 +158,11 @@ ValueIterator::ValueIterator(const ValueConstIterator& other)
   throwRuntimeError("ConstIterator to Iterator should never be allowed.");
 }
 
+#if defined(RMX_PLATFORM_PS3)
+ValueIterator::ValueIterator(const ValueIterator& other) : ValueIteratorBase(other) {}
+#else
 ValueIterator::ValueIterator(const ValueIterator& other) = default;
+#endif
 
 ValueIterator& ValueIterator::operator=(const SelfType& other) {
   copy(other);

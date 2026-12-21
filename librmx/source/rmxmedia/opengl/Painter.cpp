@@ -176,12 +176,24 @@ namespace rmx
 	OpenGLFontOutput& Painter::getOpenGLFontOutput(Font& font)
 	{
 		// Get or create OpenGLFontOutput instance
+#if !defined(RMX_PLATFORM_PS3)
 		OpenGLFontOutput* fontOutput = mapFind(mFontOutputMap, &font);
 		if (nullptr != fontOutput)
 			return *fontOutput;
+#else
+		std::shared_ptr<OpenGLFontOutput>* fontOutputPtr = mapFind(mFontOutputMap, &font);
+		if (nullptr != fontOutputPtr)
+			return **fontOutputPtr;
+#endif
 
+#if !defined(RMX_PLATFORM_PS3)
 		const auto pair = mFontOutputMap.emplace(&font, font);
 		return pair.first->second;
+#else
+		std::shared_ptr<OpenGLFontOutput> fontOutput(new OpenGLFontOutput(font));
+		const auto pair = mFontOutputMap.insert(std::make_pair(&font, fontOutput));
+		return *pair.first->second;
+#endif
 	}
 
 	void Painter::resetScissor()

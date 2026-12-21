@@ -20,6 +20,7 @@
 #endif
 
 
+#if !defined(RMX_PLATFORM_PS3)
 #define CHECK_ERROR_NOLINE(expression, errorMessage) \
 { \
 	if (!(expression)) \
@@ -49,6 +50,51 @@
 	stream << errorMessage; \
 	throw CompilerException(stream.str(), errorCode, data1, data2); \
 }
+#else
+
+namespace lemon
+{
+	void setCompilerAbortInfo(const std::string& message, uint32 lineNumber, int errorCode);
+	void abortCompilation();
+}
+
+#define CHECK_ERROR_NOLINE(expression, errorMessage) \
+{ \
+if (!(expression)) \
+{ \
+{ \
+	std::ostringstream stream; \
+	stream << errorMessage; \
+	lemon::setCompilerAbortInfo(stream.str(), 0, 0); \
+} \
+	lemon::abortCompilation(); \
+} \
+}
+
+#define CHECK_ERROR(expression, errorMessage, lineNumber) \
+{ \
+if (!(expression)) \
+{ \
+{ \
+	std::ostringstream stream; \
+	stream << errorMessage; \
+	lemon::setCompilerAbortInfo(stream.str(), lineNumber, 0); \
+} \
+	lemon::abortCompilation(); \
+} \
+}
+
+#define REPORT_ERROR_CODE(errorCode, data1, data2, errorMessage) \
+{ \
+{ \
+	std::ostringstream stream; \
+	stream << errorMessage; \
+	lemon::setCompilerAbortInfo(stream.str(), 0, (int)(errorCode)); \
+} \
+	lemon::abortCompilation(); \
+}
+
+#endif
 
 #define ADD_WARNING(warningType, warningMessage, lineNumber) \
 { \

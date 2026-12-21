@@ -53,6 +53,11 @@ public:
 
 	static void showMessageBox(const std::string& caption, const std::string& text);
 	static DialogResult showDialogBox(rmx::ErrorSeverity severity, DialogButtons dialogButtons, const std::string& caption, const std::string& text);
+
+	// Non-blocking progress dialog (PS3: cellMsgDialog with a progress bar; other platforms: does nothing)
+	static void progressDialogOpen(const std::string& text, bool withProgressBar = true, bool transparentBackground = false);
+	static void progressDialogUpdate(const std::string& text, int percent);	// percent: absolute, 0..100
+	static void progressDialogClose();
 	static std::wstring openFileSelectionDialog(const std::wstring& title, const std::wstring& defaultFilename, const wchar_t* filter);
 
 	static void openFileExternal(const std::wstring& path);

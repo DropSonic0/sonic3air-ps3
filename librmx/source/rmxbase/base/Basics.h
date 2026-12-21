@@ -23,7 +23,7 @@ FORCE_INLINE static uint16 swapBytes16(uint16 value)
 {
 #ifdef _MSC_VER
 	return _byteswap_ushort(value);
-#elif defined(__GNUC__) || defined(__clang__)
+#elif (defined(__GNUC__) || defined(__clang__)) && !defined(RMX_PLATFORM_PS3)
 	return __builtin_bswap16(value);
 #else
 	return (value << 8) | (value >> 8);
@@ -34,7 +34,7 @@ FORCE_INLINE static uint32 swapBytes32(uint32 value)
 {
 #ifdef _MSC_VER
 	return _byteswap_ulong(value);
-#elif defined(__GNUC__) || defined(__clang__)
+#elif (defined(__GNUC__) || defined(__clang__)) && !defined(RMX_PLATFORM_PS3)
 	return __builtin_bswap32(value);
 #else
 	return (value << 24) | ((value & 0x0000ff00) << 8) | ((value & 0x00ff0000) >> 8) | (value >> 24);
@@ -45,7 +45,7 @@ FORCE_INLINE static uint64 swapBytes64(uint64 value)
 {
 #ifdef _MSC_VER
 	return _byteswap_uint64(value);
-#elif defined(__GNUC__) || defined(__clang__)
+#elif (defined(__GNUC__) || defined(__clang__)) && !defined(RMX_PLATFORM_PS3)
 	return __builtin_bswap64(value);
 #else
 	value = ((value >> 8) & 0x00ff00ff00ff00ffULL) | ((value << 8) & 0xff00ff00ff00ff00ULL);
@@ -64,6 +64,10 @@ namespace rmx
 	template<> uint32 swapBytes(uint32 value);
 	template<> int64  swapBytes(int64 value);
 	template<> uint64 swapBytes(uint64 value);
+#if defined(RMX_PLATFORM_PS3)
+	template<> float  swapBytes(float value);
+	template<> double swapBytes(double value);
+#endif
 }
 
 
@@ -85,7 +89,11 @@ inline float wrapToInterval(float value, float a, float b)
 	const float length = b - a;
 	assert(length > 0.0f);
 	const float normalized = (value - a) / length;
+#if defined(RMX_PLATFORM_PS3)
+	return a + (normalized - std::floor(normalized)) * length;
+#else
 	return a + (normalized - floor(normalized)) * length;
+#endif
 }
 
 // Range check
@@ -94,14 +102,29 @@ FORCE_INLINE bool inside(float value, float vmin, float vmax)		{ return (value >
 FORCE_INLINE bool inside(double value, double vmin, double vmax)	{ return (value >= vmin && value <= vmax); }
 
 // Round to integer
+#if defined(RMX_PLATFORM_PS3)
+FORCE_INLINE int roundToInt(float value)		{ return (int)std::floor(value + 0.5f); }
+FORCE_INLINE int roundToInt(double value)		{ return (int)std::floor(value + 0.5); }
+FORCE_INLINE float roundToFloat(float value)	{ return std::floor(value + 0.5f); }
+FORCE_INLINE double roundToDouble(double value)	{ return std::floor(value + 0.5); }
+#else
 FORCE_INLINE int roundToInt(float value)		{ return (int)floor(value + 0.5f); }
 FORCE_INLINE int roundToInt(double value)		{ return (int)floor(value + 0.5); }
 FORCE_INLINE float roundToFloat(float value)	{ return floor(value + 0.5f); }
 FORCE_INLINE double roundToDouble(double value)	{ return floor(value + 0.5); }
+#endif
 
 // Round for integer, identity for floats
 template<typename T> static T roundForInt(float value)  { return (T)value; }
 
+#if defined(RMX_PLATFORM_PS3)
+template<> inline signed char roundForInt(float value)		{ return (signed char)std::floor(value + 0.5f); }
+template<> inline unsigned char roundForInt(float value)	{ return (unsigned char)std::floor(value + 0.5f); }
+template<> inline signed short roundForInt(float value)		{ return (signed short)std::floor(value + 0.5f); }
+template<> inline unsigned short roundForInt(float value)	{ return (unsigned short)std::floor(value + 0.5f); }
+template<> inline signed int roundForInt(float value)		{ return (signed int)std::floor(value + 0.5f); }
+template<> inline unsigned int roundForInt(float value)		{ return (unsigned int)std::floor(value + 0.5f); }
+#endif
 
 namespace rmx
 {

@@ -10,19 +10,35 @@
 
 #ifdef RMX_WITH_OPENGL_SUPPORT
 
+#if defined(RMX_PLATFORM_PS3)
+#define RMX_SHADER_PS3_CG
+#endif
+
 
 /* ----- Shader -------------------------------------------------------------------------------------------------- */
 
+#ifdef RMX_SHADER_PS3_CG
+#include "Shader_PS3.inl"
+#endif
+
+#if defined(RMX_PLATFORM_PS3)
+Shader::ShaderSourcePostProcessCallbackFn Shader::mShaderSourcePostProcessCallback = nullptr;
+Shader::ShaderApplyBlendModeCallbackFn Shader::mShaderApplyBlendModeCallback = nullptr;
+#endif
+
+#ifndef RMX_SHADER_PS3_CG
 void Shader::unbindShader()
 {
 	glUseProgram(0);
 	glActiveTexture(GL_TEXTURE0);
 }
+#endif
 
 Shader::Shader()
 {
 }
 
+#ifndef RMX_SHADER_PS3_CG
 Shader::~Shader()
 {
 	if (mProgram != 0)
@@ -146,12 +162,14 @@ void Shader::setTexture(GLuint loc, GLuint handle, GLenum target)
 	glUniform1i(loc, number);
 	++mTextureCount;
 }
+#endif
 
 void Shader::setTexture(GLuint loc, const Texture& texture)
 {
 	setTexture(loc, texture.getHandle(), texture.getType());
 }
 
+#ifndef RMX_SHADER_PS3_CG
 void Shader::bind()
 {
 	if (mBlendMode != BlendMode::UNDEFINED)
@@ -176,6 +194,7 @@ void Shader::bind()
 	glUseProgram(mProgram);
 	resetTextureCount();
 }
+#endif
 
 void Shader::unbind()
 {
@@ -201,6 +220,7 @@ bool Shader::load(const std::vector<uint8>& content, const String& techname, con
 	return effect.getShader(*this, techname, additionalDefines);
 }
 
+#ifndef RMX_SHADER_PS3_CG
 bool Shader::compileShader(GLenum shaderType, GLuint& shaderHandle, const String& source)
 {
 	int len = source.length();
@@ -269,6 +289,7 @@ bool Shader::linkProgram(const std::map<int, String>* vertexAttribMap)
 	mCompileLog << "\n";
 	return false;
 }
+#endif
 
 
 

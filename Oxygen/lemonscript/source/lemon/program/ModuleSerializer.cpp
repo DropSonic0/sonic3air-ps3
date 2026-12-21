@@ -18,7 +18,11 @@ namespace lemon
 {
 	namespace
 	{
+#if !defined(RMX_PLATFORM_PS3)
 		static const SourceFileInfo EMPTY_SOURCE_FILE_INFO;
+#else
+		static const SourceFileInfo EMPTY_SOURCE_FILE_INFO = SourceFileInfo();
+#endif
 
 		static const BaseType DEFAULT_OPCODE_BASETYPES[(size_t)Opcode::Type::_NUM_TYPES] =
 		{
@@ -111,7 +115,11 @@ namespace lemon
 		//  - 0x15 = Script feature level of module
 		//  - 0x16 = Data type differentiation between arrays and custom types
 
+#if !defined(RMX_PLATFORM_PS3)
 		static_assert((size_t)Opcode::Type::_NUM_TYPES == 37);	// Otherwise DEFAULT_OPCODE_BASETYPES needs to get updated
+#else
+		static_assert((size_t)Opcode::Type::_NUM_TYPES == 37, "DEFAULT_OPCODE_BASETYPES needs to get updated");
+#endif
 
 		// Signature and version number
 		const uint32 SIGNATURE = *(uint32*)"LMD|";	// "Lemonscript Module"
@@ -221,7 +229,9 @@ namespace lemon
 			if (serializer.isReading())
 			{
 				const size_t count = (size_t)serializer.read<uint16>();
+#if !defined(RMX_PLATFORM_PS3)
 				module.mCallableFunctions.reserve(count);
+#endif
 				for (size_t i = 0; i < count; ++i)
 				{
 					const uint32 address = serializer.read<uint32>();
@@ -232,11 +242,19 @@ namespace lemon
 			else
 			{
 				serializer.writeAs<uint16>(module.mCallableFunctions.size());
+#if !defined(RMX_PLATFORM_PS3)
 				for (const auto& [address, nameHash] : module.mCallableFunctions)
 				{
 					serializer.write(address);
 					serializer.write(nameHash);
 				}
+#else
+				for (const auto& pair : module.mCallableFunctions)
+				{
+					serializer.write(pair.first);
+					serializer.write(pair.second);
+				}
+#endif
 			}
 		}
 
@@ -610,7 +628,11 @@ namespace lemon
 						count = (size_t)serializer.read<uint32>();
 						for (size_t k = 0; k < count; ++k)
 						{
+#if !defined(RMX_PLATFORM_PS3)
 							scriptFunc.mPragmas.emplace_back(serializer.read<std::string>());
+#else
+							scriptFunc.mPragmas.push_back(serializer.read<std::string>());
+#endif
 						}
 					}
 				}
@@ -674,7 +696,11 @@ namespace lemon
 					serializer.writeAs<uint32>(scriptFunc.mOpcodes.size());
 					for (const Opcode& opcode : scriptFunc.mOpcodes)
 					{
+#if !defined(RMX_PLATFORM_PS3)
 						static_assert((size_t)Opcode::Type::_NUM_TYPES <= 64);
+#else
+						static_assert((size_t)Opcode::Type::_NUM_TYPES <= 64, "Opcode type count must be <= 64");
+#endif
 
 						const uint8 parameterBits = (opcode.mParameter == 0)  ? 0 :
 							(opcode.mParameter == 1)  ? 1 :

@@ -33,6 +33,9 @@ protected:
 
 private:
 	void updateStreaming(float targetTime);
+#if defined(RMX_PLATFORM_PS3)
+	void openInWorker();
+#endif
 
 private:
 	std::wstring mFilename;
@@ -47,4 +50,12 @@ private:
 
 	SDL_mutex* mMutex = nullptr;
 	float mPrecacheTime = 0.0f;
+
+#if defined(RMX_PLATFORM_PS3)
+	bool mLoadFailed = false;
+	bool mLazyOpen = false;
+	volatile bool mOpenPending = false;
+	bool mPendingStart = false;
+	float mPendingSeekTime = -1.0f;
+#endif
 };

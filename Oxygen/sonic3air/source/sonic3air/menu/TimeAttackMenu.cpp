@@ -226,7 +226,11 @@ void TimeAttackMenu::update(float timeElapsed)
 			mBestTimes.reserve(timeAttackTable->mEntries.size());
 			for (auto& entry : timeAttackTable->mEntries)
 			{
+#if !defined(RMX_PLATFORM_PS3)
 				mBestTimes.emplace_back(TimeAttackData::getTimeString(entry.mTime, 1));
+#else
+				mBestTimes.push_back(TimeAttackData::getTimeString(entry.mTime, 1));
+#endif
 			}
 		}
 	}

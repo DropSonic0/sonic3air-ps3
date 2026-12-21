@@ -11,7 +11,9 @@
 #include <rmxbase.h>
 
 
-namespace lemon::detail
+namespace lemon
+{
+	namespace detail
 {
 	class FastStringStream
 	{
@@ -124,4 +126,5 @@ namespace lemon::detail
 		char mBuffer[0x100] = { 0 };
 		int mLength = 0;
 	};
+}
 }

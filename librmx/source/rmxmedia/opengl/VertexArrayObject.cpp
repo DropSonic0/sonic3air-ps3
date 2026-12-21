@@ -11,15 +11,29 @@
 #ifdef RMX_WITH_OPENGL_SUPPORT
 
 // OpenGL ES 2 does not support actual vertex array objects - but despite its name, the VertexArrayObject class will still without them (though a bit less efficient in that case)
-#if !defined(RMX_USE_GLES2)
+#if !defined(RMX_USE_GLES2) && !defined(RMX_OPENGL_PS3_CG)
 	#define RMX_OPENGL_SUPPORT_VAO
+#endif
+
+#ifdef RMX_OPENGL_PS3_CG
+	#include <Cg/cg.h>
+	#include <Cg/cgGL.h>
+	CGparameter Shader_getBoundVertexAttribute(const char* name);
 #endif
 
 namespace opengl
 {
 
+#ifdef RMX_OPENGL_PS3_CG
+	VertexArrayObject* VertexArrayObject::sCurrent = nullptr;
+#endif
+
 	VertexArrayObject::~VertexArrayObject()
 	{
+	#ifdef RMX_OPENGL_PS3_CG
+		if (sCurrent == this)
+			sCurrent = nullptr;
+	#else
 	#ifdef RMX_OPENGL_SUPPORT_VAO
 		if (mVertexArrayObjectHandle != 0)
 			glDeleteVertexArrays(1, &mVertexArrayObjectHandle);
@@ -27,10 +41,16 @@ namespace opengl
 
 		if (mVertexBufferObjectHandle != 0)
 			glDeleteBuffers(1, &mVertexBufferObjectHandle);
+	#endif
 	}
 
 	void VertexArrayObject::setup(Format format)
 	{
+	#ifdef RMX_OPENGL_PS3_CG
+		mVertexBufferObjectHandle = 1;
+		mCurrentFormat = format;
+		applyCurrentFormat();
+	#else
 		const bool needsInitialization = (mVertexBufferObjectHandle == 0);
 	#ifdef RMX_OPENGL_SUPPORT_VAO
 		if (needsInitialization)
@@ -54,6 +74,7 @@ namespace opengl
 
 		mCurrentFormat = format;
 		applyCurrentFormat();
+	#endif
 	}
 
 	void VertexArrayObject::updateVertexData(const float* vertexData, size_t numVertices)
@@ -64,17 +85,24 @@ namespace opengl
 			return;
 		}
 
+	#ifdef RMX_OPENGL_PS3_CG
+		mClientData.assign(vertexData, vertexData + mFloatsPerVertex * numVertices);
+		mNumBufferedVertices = numVertices;
+	#else
 	#ifdef RMX_OPENGL_SUPPORT_VAO
 		glBindVertexArray(mVertexArrayObjectHandle);
 	#endif
 		glBindBuffer(GL_ARRAY_BUFFER, mVertexBufferObjectHandle);
 		glBufferData(GL_ARRAY_BUFFER, (GLsizeiptr)(mFloatsPerVertex * numVertices * sizeof(GLfloat)), vertexData, GL_STATIC_DRAW);
 		mNumBufferedVertices = numVertices;
+	#endif
 	}
 
 	void VertexArrayObject::bind()
 	{
-	#ifdef RMX_OPENGL_SUPPORT_VAO
+	#ifdef RMX_OPENGL_PS3_CG
+		sCurrent = this;
+	#elif defined(RMX_OPENGL_SUPPORT_VAO)
 		// Bind the VAO, which will implicitly bind the VBO
 		if (mVertexArrayObjectHandle != 0)
 		{
@@ -92,7 +120,9 @@ namespace opengl
 
 	void VertexArrayObject::unbind() const
 	{
-	#ifdef RMX_OPENGL_SUPPORT_VAO
+	#ifdef RMX_OPENGL_PS3_CG
+		sCurrent = nullptr;
+	#elif defined(RMX_OPENGL_SUPPORT_VAO)
 		glBindVertexArray(0);
 	#else
 		glBindBuffer(GL_ARRAY_BUFFER, 0);
@@ -110,6 +140,20 @@ namespace opengl
 
 	void VertexArrayObject::applyCurrentFormat()
 	{
+	#ifdef RMX_OPENGL_PS3_CG
+		switch (mCurrentFormat)
+		{
+			case Format::P2:		mNumVertexAttributes = 1;  mFloatsPerVertex = 2;  break;
+			case Format::P2_C3:		mNumVertexAttributes = 2;  mFloatsPerVertex = 5;  break;
+			case Format::P2_C4:		mNumVertexAttributes = 2;  mFloatsPerVertex = 6;  break;
+			case Format::P2_T2:		mNumVertexAttributes = 2;  mFloatsPerVertex = 4;  break;
+			case Format::P3_C3:		mNumVertexAttributes = 2;  mFloatsPerVertex = 6;  break;
+			case Format::P3_N3_C3:	mNumVertexAttributes = 3;  mFloatsPerVertex = 9;  break;
+			default:
+				RMX_ERROR("Unrecognized or invalid format", );
+				break;
+		}
+	#else
 		switch (mCurrentFormat)
 		{
 			case Format::P2:
@@ -179,8 +223,98 @@ namespace opengl
 		{
 			glDisableVertexAttribArray((GLuint)i);
 		}
+	#endif
 	}
 
 }
+
+
+#ifdef RMX_OPENGL_PS3_CG
+
+#undef glDrawArrays
+
+namespace
+{
+	struct Ps3Attribute
+	{
+		const char* mName;
+		int mSize;
+		int mOffset;
+	};
+
+	inline void setPs3Attribute(Ps3Attribute& attribute, const char* name, int size, int offset)
+	{
+		attribute.mName = name;
+		attribute.mSize = size;
+		attribute.mOffset = offset;
+	}
+}
+
+void ps3DrawArrays(GLenum mode, GLint first, GLsizei count)
+{
+	using opengl::VertexArrayObject;
+
+	CGparameter enabled[4];
+	int numEnabled = 0;
+
+	VertexArrayObject* vao = VertexArrayObject::sCurrent;
+	if (nullptr != vao && !vao->mClientData.empty())
+	{
+		Ps3Attribute attributes[3];
+		int numAttributes = 0;
+
+		switch (vao->mCurrentFormat)
+		{
+			case VertexArrayObject::Format::P2:
+				setPs3Attribute(attributes[numAttributes++], "position", 2, 0);
+				break;
+			case VertexArrayObject::Format::P2_C3:
+				setPs3Attribute(attributes[numAttributes++], "position", 2, 0);
+				setPs3Attribute(attributes[numAttributes++], "color", 3, 2);
+				break;
+			case VertexArrayObject::Format::P2_C4:
+				setPs3Attribute(attributes[numAttributes++], "position", 2, 0);
+				setPs3Attribute(attributes[numAttributes++], "color", 4, 2);
+				break;
+			case VertexArrayObject::Format::P2_T2:
+				setPs3Attribute(attributes[numAttributes++], "position", 2, 0);
+				setPs3Attribute(attributes[numAttributes++], "texcoords0", 2, 2);
+				break;
+			case VertexArrayObject::Format::P3_C3:
+				setPs3Attribute(attributes[numAttributes++], "position", 3, 0);
+				setPs3Attribute(attributes[numAttributes++], "color", 3, 3);
+				break;
+			case VertexArrayObject::Format::P3_N3_C3:
+				setPs3Attribute(attributes[numAttributes++], "position", 3, 0);
+				setPs3Attribute(attributes[numAttributes++], "normal", 3, 3);
+				setPs3Attribute(attributes[numAttributes++], "color", 3, 6);
+				break;
+			default:
+				break;
+		}
+
+		const float* base = &vao->mClientData[0];
+		const GLsizei stride = (GLsizei)(vao->mFloatsPerVertex * sizeof(float));
+		for (int k = 0; k < numAttributes; ++k)
+		{
+			const CGparameter p = Shader_getBoundVertexAttribute(attributes[k].mName);
+			if (p != 0)
+			{
+				cgGLSetParameterPointer(p, attributes[k].mSize, GL_FLOAT, stride, base + attributes[k].mOffset);
+				cgGLEnableClientState(p);
+				enabled[numEnabled++] = p;
+			}
+		}
+	}
+
+	glDrawArrays(mode, first, count);
+
+	for (int k = 0; k < numEnabled; ++k)
+	{
+		cgGLDisableClientState(enabled[k]);
+	}
+}
+
+#endif
 
 #endif

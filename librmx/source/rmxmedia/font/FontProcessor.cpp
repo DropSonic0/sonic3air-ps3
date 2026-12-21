@@ -39,9 +39,26 @@ void ShadowFontProcessor::process(FontProcessingData& data)
 	bmp.insertBlend(insetX + offsX, insetY + offsY, data.mBitmap);
 	if (mShadowBlur > 0.0f)
 	{
+#if !defined(RMX_PLATFORM_PS3)
 		bmp.gaussianBlur(bmp, mShadowBlur);
+#endif
 	}
 
+#if defined(RMX_PLATFORM_PS3)
+	const uint32 shadowRGB = mShadowColor.getARGB32() & 0x00ffffff;
+	if (mShadowColor.a < 1.0f)
+	{
+		uint32* data = bmp.getData();
+		for (int i = 0; i < bmp.getPixelCount(); ++i)
+		{
+			data[i] = shadowRGB + (roundToInt((float)(data[i] >> 24) * mShadowColor.a) << 24);
+		}
+	}
+	else
+	{
+		bmp.clearRGB(shadowRGB);
+	}
+#else
 	const uint32 shadowRGB = mShadowColor.getABGR32() & 0xffffff;
 	if (mShadowColor.a < 1.0f)
 	{
@@ -55,6 +72,7 @@ void ShadowFontProcessor::process(FontProcessingData& data)
 	{
 		bmp.clearRGB(shadowRGB);
 	}
+#endif
 	bmp.insertBlend(insetX, insetY, data.mBitmap);
 	data.mBitmap = bmp;
 }
@@ -86,6 +104,45 @@ void OutlineFontProcessor::process(FontProcessingData& data)
 	bitmap.create(newWidth, newHeight, 0);
 
 #if 1
+#if defined(RMX_PLATFORM_PS3)
+	const uint32 outlineColorRGB = mOutlineColor.getARGB32() & 0x00ffffff;
+	const uint32 outlineColorAlpha = mOutlineColor.getARGB32() >> 24;
+
+	for (int y = 0; y < bitmap.getHeight(); ++y)
+	{
+		for (int x = 0; x < bitmap.getWidth(); ++x)
+		{
+			uint8 highestAlpha = 0;
+			for (int dy = -mRange; dy <= mRange; ++dy)
+			{
+				int rangeX = mRange;
+				if (!mRectangularOutline)
+				{
+					rangeX -= abs(dy);
+				}
+
+				const int originalY = y + dy - insetY;
+				if (originalY >= 0 && originalY < data.mBitmap.getHeight())
+				{
+					for (int dx = -rangeX; dx <= rangeX; ++dx)
+					{
+						const int originalX = x + dx - insetX;
+						if (originalX >= 0 && originalX < data.mBitmap.getWidth())
+						{
+							const uint32 color = data.mBitmap.getPixel(originalX, originalY);
+							const uint8 alpha = (color >> 24);
+							highestAlpha = std::max(alpha, highestAlpha);
+						}
+					}
+				}
+			}
+
+			highestAlpha = highestAlpha * outlineColorAlpha / 255;
+			const uint32 outColor = outlineColorRGB + (highestAlpha << 24);
+			bitmap.setPixel(x, y, outColor);
+		}
+	}
+#else
 	const uint32 outlineColorBGR = mOutlineColor.getABGR32() & 0x00ffffff;
 	const uint32 outlineColorAlpha = mOutlineColor.getABGR32() >> 24;
 
@@ -123,6 +180,7 @@ void OutlineFontProcessor::process(FontProcessingData& data)
 			bitmap.setPixel(x, y, outColor);
 		}
 	}
+#endif
 #else
 	// Old simpler implementation, which mostly ignores alpha values
 	const uint32 outlineColorABGR = mOutlineColor.getABGR32();
@@ -162,6 +220,15 @@ void GradientFontProcessor::process(FontProcessingData& data)
 		const float shadingFactor = interpolate(0.65f, 1.0f, saturate((float)y / (float)data.mBitmap.getHeight() * 2.0f));
 		for (int x = 0; x < data.mBitmap.getWidth(); ++x)
 		{
+#if defined(RMX_PLATFORM_PS3)
+			float colorR = (float)((*pixelPtr >> 16) & 0xff);
+			float colorG = (float)((*pixelPtr >> 8) & 0xff);
+			float colorB = (float)((*pixelPtr) & 0xff);
+			colorR *= shadingFactor;
+			colorG *= shadingFactor;
+			colorB *= shadingFactor;
+			*pixelPtr = (*pixelPtr & 0xff000000) | ((uint32)(colorR + 0.5f) << 16) | ((uint32)(colorG + 0.5f) << 8) | (uint32)(colorB + 0.5f);
+#else
 			float colorR = (float)((*pixelPtr) & 0xff);
 			float colorG = (float)((*pixelPtr >> 8) & 0xff);
 			float colorB = (float)((*pixelPtr >> 16) & 0xff);
@@ -169,6 +236,7 @@ void GradientFontProcessor::process(FontProcessingData& data)
 			colorG *= shadingFactor;
 			colorB *= shadingFactor;
 			*pixelPtr = (uint32)(colorR + 0.5f) | ((uint32)(colorG + 0.5f) << 8) | ((uint32)(colorB + 0.5f) << 16) | (*pixelPtr & 0xff000000);
+#endif
 			++pixelPtr;
 		}
 	}

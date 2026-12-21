@@ -33,7 +33,9 @@ void ModsStartPage::initialize()
 	mMenuEntries.addEntry("Open mods " PLATFORM_DIRECTORY_STRING, (uint32)Option::OPEN_MODS_FOLDER);
 #endif
 
+#if !defined(RMX_PLATFORM_PS3)
 	mMenuEntries.addEntry("Open Manual in web browser", (uint32)Option::OPEN_MANUAL);
+#endif
 	mMenuEntries.addEntry("Back", (uint32)Option::GO_BACK);
 }
 
@@ -99,6 +101,7 @@ void ModsStartPage::render(Drawer& drawer, float visibility)
 	drawer.printText(global::mSonicFontB, rect, "No mods installed!", 1, Color(0.6f, 0.8f, 1.0f, visibility));
 	rect.y += 22;
 
+#if !defined(RMX_PLATFORM_PS3)
 	Color color(0.8f, 0.9f, 1.0f, visibility);
 	drawer.printText(global::mOxyfontSmall, rect, "Have a look at the game manual PDF for instructions", 1, color);
 	rect.y += 14;
@@ -109,6 +112,18 @@ void ModsStartPage::render(Drawer& drawer, float visibility)
 	drawer.printText(global::mOxyfontSmall, rect, "to make it scan for new mods.", 1, color);
 	rect.y += 32;
 	rect.x += 16;
+#else
+	Color color(0.8f, 0.9f, 1.0f, visibility);
+	drawer.printText(global::mOxyfontSmall, rect, "Return to the main menu", 1, color);
+	rect.y += 14;
+	drawer.printText(global::mOxyfontSmall, rect, "go to OPTIONS", 1, color);
+	rect.y += 18;
+	drawer.printText(global::mOxyfontSmall, rect, "In SYSTEM, scroll down to DATA MANAGEMENT.", 1, color);
+	rect.y += 14;
+	drawer.printText(global::mOxyfontSmall, rect, "Go to Open File Browser to install your mods.", 1, color);
+	rect.y += 32;
+	rect.x += 16;
+#endif
 
 	for (size_t index = 0; index < mMenuEntries.size(); ++index)
 	{

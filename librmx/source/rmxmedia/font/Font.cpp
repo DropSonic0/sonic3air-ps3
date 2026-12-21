@@ -100,7 +100,11 @@ void Font::clearFontProcessors()
 
 void Font::addFontProcessor(const std::shared_ptr<FontProcessor>& processor)
 {
+#if !defined(RMX_PLATFORM_PS3)
 	mKey.mProcessors.emplace_back(processor);
+#else
+	mKey.mProcessors.push_back(processor);
+#endif
 	mCharacterMap.clear();
 	++mChangeCounter;
 }
@@ -198,7 +202,11 @@ void Font::wordWrapText(std::vector<std::wstring>& output, int maxLineWidth, con
 
 		void pushAsLineInto(std::vector<std::wstring>& output)
 		{
+#if !defined(RMX_PLATFORM_PS3)
 			output.emplace_back();
+#else
+			output.push_back(std::wstring());
+#endif
 			mText.swap(output.back());
 			clear();
 		}

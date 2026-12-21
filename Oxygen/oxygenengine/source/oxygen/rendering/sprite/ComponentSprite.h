@@ -19,8 +19,22 @@ public:
 	inline const Bitmap& getBitmap() const  { return mBitmap; }
 	inline Bitmap& accessBitmap()  { return mBitmap; }
 
+#if defined(RMX_PLATFORM_PS3)
+	inline Vec2i getSize() const override  { return mBitmap.isEmpty() ? mReleasedSize : mBitmap.getSize(); }
+
+	inline void releasePixelData()  { if (!mBitmap.isEmpty()) mReleasedSize = mBitmap.getSize(); Bitmap().swap(mBitmap); }
+	inline bool hasReleasedPixelData() const  { return mBitmap.isEmpty() && mReleasedSize.x > 0; }
+
+	inline int getRepeatCountX() const  { return mRepeatCountX; }
+	inline void setRepeatCountX(int count)  { mRepeatCountX = count; }
+#else
 	inline Vec2i getSize() const override  { return mBitmap.getSize(); }
+#endif
 
 private:
 	Bitmap mBitmap;
+#if defined(RMX_PLATFORM_PS3)
+	int mRepeatCountX = 1;
+	Vec2i mReleasedSize;
+#endif
 };

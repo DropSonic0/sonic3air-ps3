@@ -19,10 +19,17 @@ Color PaletteManager::unpackColor(uint16 packedColor)
 	// Note that extended packed colors can be matched to the original packed colors when not using the lowermost 2 bits of each channel
 	//  -> That also means when using these bits as well, they can even go higher than pure white at 0xff, but they will get clamped at that point
 
+#if defined(RMX_PLATFORM_PS3)
+	uint32 color = 0xff000000;
+	uint8& r = ((uint8*)&color)[1];
+	uint8& g = ((uint8*)&color)[2];
+	uint8& b = ((uint8*)&color)[3];
+#else
 	uint32 color = 0xff000000;
 	uint8& r = ((uint8*)&color)[0];
 	uint8& g = ((uint8*)&color)[1];
 	uint8& b = ((uint8*)&color)[2];
+#endif
 	if (packedColor & 0x8000)
 	{
 		r = (uint8)std::min(((packedColor) & 0x1f) * 0x09, 0xff);
@@ -65,6 +72,11 @@ const Palette& PaletteManager::getMainPalette(int paletteIndex) const
 void PaletteManager::writePaletteEntry(int paletteIndex, uint16 colorIndex, uint32 color)
 {
 	RMX_CHECK(colorIndex < MAIN_PALETTE_SIZE, "Invalid color index " << colorIndex, return);
+
+#if defined(RMX_PLATFORM_PS3)
+	color = (color & 0xff00ff00) | ((color & 0x000000ff) << 16) | ((color >> 16) & 0x000000ff);
+#endif
+
 	if (paletteIndex == 0)
 	{
 		mMainPalette[0].setPaletteEntry(colorIndex, color);
@@ -98,6 +110,22 @@ void PaletteManager::writePaletteEntryPacked(int paletteIndex, uint16 colorIndex
 
 	unsigned int color = (colorIndex & 0x0f) ? 0xff000000 : 0;
 	unsigned int packed = (unsigned int)packedColor;
+#if defined(RMX_PLATFORM_PS3)
+	if (packed & 0x8000)
+	{
+		static const unsigned int CONV[0x20] = { 0, 9, 18, 27, 36, 45, 54, 63, 72, 81, 90, 99, 108, 117, 126, 135, 144, 153, 162, 171, 180, 189, 198, 207, 216, 225, 234, 243, 252, 255, 255, 255 };
+		color = color | (CONV[((packed) >> 10) & 0x1f])
+			| (CONV[((packed) >> 5) & 0x1f] << 8)
+			| (CONV[((packed)) & 0x1f] << 16);
+	}
+	else
+	{
+		static const unsigned int CONV[8] = { 0, 36, 72, 108, 144, 180, 216, 252 };
+		color = color | (CONV[(packed >> 9) & 0x07])
+			| (CONV[(packed >> 5) & 0x07] << 8)
+			| (CONV[(packed >> 1) & 0x07] << 16);
+	}
+#else
 	if (packed & 0x8000)
 	{
 		static const unsigned int CONV[0x20] = { 0, 9, 18, 27, 36, 45, 54, 63, 72, 81, 90, 99, 108, 117, 126, 135, 144, 153, 162, 171, 180, 189, 198, 207, 216, 225, 234, 243, 252, 255, 255, 255 };
@@ -112,6 +140,7 @@ void PaletteManager::writePaletteEntryPacked(int paletteIndex, uint16 colorIndex
 					  | (CONV[(packed >> 5) & 0x07] << 8)
 					  | (CONV[(packed >> 9) & 0x07] << 16);
 	}
+#endif
 
 	if (paletteIndex == 0)
 	{

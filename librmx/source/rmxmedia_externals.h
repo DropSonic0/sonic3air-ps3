@@ -35,6 +35,9 @@
 		#include <SDL/SDL.h>
 	#endif
 
+#elif defined(RMX_PLATFORM_PS3)
+	#include "rmxmedia_sdl-ps3.h"
+
 #elif defined(PLATFORM_LINUX)
 	#include <SDL2/SDL.h>
 
@@ -88,6 +91,8 @@
 #elif defined(PLATFORM_VITA)
 	#include <vitaGL.h>
 	#define RMX_USE_GLES2
+
+#elif defined(RMX_PLATFORM_PS3)
 
 #else
 	#error Unsupported platform

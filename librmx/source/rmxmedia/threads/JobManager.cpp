@@ -57,13 +57,18 @@ namespace rmx
 			}
 		}
 
+#if !defined(RMX_PLATFORM_PS3)
 		// Job is ready to be processed
 		job.mJobState = JobBase::JobState::WAITING;
+#endif
 
 		// Wake up a thread
 		if (!mThreads.empty())
 		{
 			SDL_LockMutex(mConditionLock);
+#if defined(RMX_PLATFORM_PS3)
+			job.mJobState = JobBase::JobState::WAITING;
+#endif
 			mJobs.push_back(&job);
 			SDL_CondSignal(mConditionVariable);
 			SDL_UnlockMutex(mConditionLock);
@@ -71,6 +76,9 @@ namespace rmx
 		else
 		{
 			// In case there are no worker threads, execute on the calling thread
+#if defined(RMX_PLATFORM_PS3)
+			job.mJobState = JobBase::JobState::WAITING;
+#endif
 			job.executeOnCallingThread();
 		}
 	}
@@ -115,6 +123,25 @@ namespace rmx
 			}
 		}
 	}
+
+#if defined(RMX_PLATFORM_PS3)
+	void JobManager::finishJob(JobBase& job)
+	{
+		SDL_LockMutex(mConditionLock);
+		for (size_t i = 0; i < mJobs.size(); ++i)
+		{
+			if (mJobs[i] == &job)
+			{
+				mJobs[i] = mJobs.back();
+				mJobs.pop_back();
+				break;
+			}
+		}
+		job.mRegisteredAtManager = nullptr;
+		job.mJobState = JobBase::JobState::DONE;
+		SDL_UnlockMutex(mConditionLock);
+	}
+#endif
 
 	int JobManager::getFinishedCount()
 	{
@@ -319,8 +346,12 @@ namespace rmx
 				if (result)
 				{
 					// Job is done
+#if !defined(RMX_PLATFORM_PS3)
 					job->mJobState = JobBase::JobState::DONE;
 					job->mRegisteredAtManager->removeJob(*job);
+#else
+					mJobManager.finishJob(*job);
+#endif
 				}
 				else
 				{

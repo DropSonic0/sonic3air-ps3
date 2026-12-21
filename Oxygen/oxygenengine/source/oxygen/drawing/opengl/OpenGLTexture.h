@@ -16,6 +16,9 @@
 class OpenGLTexture final
 {
 public:
+#if defined(RMX_PLATFORM_PS3)
+	OpenGLTexture();
+#endif
 	~OpenGLTexture();
 
 	inline bool isValid() const		{ return mTextureHandle != 0; }
@@ -23,11 +26,19 @@ public:
 	inline Vec2i getSize() const	{ return mSize; }
 
 	void loadBitmap(const Bitmap& bitmap);
+#if defined(RMX_PLATFORM_PS3)
+	void setup(Vec2i size, GLint format, bool cpuUpdated = false);
+	static uint64_t getTotalAllocatedVRAMBytes();
+#else
 	void setup(Vec2i size, GLint format);
+#endif
 
 private:
 	GLuint mTextureHandle = 0;
 	Vec2i mSize;
+#if defined(RMX_PLATFORM_PS3)
+	size_t mAllocatedVRAMBytes = 0;
+#endif
 };
 
 #endif

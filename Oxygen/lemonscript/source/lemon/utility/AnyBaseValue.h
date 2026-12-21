@@ -10,6 +10,9 @@
 
 #include <rmxbase.h>
 
+#if defined(RMX_PLATFORM_PS3)
+#include <cstring>
+#endif
 
 namespace lemon
 {
@@ -27,7 +30,16 @@ namespace lemon
 		inline explicit AnyBaseValue(int64  value)  { mUint64 = value; }
 		inline explicit AnyBaseValue(uint64 value)  { mUint64 = value; }
 		inline explicit AnyBaseValue(bool   value)  { mUint64 = (uint64)value; }
+#if !defined(RMX_PLATFORM_PS3)
 		inline explicit AnyBaseValue(float  value)  { mFloat  = value; }
+#else
+		inline explicit AnyBaseValue(float  value)
+		{
+			uint32 bits;
+			memcpy(&bits, &value, sizeof(bits));
+			mUint64 = bits;
+		}
+#endif
 		inline explicit AnyBaseValue(double value)  { mDouble = value; }
 
 		template<typename T> T get() const		{ return T::INVALID; }
@@ -55,7 +67,17 @@ namespace lemon
 	template<> FORCE_INLINE int64  AnyBaseValue::get() const		{ return mUint64; }
 	template<> FORCE_INLINE uint64 AnyBaseValue::get() const		{ return mUint64; }
 	template<> FORCE_INLINE bool   AnyBaseValue::get() const		{ return (bool)mUint64; }
+#if !defined(RMX_PLATFORM_PS3)
 	template<> FORCE_INLINE float  AnyBaseValue::get() const		{ return mFloat; }
+#else
+	template<> FORCE_INLINE float  AnyBaseValue::get() const
+	{
+		const uint32 bits = (uint32)mUint64;
+		float result;
+		memcpy(&result, &bits, sizeof(result));
+		return result;
+	}
+#endif
 	template<> FORCE_INLINE double AnyBaseValue::get() const		{ return mDouble; }
 	template<> FORCE_INLINE AnyBaseValue AnyBaseValue::get() const  { return *this; }
 
@@ -68,7 +90,16 @@ namespace lemon
 	template<> FORCE_INLINE void AnyBaseValue::set(int64 value)			{ mUint64 = value; }
 	template<> FORCE_INLINE void AnyBaseValue::set(uint64 value)		{ mUint64 = value; }
 	template<> FORCE_INLINE void AnyBaseValue::set(bool value)			{ mUint64 = (uint64)value; }
+#if !defined(RMX_PLATFORM_PS3)
 	template<> FORCE_INLINE void AnyBaseValue::set(float value)			{ mFloat  = value; }
+#else
+	template<> FORCE_INLINE void AnyBaseValue::set(float value)
+	{
+		uint32 bits;
+		memcpy(&bits, &value, sizeof(bits));
+		mUint64 = bits;
+	}
+#endif
 	template<> FORCE_INLINE void AnyBaseValue::set(double value)		{ mDouble = value; }
 	template<> FORCE_INLINE void AnyBaseValue::set(AnyBaseValue value)  { *this = value; }
 

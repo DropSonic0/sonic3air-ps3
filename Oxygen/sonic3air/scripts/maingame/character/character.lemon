@@ -5043,6 +5043,20 @@ function void Character.CheckCollisionsWithDynamicObjects_partial()
 		debugDrawRect(D2.u16, D3.u16, D4.u16, D5.u16, 0x8000ff00)
 #endif
 
+	if (Character.findDynamicObjectCollision())
+	{
+		// Collision found
+		Character.OnCollisionWithDynamicObject()
+	}
+}
+
+
+// Goes through all dynamic objects and checks if one of them overlaps with the box in D2.u16, D3.u16, D4.u16, D5.u16
+//  -> Returns true on the first overlap found, with A1 pointing to that object
+//  -> This script body is the reference implementation; in S3AIR for PS3 it gets replaced by a native fast call
+//     (fast_findDynamicObjectCollision in EngineDelegateBase.cpp), so any change here must be mirrored there
+function bool Character.findDynamicObjectCollision()
+{
 	u16 numObjects = global.dynamic_objects.size		// Actually it's twice the number of dynamic objects
 	A4 = addressof(global.dynamic_objects.size) + 2		// Resulting address: 0xffffe382
 	while (numObjects != 0)
@@ -5138,15 +5152,17 @@ function void Character.CheckCollisionsWithDynamicObjects_partial()
 
 			if (checkBoxOverlap(D2.u16, D3.u16, D4.u16, D5.u16, px, py, sx, sy))
 			{
-				// Collision found
-				Character.OnCollisionWithDynamicObject()
-				return
+				// Collision found, with A1 pointing to the colliding object
+				return true
 			}
 		}
 
 		numObjects -= 2
 	}
+
+	return false
 }
+
 
 
 //# address-hook(0x00ffd4) end(0x010214)

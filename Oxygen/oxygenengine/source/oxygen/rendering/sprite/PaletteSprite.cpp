@@ -179,3 +179,13 @@ const PaletteBitmap& PaletteSprite::getUpscaledBitmap() const
 	}
 	return mUpscaledBitmap;
 }
+
+#if defined(RMX_PLATFORM_PS3)
+void PaletteSprite::releasePixelData()
+{
+	if (mBitmap.nonEmpty())
+		mReleasedSize = mBitmap.getSize();
+	PaletteBitmap().swap(mBitmap);
+	PaletteBitmap().swap(mUpscaledBitmap);
+}
+#endif

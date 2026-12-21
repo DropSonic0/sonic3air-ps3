@@ -39,6 +39,16 @@
 
 #include <iomanip>
 
+#if defined(RMX_PLATFORM_PS3)
+DebugNotificationInterface* LemonScriptBindings::mDebugNotificationInterface = nullptr;
+#endif
+
+#if defined(RMX_PLATFORM_PS3)
+#include <sys/time_util.h>
+#include <sys/sys_time.h>
+#include <stdio.h>
+#include <string.h>
+#endif
 
 namespace
 {
@@ -178,10 +188,12 @@ namespace
 
 		uint8* pointer = getEmulatorInterface().getMemoryPointer(startAddress, true, bytes);
 
-		value = (value << 8) + (value >> 8);
+		const uint8 b0 = (uint8)(value >> 8);    // 68k big-endian: high byte first
+		const uint8 b1 = (uint8)(value & 0xff);
 		for (uint32 i = 0; i < bytes; i += 2)
 		{
-			*(uint16*)(&pointer[i]) = value;
+			pointer[i] = b0;
+			pointer[i + 1] = b1;
 		}
 	}
 
@@ -192,17 +204,18 @@ namespace
 
 		uint8* pointer = getEmulatorInterface().getMemoryPointer(startAddress, true, bytes);
 
-		value = ((value & 0x000000ff) << 24)
-			  + ((value & 0x0000ff00) << 8)
-			  + ((value & 0x00ff0000) >> 8)
-			  + ((value & 0xff000000) >> 24);
-
+		const uint8 b0 = (uint8)(value >> 24);
+		const uint8 b1 = (uint8)(value >> 16);
+		const uint8 b2 = (uint8)(value >> 8);
+		const uint8 b3 = (uint8)(value);
 		for (uint32 i = 0; i < bytes; i += 4)
 		{
-			*(uint32*)(&pointer[i]) = value;
+			pointer[i] = b0;
+			pointer[i + 1] = b1;
+			pointer[i + 2] = b2;
+			pointer[i + 3] = b3;
 		}
 	}
-
 
 	void push(uint32 value)
 	{
@@ -289,7 +302,7 @@ namespace
 		return System_loadPersistentData_withOffset(targetAddress, 0, bytes, file, key, localFile);
 	}
 
-	void System_savePersistentData_shared(uint32 sourceAddress, uint32 bytes, lemon::StringRef file, lemon::StringRef key, bool localFile, std::optional<uint32> offset)
+	void System_savePersistentData_shared(uint32 sourceAddress, uint32 bytes, lemon::StringRef file, lemon::StringRef key, bool localFile, bool hasOffset, uint32 offset)
 	{
 		if (!key.isValid() || key.isEmpty() || !file.isValid())
 			return;
@@ -309,9 +322,9 @@ namespace
 		if (nullptr != mod)
 		{
 			const std::string filePath = mod->mUniqueID + "/" + std::string(file.getString());
-			if (offset.has_value())
+			if (hasOffset)
 			{
-				PersistentData::instance().setDataPartial(filePath, key.getString(), data, *offset);
+				PersistentData::instance().setDataPartial(filePath, key.getString(), data, offset);
 			}
 			else
 			{
@@ -320,9 +333,9 @@ namespace
 		}
 		else
 		{
-			if (offset.has_value())
+			if (hasOffset)
 			{
-				PersistentData::instance().setDataPartial(file.getString(), key.getString(), data, *offset);
+				PersistentData::instance().setDataPartial(file.getString(), key.getString(), data, offset);
 			}
 			else
 			{
@@ -333,12 +346,12 @@ namespace
 
 	void System_savePersistentData_noOffset(uint32 sourceAddress, uint32 bytes, lemon::StringRef file, lemon::StringRef key, bool localFile)
 	{
-		System_savePersistentData_shared(sourceAddress, bytes, file, key, localFile, std::optional<uint32>());
+		System_savePersistentData_shared(sourceAddress, bytes, file, key, localFile, false, 0);
 	}
 
 	void System_savePersistentData_withOffset(uint32 sourceAddress, uint32 offset, uint32 bytes, lemon::StringRef file, lemon::StringRef key, bool localFile)
 	{
-		System_savePersistentData_shared(sourceAddress, bytes, file, key, localFile, offset);
+		System_savePersistentData_shared(sourceAddress, bytes, file, key, localFile, true, offset);
 	}
 
 	void System_removePersistentData(lemon::StringRef file, lemon::StringRef key, bool localFile)
@@ -537,7 +550,12 @@ namespace
 		for (size_t i = 0; i < numColors; ++i)
 		{
 			// Maintain ABGR32 color format despite endianness change by swapping bytes
+#if defined(RMX_PLATFORM_PS3)
+			const uint32 c = colors[i];
+			targetPointer[i] = (c & 0xff00ff00) | ((c & 0x000000ff) << 16) | ((c >> 16) & 0x000000ff);
+#else
 			targetPointer[i] = swapBytes32(colors[i]);
+#endif
 		}
 		return (uint16)numColors;
 	}
@@ -805,7 +823,6 @@ namespace
 		RMX_CHECK(nullptr != codeExec, "No running CodeExec instance", return);
 		codeExec->yieldExecution();
 	}
-
 
 	uint8 Audio_getAudioKeyType(uint64 sfxId)
 	{
@@ -1158,6 +1175,21 @@ void LemonScriptBindings::registerBindings(lemon::Module& module)
 		const std::string registerNamesDAR[16] = { "D0", "D1", "D2", "D3", "D4", "D5", "D6", "D7", "A0", "A1", "A2", "A3", "A4", "A5", "A6", "A7" };
 		for (size_t i = 0; i < 16; ++i)
 		{
+#if defined(RMX_PLATFORM_PS3)
+			struct RegisterAccessor {
+				size_t idx;
+				size_t byteOffset;
+				RegisterAccessor(size_t index, size_t offset) : idx(index), byteOffset(offset) {}
+				int64* operator()() const { return (int64*)((uint8*)accessRegister(idx) + byteOffset); }
+			};
+			module.addExternalVariable(registerNamesDAR[i], &lemon::PredefinedDataTypes::UINT_32, RegisterAccessor(i, 0));
+			module.addExternalVariable(registerNamesDAR[i] + ".u8", &lemon::PredefinedDataTypes::UINT_8, RegisterAccessor(i, 3));
+			module.addExternalVariable(registerNamesDAR[i] + ".s8", &lemon::PredefinedDataTypes::INT_8, RegisterAccessor(i, 3));
+			module.addExternalVariable(registerNamesDAR[i] + ".u16", &lemon::PredefinedDataTypes::UINT_16, RegisterAccessor(i, 2));
+			module.addExternalVariable(registerNamesDAR[i] + ".s16", &lemon::PredefinedDataTypes::INT_16, RegisterAccessor(i, 2));
+			module.addExternalVariable(registerNamesDAR[i] + ".u32", &lemon::PredefinedDataTypes::UINT_32, RegisterAccessor(i, 0));
+			module.addExternalVariable(registerNamesDAR[i] + ".s32", &lemon::PredefinedDataTypes::INT_32,  RegisterAccessor(i, 0));
+#else
 			module.addExternalVariable(registerNamesDAR[i],			 &lemon::PredefinedDataTypes::UINT_32, std::bind(accessRegister, i));
 			module.addExternalVariable(registerNamesDAR[i] + ".u8",  &lemon::PredefinedDataTypes::UINT_8,  std::bind(accessRegister, i));
 			module.addExternalVariable(registerNamesDAR[i] + ".s8",  &lemon::PredefinedDataTypes::INT_8,   std::bind(accessRegister, i));
@@ -1165,6 +1197,7 @@ void LemonScriptBindings::registerBindings(lemon::Module& module)
 			module.addExternalVariable(registerNamesDAR[i] + ".s16", &lemon::PredefinedDataTypes::INT_16,  std::bind(accessRegister, i));
 			module.addExternalVariable(registerNamesDAR[i] + ".u32", &lemon::PredefinedDataTypes::UINT_32, std::bind(accessRegister, i));
 			module.addExternalVariable(registerNamesDAR[i] + ".s32", &lemon::PredefinedDataTypes::INT_32,  std::bind(accessRegister, i));
+#endif
 		}
 
 
@@ -1434,6 +1467,21 @@ void LemonScriptBindings::registerBindings(lemon::Module& module)
 	// Debug features
 	{
 		// Debug log output
+#if defined(RMX_PLATFORM_PS3)
+		struct LogSetterFunctor {
+			bool dec;
+			LogSetterFunctor(bool decimal) : dec(decimal) {}
+			void operator()(lemon::ControlFlow& cf) const { logSetter(cf, dec); }
+		};
+		{
+			lemon::UserDefinedVariable& var = module.addUserDefinedVariable("Log", &lemon::PredefinedDataTypes::ANY);
+			var.mSetter = LogSetterFunctor(false);
+		}
+		{
+			lemon::UserDefinedVariable& var = module.addUserDefinedVariable("LogDec", &lemon::PredefinedDataTypes::ANY);
+			var.mSetter = LogSetterFunctor(true);
+		}
+#else
 		{
 			lemon::UserDefinedVariable& var = module.addUserDefinedVariable("Log", &lemon::PredefinedDataTypes::ANY);
 			var.mSetter = std::bind(logSetter, std::placeholders::_1, false);
@@ -1442,6 +1490,7 @@ void LemonScriptBindings::registerBindings(lemon::Module& module)
 			lemon::UserDefinedVariable& var = module.addUserDefinedVariable("LogDec", &lemon::PredefinedDataTypes::ANY);
 			var.mSetter = std::bind(logSetter, std::placeholders::_1, true);
 		}
+#endif
 
 		builder.addNativeFunction("debugLog", lemon::wrap(&debugLog), defaultFlags)
 			.setParameters("value");
@@ -1456,11 +1505,28 @@ void LemonScriptBindings::registerBindings(lemon::Module& module)
 
 
 		// Debug keys
+#if defined(RMX_PLATFORM_PS3)
+		struct DebugKeyGetterFunctor {
+			int keyIndex;
+			DebugKeyGetterFunctor(int i) : keyIndex(i) {}
+			void operator()(lemon::ControlFlow& cf) const { debugKeyGetter(cf, keyIndex); }
+		};
 		for (int i = 0; i < 10; ++i)
 		{
-			lemon::UserDefinedVariable& var = module.addUserDefinedVariable("Key" + std::to_string(i), &lemon::PredefinedDataTypes::UINT_8);
+			char buf[16];
+			sprintf(buf, "Key%d", i);
+			lemon::UserDefinedVariable& var = module.addUserDefinedVariable(buf, &lemon::PredefinedDataTypes::UINT_8);
+			var.mGetter = DebugKeyGetterFunctor(i);
+		}
+#else
+		for (int i = 0; i < 10; ++i)
+		{
+			char buf[16];
+			sprintf(buf, "Key%d", i);
+			lemon::UserDefinedVariable& var = module.addUserDefinedVariable(buf, &lemon::PredefinedDataTypes::UINT_8);
 			var.mGetter = std::bind(debugKeyGetter, std::placeholders::_1, i);
 		}
+#endif
 
 
 		// Watches

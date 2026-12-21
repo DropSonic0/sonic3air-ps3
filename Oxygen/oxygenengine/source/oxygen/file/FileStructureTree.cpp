@@ -12,18 +12,22 @@
 
 uint64 FileStructureTree::getLowercaseStringHash(const wchar_t* string, size_t length)
 {
-	// Get hash of the lowercase version of the input string, to allow for case insensitive comparisons
-	// Note: This can produce different hashes on different platforms
-	static std::vector<wchar_t> lowercaseString;
-	lowercaseString.resize(std::max<size_t>(1, length));
+	wchar_t stackBuffer[256];
+	std::vector<wchar_t> heapBuffer;
+	wchar_t* lower = stackBuffer;
+	if (length > 256)
+	{
+		heapBuffer.resize(length);
+		lower = &heapBuffer[0];
+	}
 	for (size_t k = 0; k < length; ++k)
 	{
-		wchar_t character = string[k];
-		if (character >= 'A' && character <= 'Z')
-			character += 32;
-		lowercaseString[k] = character;
+		wchar_t c = string[k];
+		if (c >= 'A' && c <= 'Z')
+			c += 32;
+		lower[k] = c;
 	}
-	return rmx::getMurmur2_64((const uint8*)&lowercaseString[0], length * sizeof(wchar_t));
+	return rmx::getMurmur2_64((const uint8*)lower, length * sizeof(wchar_t));
 }
 
 uint64 FileStructureTree::getLowercaseStringHash(const std::wstring& string)
@@ -35,7 +39,7 @@ uint64 FileStructureTree::getLowercaseStringHash(const std::wstring& string)
 FileStructureTree::FileStructureTree()
 {
 	// Create the root node
-	mNodes.emplace_back();
+	mNodes.push_back(Node());
 }
 
 void FileStructureTree::clear()
@@ -236,7 +240,7 @@ bool FileStructureTree::listDirectories(std::vector<std::wstring>& outDirectorie
 		outDirectories.reserve(outDirectories.size() + mTempBuffer.size());
 		for (size_t k = 0; k < mTempBuffer.size(); ++k)
 		{
-			outDirectories.emplace_back(mTempBuffer[k]->mName);
+			outDirectories.push_back(mTempBuffer[k]->mName);
 		}
 	}
 	return true;

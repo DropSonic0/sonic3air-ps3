@@ -9,6 +9,14 @@
 #include "oxygen_netcore/pch.h"
 #include "oxygen_netcore/network/Sockets.h"
 
+#if defined(RMX_PLATFORM_PS3)
+rmx::ErrorHandling::LoggerInterface* Sockets::mLogger = nullptr;
+bool Sockets::mIsInitialized = false;
+bool SocketAddress::mPreventIPLogging = false;
+#endif
+
+#if !defined(RMX_PLATFORM_PS3)
+
 #ifdef _WIN32
 	#define WIN32_LEAN_AND_MEAN
 	#include <winsock2.h>
@@ -865,3 +873,372 @@ bool UDPSocket::receiveInternal(ReceiveResult& outReceiveResult)
 		return true;
 	}
 }
+
+#else
+
+
+#include <stdio.h>
+#include <string.h>
+#include <sys/socket.h>
+#include <netinet/in.h>
+#include <arpa/inet.h>
+#include <netdb.h>
+#include <cell/sysmodule.h>
+#include <netex/net.h>
+#include <netex/errno.h>
+#include <netex/libnetctl.h>
+
+namespace
+{
+	void setBlockingPS3(int s, bool blocking)
+	{
+		int nb = blocking ? 0 : 1;
+		::setsockopt(s, SOL_SOCKET, SO_NBIO, (char*)&nb, sizeof(nb));
+	}
+
+	void configureUDPSocketPS3(int s)
+	{
+		int reuse = 1;
+		::setsockopt(s, SOL_SOCKET, SO_REUSEADDR, (char*)&reuse, sizeof(reuse));
+		int rcvBuf = 128 * 1024;
+		::setsockopt(s, SOL_SOCKET, SO_RCVBUF, (char*)&rcvBuf, sizeof(rcvBuf));
+		int sndBuf = 64 * 1024;
+		::setsockopt(s, SOL_SOCKET, SO_SNDBUF, (char*)&sndBuf, sizeof(sndBuf));
+	}
+
+	bool parseIPv4(const std::string& text, uint32& outIP)
+	{
+		unsigned int a = 0, b = 0, c = 0, d = 0;
+		if (sscanf(text.c_str(), "%u.%u.%u.%u", &a, &b, &c, &d) != 4 || a > 255 || b > 255 || c > 255 || d > 255)
+			return false;
+		outIP = (a << 24) | (b << 16) | (c << 8) | d;
+		return true;
+	}
+
+	std::string formatIPv4(uint32 ip)
+	{
+		char buf[32];
+		snprintf(buf, sizeof(buf), "%u.%u.%u.%u", (unsigned int)((ip >> 24) & 0xff), (unsigned int)((ip >> 16) & 0xff), (unsigned int)((ip >> 8) & 0xff), (unsigned int)(ip & 0xff));
+		return buf;
+	}
+}
+
+
+void Sockets::startupSockets()
+{
+	if (mIsInitialized)
+		return;
+
+	static bool sNetworkInitialized = false;
+	if (!sNetworkInitialized)
+	{
+		cellSysmoduleLoadModule(CELL_SYSMODULE_NET);
+		sys_net_initialize_network();
+		cellNetCtlInit();
+		sNetworkInitialized = true;
+	}
+	mIsInitialized = true;
+}
+
+void Sockets::shutdownSockets()
+{
+	mIsInitialized = false;
+}
+
+bool Sockets::resolveToIP(const std::string& hostName, std::string& outIP, bool useIPv6)
+{
+	(void)useIPv6;
+	startupSockets();
+
+	uint32 ip = 0;
+	if (parseIPv4(hostName, ip))
+	{
+		outIP = hostName;
+		return true;
+	}
+
+	struct hostent* hp = ::gethostbyname(hostName.c_str());
+	if (hp == nullptr || hp->h_addrtype != AF_INET || hp->h_length != 4)
+	{
+		RMX_LOG_INFO("gethostbyname failed for " << hostName);
+		return false;
+	}
+
+	const unsigned char* b = (const unsigned char*)hp->h_addr;
+	outIP = formatIPv4(((uint32)b[0] << 24) | ((uint32)b[1] << 16) | ((uint32)b[2] << 8) | (uint32)b[3]);
+	return true;
+}
+
+
+bool SocketAddress::operator==(const SocketAddress& other) const
+{
+	assureIpPort();
+	other.assureIpPort();
+	return (mIP == other.mIP && mPort == other.mPort);
+}
+
+std::string SocketAddress::toLoggedString() const
+{
+	assureIpPort();
+	if (mPreventIPLogging)
+		return "[IP]:" + std::to_string(mPort);
+	else
+		return mIP + ':' + std::to_string(mPort);
+}
+
+uint64 SocketAddress::getHash() const
+{
+	assureSockAddr();
+
+	sockaddr_in addr;
+	memcpy(&addr, mSockAddr, sizeof(addr));
+	uint8 key[8] = {};
+	memcpy(key, &addr.sin_addr.s_addr, 4);
+	memcpy(key + 4, &addr.sin_port, 2);
+	return rmx::getMurmur2_64(key, sizeof(key));
+}
+
+void SocketAddress::assureSockAddr() const
+{
+	if (mHasSockAddr)
+		return;
+
+	sockaddr_in addr;
+	memset(&addr, 0, sizeof(addr));
+	addr.sin_len = sizeof(sockaddr_in);
+	addr.sin_family = AF_INET;
+	addr.sin_port = htons(mPort);
+
+	uint32 ip = 0;
+	if (parseIPv4(mIP, ip))
+		addr.sin_addr.s_addr = htonl(ip);
+
+	memset(mSockAddr, 0, sizeof(mSockAddr));
+	memcpy(mSockAddr, &addr, sizeof(addr));
+	mHasSockAddr = true;
+}
+
+void SocketAddress::assureIpPort() const
+{
+	if (mHasIpPort)
+		return;
+
+	if (mHasSockAddr)
+	{
+		sockaddr_in addr;
+		memcpy(&addr, mSockAddr, sizeof(addr));
+		mIP = formatIPv4(ntohl(addr.sin_addr.s_addr));
+		mPort = ntohs(addr.sin_port);
+	}
+	else
+	{
+		mIP.clear();
+		mPort = 0;
+	}
+	mHasIpPort = true;
+}
+
+
+
+struct TCPSocket::Internal
+{
+	SocketAddress mRemoteAddress;
+};
+
+TCPSocket::TCPSocket() {}
+TCPSocket::~TCPSocket() { if (mInternal) delete mInternal; }
+bool TCPSocket::isValid() const { return false; }
+void TCPSocket::close() {}
+const SocketAddress& TCPSocket::getRemoteAddress() { if (mInternal) return mInternal->mRemoteAddress; static SocketAddress EMPTY; return EMPTY; }
+void TCPSocket::swapWith(TCPSocket& other) { std::swap(mInternal, other.mInternal); }
+bool TCPSocket::setupServer(uint16 serverPort, Sockets::ProtocolFamily protocolFamily) { return false; }
+bool TCPSocket::acceptConnection(TCPSocket& outSocket) { return false; }
+bool TCPSocket::connectTo(const std::string& serverAddress, uint16 serverPort, Sockets::ProtocolFamily protocolFamily) { return false; }
+bool TCPSocket::sendData(const uint8* data, size_t length) { return false; }
+bool TCPSocket::sendData(const std::vector<uint8>& data) { return false; }
+bool TCPSocket::receiveBlocking(ReceiveResult& outReceiveResult) { outReceiveResult.mBuffer.clear(); return false; }
+bool TCPSocket::receiveNonBlocking(ReceiveResult& outReceiveResult) { outReceiveResult.mBuffer.clear(); return true; }
+bool TCPSocket::receiveInternal(ReceiveResult& outReceiveResult) { return false; }
+
+
+
+struct UDPSocket::Internal
+{
+	int mSocket = -1;
+	uint16 mLocalPort = 0;
+	bool mIsBlockingSocket = true;
+};
+
+UDPSocket::~UDPSocket()
+{
+	if (nullptr != mInternal)
+	{
+		close();
+		delete mInternal;
+		mInternal = nullptr;
+	}
+}
+
+bool UDPSocket::isValid() const
+{
+	return (nullptr != mInternal && mInternal->mSocket >= 0);
+}
+
+void UDPSocket::close()
+{
+	if (!isValid())
+		return;
+
+	::socketclose(mInternal->mSocket);
+	*mInternal = Internal();
+}
+
+bool UDPSocket::bindToPort(uint16 port, Sockets::ProtocolFamily protocolFamily)
+{
+	(void)protocolFamily;
+	Sockets::startupSockets();
+
+	if (nullptr == mInternal)
+		mInternal = new Internal();
+	else
+		close();
+
+	const int s = ::socket(AF_INET, SOCK_DGRAM, 0);
+	if (s < 0)
+	{
+		RMX_LOG_INFO("socket failed with error: " << (int)sys_net_errno);
+		return false;
+	}
+	mInternal->mSocket = s;
+	configureUDPSocketPS3(s);
+
+	sockaddr_in addr;
+	memset(&addr, 0, sizeof(addr));
+	addr.sin_len = sizeof(sockaddr_in);
+	addr.sin_family = AF_INET;
+	addr.sin_port = htons(port);
+	addr.sin_addr.s_addr = htonl(INADDR_ANY);
+	if (::bind(s, (sockaddr*)&addr, sizeof(addr)) < 0)
+	{
+		RMX_LOG_INFO("bind failed with error: " << (int)sys_net_errno);
+		close();
+		return false;
+	}
+
+	mInternal->mLocalPort = port;
+	return true;
+}
+
+bool UDPSocket::bindToAnyPort(Sockets::ProtocolFamily protocolFamily)
+{
+	(void)protocolFamily;
+	Sockets::startupSockets();
+
+	if (nullptr == mInternal)
+		mInternal = new Internal();
+	else
+		close();
+
+	const int s = ::socket(AF_INET, SOCK_DGRAM, 0);
+	if (s < 0)
+	{
+		RMX_LOG_INFO("socket failed with error: " << (int)sys_net_errno);
+		return false;
+	}
+	mInternal->mSocket = s;
+	configureUDPSocketPS3(s);
+
+	sockaddr_in addr;
+	memset(&addr, 0, sizeof(addr));
+	addr.sin_len = sizeof(sockaddr_in);
+	addr.sin_family = AF_INET;
+	addr.sin_port = 0;
+	addr.sin_addr.s_addr = htonl(INADDR_ANY);
+	if (::bind(s, (sockaddr*)&addr, sizeof(addr)) < 0)
+	{
+		RMX_LOG_INFO("bind to any port failed with error: " << (int)sys_net_errno);
+	}
+
+	mInternal->mLocalPort = 0;
+	return true;
+}
+
+bool UDPSocket::sendData(const uint8* data, size_t length, const SocketAddress& destinationAddress)
+{
+	if (!isValid())
+		return false;
+
+	const int result = (int)::sendto(mInternal->mSocket, (const char*)data, (int)length, 0, (sockaddr*)destinationAddress.getSockAddr(), (int)sizeof(sockaddr_in));
+	if (result >= 0)
+		return true;
+
+	static int sSendFailureCounter = 0;
+	if ((sSendFailureCounter++ % 50) == 0)
+		RMX_LOG_INFO("sendto failed with error: " << (int)sys_net_errno << " (failure #" << sSendFailureCounter << ")");
+	return false;
+}
+
+bool UDPSocket::sendData(const std::vector<uint8>& data, const SocketAddress& destinationAddress)
+{
+	if (data.empty())
+		return false;
+	return sendData(&data[0], data.size(), destinationAddress);
+}
+
+bool UDPSocket::receiveBlocking(ReceiveResult& outReceiveResult)
+{
+	outReceiveResult.mBuffer.clear();
+	if (!isValid())
+		return false;
+
+	if (!mInternal->mIsBlockingSocket)
+	{
+		setBlockingPS3(mInternal->mSocket, true);
+		mInternal->mIsBlockingSocket = true;
+	}
+	return receiveInternal(outReceiveResult);
+}
+
+bool UDPSocket::receiveNonBlocking(ReceiveResult& outReceiveResult)
+{
+	outReceiveResult.mBuffer.clear();
+	if (!isValid())
+		return false;
+
+	if (mInternal->mIsBlockingSocket)
+	{
+		setBlockingPS3(mInternal->mSocket, false);
+		mInternal->mIsBlockingSocket = false;
+	}
+	receiveInternal(outReceiveResult);
+
+	return true;
+}
+
+bool UDPSocket::receiveInternal(ReceiveResult& outReceiveResult)
+{
+	// Receive into a static buffer; resizing the result buffer to the maximum datagram size on every call would zero-fill 32 KB each time
+	static uint8 sReceiveScratch[MAX_DATAGRAM_SIZE];
+
+	sockaddr_in from;
+	memset(&from, 0, sizeof(from));
+	socklen_t fromLen = sizeof(from);
+	const int result = (int)::recvfrom(mInternal->mSocket, (char*)sReceiveScratch, MAX_DATAGRAM_SIZE, 0, (sockaddr*)&from, &fromLen);
+	if (result < 0)
+	{
+		outReceiveResult.mBuffer.clear();
+		return false;
+	}
+
+	from.sin_len = sizeof(sockaddr_in);
+	from.sin_family = AF_INET;
+	uint8* dst = outReceiveResult.mSenderAddress.accessSockAddr();
+	memset(dst, 0, 128);
+	memcpy(dst, &from, sizeof(from));
+	outReceiveResult.mSenderAddress.onSockAddrSet();
+
+	outReceiveResult.mBuffer.assign(sReceiveScratch, sReceiveScratch + result);
+	return true;
+}
+
+#endif

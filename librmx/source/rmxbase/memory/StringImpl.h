@@ -1250,7 +1250,7 @@ TEMPLATE void STRING::writeUnicode(std::vector<uint8>& buffer, UnicodeEncoding e
 
 	if (encoding == UnicodeEncoding::AUTO)
 	{
-		if constexpr (sizeof(CHAR) == 1)
+		if (sizeof(CHAR) == 1)
 			encoding = UnicodeEncoding::ASCII;
 		else
 			encoding = UnicodeEncoding::UTF8;

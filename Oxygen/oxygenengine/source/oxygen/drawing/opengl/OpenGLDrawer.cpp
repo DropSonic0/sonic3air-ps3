@@ -26,13 +26,22 @@
 #include "oxygen/rendering/opengl/shaders/SimpleRectVertexColorShader.h"
 #include "oxygen/resources/PaletteCollection.h"
 #include "oxygen/resources/SpriteCollection.h"
+#if defined(RMX_PLATFORM_PS3)
+#include "oxygen/application/Application.h"
+#include "oxygen/application/gameview/GameView.h"
+#include "oxygen/platform/PlatformFunctions.h"
+#endif
 
 
 #if defined(DEBUG) && defined(PLATFORM_WINDOWS)
 	// Note that this requires OpenGL 4.3
-	#define USE_OPENGL_MESSAGE_CALLBACK
+#define USE_OPENGL_MESSAGE_CALLBACK
 #endif
 
+#if defined(RMX_PLATFORM_PS3)
+void Shader_setCompileProgressCallback(void(*callback)());
+void Shader_unbindCg();
+#endif
 
 namespace opengldrawer
 {
@@ -74,6 +83,82 @@ namespace opengldrawer
 		}
 		return false;
 	}
+
+#if defined(RMX_PLATFORM_PS3)
+	static OpenGLDrawerResources* ps3ShaderBlendResources = nullptr;
+	static bool ps3ApplyShaderBlend(Shader::BlendMode blendMode)
+	{
+		return applyShaderBlendMode(blendMode, ps3ShaderBlendResources);
+	}
+
+	static bool ps3ShaderDialogActive = false;
+	static const char* const PS3_SHADER_DIALOG_TEXT = "               Loading LIBRMX\n               Loading LEMONSCRIPT\n               Loading OXYGENENGINE\n               Loading OXYGEN-NETCORE\n               Loading SONIC3AIR\n               Loading DATA\n               Loading ROM\n                  ... Please wait ...";
+
+	static GLuint ps3BgTexture = 0;
+	static bool   ps3BgTried = false;
+
+	static void ps3LoadingBgLoad()
+	{
+		ps3BgTried = true;
+
+		Bitmap bitmap;
+		Bitmap::LoadResult result;
+		if (!bitmap.load(L"data/images/loading/loading.png", &result) || bitmap.empty())
+			return;
+
+		glGenTextures(1, &ps3BgTexture);
+		glBindTexture(GL_TEXTURE_2D, ps3BgTexture);
+		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+		glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, bitmap.getWidth(), bitmap.getHeight(), 0,
+			GL_BGRA, GL_UNSIGNED_INT_8_8_8_8_REV, bitmap.getData());
+	}
+
+	static void ps3LoadingBgDraw()
+	{
+		static GLint vp[4] = { 0, 0, 0, 0 };
+		if (vp[2] == 0)
+		{
+			glGetIntegerv(GL_VIEWPORT, vp);
+			if (vp[2] <= 0 || vp[3] <= 0) { vp[0] = 0; vp[1] = 0; vp[2] = 1920; vp[3] = 1080; }
+		}
+
+		if (!ps3BgTried) ps3LoadingBgLoad();
+		if (ps3BgTexture == 0) return;
+		Shader_unbindCg();
+		glEnable(GL_TEXTURE_2D);
+
+		glViewport(vp[0], vp[1], vp[2], vp[3]);
+		glDisable(GL_SCISSOR_TEST);
+		glDisable(GL_BLEND);
+		glDisable(GL_DEPTH_TEST);
+		glBindFramebuffer(GL_FRAMEBUFFER, 0);
+		glBindTexture(GL_TEXTURE_2D, ps3BgTexture);
+
+		static const float verts[] = { -1, -1, 1, -1, -1, 1, 1, 1 };
+		static const float uvs[] = { 0, 1, 1, 1, 0, 0, 1, 0 };
+		glEnableClientState(GL_VERTEX_ARRAY);
+		glEnableClientState(GL_TEXTURE_COORD_ARRAY);
+		glVertexPointer(2, GL_FLOAT, 0, verts);
+		glTexCoordPointer(2, GL_FLOAT, 0, uvs);
+		glDrawArrays(GL_TRIANGLE_STRIP, 0, 4);
+		glDisableClientState(GL_TEXTURE_COORD_ARRAY);
+		glDisableClientState(GL_VERTEX_ARRAY);
+	}
+
+	static void ps3LoadingBgFree()
+	{
+		if (ps3BgTexture) { glDeleteTextures(1, &ps3BgTexture); ps3BgTexture = 0; }
+	}
+
+	static void ps3ShaderCompileProgress()
+	{
+		ps3LoadingBgDraw();
+		PlatformFunctions::progressDialogUpdate(PS3_SHADER_DIALOG_TEXT, 0);
+	}
+#endif
 
 #ifdef USE_OPENGL_MESSAGE_CALLBACK
 	void GLAPIENTRY openGLMessageCallback(GLenum source, GLenum type, GLuint id, GLenum severity, GLsizei length, const GLchar* message, const void* userParam)
@@ -130,17 +215,30 @@ namespace opengldrawer
 			gladLoadGL();
 		#endif
 
+#if !defined(RMX_PLATFORM_PS3)
 			// Register oxygen-specific callback for shader source code post-processing
 			//  -> Must be done before loading first shaders in "OpenGLDrawerResources::startup" and "Upscaler::startup"
 			Shader::mShaderSourcePostProcessCallback = std::bind(&opengldrawer::performShaderSourcePostProcessing, std::placeholders::_1, std::placeholders::_2);
 
 			// Also register callback for blend mode changes by shaders
 			Shader::mShaderApplyBlendModeCallback = std::bind(&opengldrawer::applyShaderBlendMode, std::placeholders::_1, &mResources);
+#else
+			ps3ShaderBlendResources = &mResources;
+			Shader::mShaderSourcePostProcessCallback = &opengldrawer::performShaderSourcePostProcessing;
+			Shader::mShaderApplyBlendModeCallback = &ps3ApplyShaderBlend;
+#endif
 
 		#ifdef USE_OPENGL_MESSAGE_CALLBACK
 			// Register OpenGL message callback for debugging
 			glEnable(GL_DEBUG_OUTPUT);
 			glDebugMessageCallback(openGLMessageCallback, 0);
+#endif
+
+#if defined(RMX_PLATFORM_PS3)
+			for (int i = 0; i < 3; ++i) { ps3LoadingBgDraw(); psglSwap(); }
+			PlatformFunctions::progressDialogOpen(PS3_SHADER_DIALOG_TEXT, false, true);
+			Shader_setCompileProgressCallback(&ps3ShaderCompileProgress);
+			ps3ShaderDialogActive = true;
 		#endif
 
 			// Startup OpenGL drawer resources, including quad VAO and some basic shaders
@@ -245,12 +343,22 @@ namespace opengldrawer
 		OpenGLFontOutput& getOpenGLFontOutput(Font& font)
 		{
 			// Get or create OpenGLFontOutput instance
+#if !defined(RMX_PLATFORM_PS3)
 			OpenGLFontOutput* fontOutput = mapFind(mFontOutputMap, &font);
 			if (nullptr != fontOutput)
 				return *fontOutput;
 
 			const auto pair = mFontOutputMap.emplace(&font, font);
 			return pair.first->second;
+#else
+			std::shared_ptr<OpenGLFontOutput>* fontOutputPtr = mapFind(mFontOutputMap, &font);
+			if (nullptr != fontOutputPtr && *fontOutputPtr)
+				return **fontOutputPtr;
+
+			std::shared_ptr<OpenGLFontOutput> fontOutput(new OpenGLFontOutput(font));
+			mFontOutputMap.insert(std::make_pair(&font, fontOutput));
+			return *fontOutput;
+#endif
 		}
 
 		void drawRect(Recti targetRect, GLuint textureHandle, const Color& color, Vec2f uv0 = Vec2f(0.0f, 0.0f), Vec2f uv1 = Vec2f(1.0f, 1.0f))
@@ -308,6 +416,39 @@ namespace opengldrawer
 			mResources.getSimpleQuadVAO().draw(GL_TRIANGLES);
 		}
 
+		void applyScissor(const Recti& scissorRect)
+		{
+#if defined(RMX_PLATFORM_PS3)
+			if (!mOffscreenTarget)
+			{
+				const Vec2i screenSize = (FTX::Video.valid() && FTX::Video->isActive()) ? FTX::Video->getScreenSize() : Vec2i(1280, 720);
+				const Recti displayRect = (mUpscaledRect.width > 0 && mUpscaledRect.height > 0) ? mUpscaledRect : Recti(0, 0, screenSize.x, screenSize.y);
+
+				const int targetW = (mCurrentViewport.width > 0) ? mCurrentViewport.width : screenSize.x;
+				const int targetH = (mCurrentViewport.height > 0) ? mCurrentViewport.height : screenSize.y;
+
+				const float scaleX = (float)displayRect.width / (float)targetW;
+				const float scaleY = (float)displayRect.height / (float)targetH;
+
+				int glX = displayRect.x + roundToInt((float)scissorRect.x * scaleX);
+				int glW = roundToInt((float)scissorRect.width * scaleX);
+				int glH = roundToInt((float)scissorRect.height * scaleY);
+				int glY = screenSize.y - (displayRect.y + roundToInt((float)(scissorRect.y + scissorRect.height) * scaleY));
+
+				glX = std::max(glX, 0);
+				glY = std::max(glY, 0);
+				glW = std::max(glW, 0);
+				glH = std::max(glH, 0);
+
+				glScissor(glX, glY, glW, glH);
+				return;
+			}
+			glScissor(std::max(scissorRect.x, 0), std::max(scissorRect.y, 0), std::max(scissorRect.width, 0), std::max(scissorRect.height, 0));
+			return;
+#endif
+			glScissor(scissorRect.x, scissorRect.y, std::max(scissorRect.width, 0), std::max(scissorRect.height, 0));
+		}
+
 		void printText(Font& font, const StringReader& text, const Recti& rect, const DrawerPrintOptions& printOptions)
 		{
 			OpenGLFontOutput& fontOutput = getOpenGLFontOutput(font);
@@ -347,7 +488,13 @@ namespace opengldrawer
 			for (const OpenGLFontOutput::VertexGroup& vertexGroup : vertexGroups.mVertexGroups)
 			{
 				shader.setup(vertexGroup.mTexture->getHandle(), getPixelToViewSpaceTransform(), printOptions.mTintColor);
-
+#if defined(RMX_PLATFORM_PS3)
+				glBindTexture(GL_TEXTURE_2D, vertexGroup.mTexture->getHandle());
+				glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+				glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+				glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+				glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+#endif
 				static std::vector<float> vertexData;
 				vertexData.resize(vertexGroup.mNumVertices * 4);
 				for (size_t i = 0; i < vertexGroup.mNumVertices; ++i)
@@ -372,8 +519,15 @@ namespace opengldrawer
 
 		OpenGLDrawerResources mResources;
 		OpenGLSpriteTextureManager mSpriteTextureManager;
+#if defined(RMX_PLATFORM_PS3)
+		uint32 mLastSpriteChangeCounter = 0xffffffff;
+#endif
 
 		Recti mCurrentViewport;
+#if defined(RMX_PLATFORM_PS3)
+		Recti mUpscaledRect;
+		bool mOffscreenTarget = false;
+#endif
 		Vec4f mPixelToViewSpaceTransform;	// Transformation from pixel-based coordinates view space, in the form: (x, y) = offset; (z, w) = scale
 
 		SamplingMode mCurrentSamplingMode = SamplingMode::POINT;
@@ -385,7 +539,11 @@ namespace opengldrawer
 		opengl::VertexArrayObject mMeshVAO;			// Always using the same instances with different contents -- TODO: Some kind of caching could be useful
 
 	private:
+#if !defined(RMX_PLATFORM_PS3)
 		std::unordered_map<Font*, OpenGLFontOutput> mFontOutputMap;
+#else
+		std::unordered_map<Font*, std::shared_ptr<OpenGLFontOutput>> mFontOutputMap;
+#endif
 	};
 }
 
@@ -409,6 +567,15 @@ bool OpenGLDrawer::wasSetupSuccessful()
 void OpenGLDrawer::updateDrawer(float deltaSeconds)
 {
 	mInternal.mResources.refresh(deltaSeconds);
+
+#if defined(RMX_PLATFORM_PS3)
+	const uint32 changeCounter = SpriteCollection::instance().getGlobalChangeCounter();
+	if (changeCounter != mInternal.mLastSpriteChangeCounter)
+	{
+		mInternal.mLastSpriteChangeCounter = changeCounter;
+		mInternal.mSpriteTextureManager.releaseOrphanedTextures();
+	}
+#endif
 }
 
 void OpenGLDrawer::createTexture(DrawerTexture& outTexture)
@@ -444,10 +611,17 @@ void OpenGLDrawer::performRendering(const DrawCollection& drawCollection)
 
 				// Bind no frame buffer at all
 				glBindFramebuffer(GL_FRAMEBUFFER, 0);
+#if defined(RMX_PLATFORM_PS3)
+															mInternal.mOffscreenTarget = false;
+#endif
 
 				const Recti& viewport = dc.mViewport;
 				mInternal.mCurrentViewport = viewport;
 				glViewport_Recti(viewport);
+#if defined(RMX_PLATFORM_PS3)
+															const Vec2i screenSize = (FTX::Video.valid() && FTX::Video->isActive()) ? FTX::Video->getScreenSize() : Vec2i(1280, 720);
+															mInternal.mUpscaledRect = Recti(0, 0, screenSize.x, screenSize.y);
+#endif
 
 				// Flip vertically
 				mInternal.mPixelToViewSpaceTransform.x = -1.0f;
@@ -456,10 +630,36 @@ void OpenGLDrawer::performRendering(const DrawCollection& drawCollection)
 				mInternal.mPixelToViewSpaceTransform.w = -2.0f / (float)viewport.height;
 				break;
 			}
-
 			case DrawCommand::Type::SET_RENDER_TARGET:
 			{
 				SetRenderTargetDrawCommand& dc = drawCommand->as<SetRenderTargetDrawCommand>();
+
+#if defined(RMX_PLATFORM_PS3)
+													 if (!mInternal.mResources.getUpscaler().usesOffscreenTarget())
+													 {
+														 mInternal.mOffscreenTarget = false;
+
+														 glBindFramebuffer(GL_FRAMEBUFFER, 0);
+														 const Vec2i screenSize = FTX::Video->getScreenSize();
+
+														 Recti targetDisplayRect = Application::instance().getGameView().getGameViewport();
+														 if (targetDisplayRect.width <= 0 || targetDisplayRect.height <= 0)
+														 {
+															 targetDisplayRect = Recti(0, 0, screenSize.x, screenSize.y);
+														 }
+
+														 mInternal.mUpscaledRect = targetDisplayRect;
+														 glViewport(targetDisplayRect.x, screenSize.y - (targetDisplayRect.y + targetDisplayRect.height), targetDisplayRect.width, targetDisplayRect.height);
+														 mInternal.mCurrentViewport = dc.mViewport;
+
+														 mInternal.mPixelToViewSpaceTransform.x = -1.0f;
+														 mInternal.mPixelToViewSpaceTransform.y = 1.0f;
+														 mInternal.mPixelToViewSpaceTransform.z = 2.0f / (float)dc.mViewport.width;
+														 mInternal.mPixelToViewSpaceTransform.w = -2.0f / (float)dc.mViewport.height;
+														 break;
+													 }
+													 mInternal.mOffscreenTarget = true;
+#endif
 
 				// Bind as frame buffer
 				OpenGLDrawerTexture& drawerTexture = *dc.mTexture->getImplementation<OpenGLDrawerTexture>();
@@ -475,7 +675,6 @@ void OpenGLDrawer::performRendering(const DrawCollection& drawCollection)
 				mInternal.mPixelToViewSpaceTransform.w = 2.0f / (float)viewport.height;
 				break;
 			}
-
 			case DrawCommand::Type::RECT:
 			{
 				if (!mInternal.mayRenderAnything())
@@ -497,11 +696,14 @@ void OpenGLDrawer::performRendering(const DrawCollection& drawCollection)
 				if (!mInternal.mayRenderAnything())
 					break;
 
+#if defined(RMX_PLATFORM_PS3)
+												 if (!mInternal.mResources.getUpscaler().usesOffscreenTarget())
+													 break;
+#endif
 				UpscaledRectDrawCommand& dc = drawCommand->as<UpscaledRectDrawCommand>();
 				mInternal.mResources.getUpscaler().renderImage(dc.mRect, dc.mTexture->getImplementation<OpenGLDrawerTexture>()->getTextureHandle(), dc.mTexture->getSize());
 				break;
 			}
-
 			case DrawCommand::Type::SPRITE:
 			{
 				SpriteDrawCommand& sc = drawCommand->as<SpriteDrawCommand>();
@@ -690,9 +892,13 @@ void OpenGLDrawer::performRendering(const DrawCollection& drawCollection)
 				{
 					scissorRect.intersect(mInternal.mScissorStack.back());
 				}
+#if !defined(RMX_PLATFORM_PS3)
 				mInternal.mScissorStack.emplace_back(scissorRect);
-
 				glScissor(scissorRect.x, scissorRect.y, std::max(scissorRect.width, 0), std::max(scissorRect.height, 0));
+#else
+												mInternal.mScissorStack.push_back(scissorRect);
+												mInternal.applyScissor(scissorRect);
+#endif
 				mInternal.mInvalidScissorRegion = scissorRect.empty();
 				break;
 			}
@@ -708,7 +914,11 @@ void OpenGLDrawer::performRendering(const DrawCollection& drawCollection)
 				else
 				{
 					const Recti scissorRect = mInternal.mScissorStack.back();
+#if !defined(RMX_PLATFORM_PS3)
 					glScissor(scissorRect.x, scissorRect.y, std::max(scissorRect.width, 0), std::max(scissorRect.height, 0));
+#else
+												   mInternal.applyScissor(scissorRect);
+#endif
 					mInternal.mInvalidScissorRegion = scissorRect.empty();
 				}
 				break;
@@ -719,7 +929,28 @@ void OpenGLDrawer::performRendering(const DrawCollection& drawCollection)
 
 void OpenGLDrawer::presentScreen()
 {
+#if defined(RMX_PLATFORM_PS3)
+	if (opengldrawer::ps3ShaderDialogActive)
+	{
+		opengldrawer::ps3ShaderDialogActive = false;
+		Shader_setCompileProgressCallback(nullptr);
+
+		for (int i = 0; i < 3; ++i)
+		{
+			glDisable(GL_SCISSOR_TEST);
+			glBindFramebuffer(GL_FRAMEBUFFER, 0);
+			glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
+			glClear(GL_COLOR_BUFFER_BIT);
+			psglSwap();
+		}
+
+		PlatformFunctions::progressDialogClose();
+		opengldrawer::ps3LoadingBgFree();
+	}
+	psglSwap();
+#else
 	SDL_GL_SwapWindow(mInternal.mOutputWindow);
+#endif
 }
 
 OpenGLDrawerResources& OpenGLDrawer::getResources()

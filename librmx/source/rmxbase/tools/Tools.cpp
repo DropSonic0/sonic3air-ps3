@@ -74,7 +74,18 @@ namespace rmx
 		const uint64* data64 = (const uint64_t*)data;
 		const uint64* end = data64 + (bytes / 8);
 
-	#if defined(__arm__) || defined(__vita__)
+	#if defined(RMX_PLATFORM_PS3)
+		while (data64 != end)
+		{
+			uint64 k = rmx::readMemoryUnalignedSwapped<uint64>(data64);
+			++data64;
+			k *= m;
+			k ^= k >> r;
+			k *= m;
+			h ^= k;
+			h *= m;
+		}
+	#elif defined(__arm__) || defined(__vita__)
 		const bool isAligned64 = ((size_t)data & 7) == 0;
 		if (!isAligned64)
 		{
@@ -93,7 +104,6 @@ namespace rmx
 			}
 		}
 		else
-	#endif
 		{
 			while (data64 != end)
 			{
@@ -105,16 +115,27 @@ namespace rmx
 				h *= m;
 			}
 		}
+	#else
+		while (data64 != end)
+		{
+			uint64 k = *data64++;
+			k *= m;
+			k ^= k >> r;
+			k *= m;
+			h ^= k;
+			h *= m;
+		}
+	#endif
 
 		const uint8* data8 = (const uint8*)data64;
 		switch (bytes & 0x07)
 		{
-			case 7:  h ^= ((uint64)data8[6]) << 48;  [[fallthrough]];
-			case 6:  h ^= ((uint64)data8[5]) << 40;  [[fallthrough]];
-			case 5:  h ^= ((uint64)data8[4]) << 32;  [[fallthrough]];
-			case 4:  h ^= ((uint64)data8[3]) << 24;  [[fallthrough]];
-			case 3:  h ^= ((uint64)data8[2]) << 16;  [[fallthrough]];
-			case 2:  h ^= ((uint64)data8[1]) << 8;   [[fallthrough]];
+			case 7:  h ^= ((uint64)data8[6]) << 48;  RMX_FALLTHROUGH;
+			case 6:  h ^= ((uint64)data8[5]) << 40;  RMX_FALLTHROUGH;
+			case 5:  h ^= ((uint64)data8[4]) << 32;  RMX_FALLTHROUGH;
+			case 4:  h ^= ((uint64)data8[3]) << 24;  RMX_FALLTHROUGH;
+			case 3:  h ^= ((uint64)data8[2]) << 16;  RMX_FALLTHROUGH;
+			case 2:  h ^= ((uint64)data8[1]) << 8;   RMX_FALLTHROUGH;
 			case 1:  h ^= ((uint64)data8[0]);
 				h *= m;
 		};
@@ -271,7 +292,7 @@ namespace rmx
 		if (strA.length() != strB.length())
 			return false;
 
-		if constexpr (CASE_SENSITIVE)
+		if (CASE_SENSITIVE)
 		{
 			if (strA.empty())
 				return true;

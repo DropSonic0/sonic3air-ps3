@@ -35,29 +35,55 @@ void PackageBuilder::performPacking()
 
 	// "gamedata.bin" = data directory except audio (and also excluding metadata.json)
 	{
+#if !defined(RMX_PLATFORM_PS3)
 		std::vector<std::wstring> includedPaths = { L"data/" };
 		std::vector<std::wstring> excludedPaths = { L"data/audio/", L"data/metadata.json" };
+#else
+		std::vector<std::wstring> includedPaths;
+		includedPaths.push_back(L"data/");
+		std::vector<std::wstring> excludedPaths;
+		excludedPaths.push_back(L"data/audio/");
+		excludedPaths.push_back(L"data/metadata.json");
+#endif
 		FilePackage::createFilePackage(L"gamedata.bin", L"", includedPaths, excludedPaths, L"_master_image_template/data/", BUILD_NUMBER);
 	}
 
 	// "audiodata.bin" = emulated / original audio directory
 	{
+#if !defined(RMX_PLATFORM_PS3)
 		std::vector<std::wstring> includedPaths = { L"data/audio/original/" };
 		std::vector<std::wstring> excludedPaths = { };
+#else
+		std::vector<std::wstring> includedPaths;
+		includedPaths.push_back(L"data/audio/original/");
+		std::vector<std::wstring> excludedPaths;
+#endif
 		FilePackage::createFilePackage(L"audiodata.bin", L"", includedPaths, excludedPaths, L"_master_image_template/data/", BUILD_NUMBER);
 	}
 
 	// "audioremaster.bin" = remastered audio directory
 	{
+#if !defined(RMX_PLATFORM_PS3)
 		std::vector<std::wstring> includedPaths = { L"data/audio/remastered/" };
 		std::vector<std::wstring> excludedPaths = { };
+#else
+		std::vector<std::wstring> includedPaths;
+		includedPaths.push_back(L"data/audio/remastered/");
+		std::vector<std::wstring> excludedPaths;
+#endif
 		FilePackage::createFilePackage(L"audioremaster.bin", L"", includedPaths, excludedPaths, L"_master_image_template/data/", BUILD_NUMBER);
 	}
 
 	// "enginedata.bin" = engine's full data directory
 	{
+#if !defined(RMX_PLATFORM_PS3)
 		std::vector<std::wstring> includedPaths = { L"data/" };
 		std::vector<std::wstring> excludedPaths = { };
+#else
+		std::vector<std::wstring> includedPaths;
+		includedPaths.push_back(L"data/");
+		std::vector<std::wstring> excludedPaths;
+#endif
 		FilePackage::createFilePackage(L"enginedata.bin", engineBasePath, includedPaths, excludedPaths, L"_master_image_template/data/", BUILD_NUMBER);
 	}
 }

@@ -14,15 +14,24 @@
 
 #include "oxygen/platform/PlatformFunctions.h"
 
+#if defined(RMX_PLATFORM_PS3)
+#include <sys/process.h>
+#include <sys/spu_initialize.h>
+#include <cell/sysmodule.h>
+SYS_PROCESS_PARAM(1001, 1024 * 1024)
+#endif
+
 
 // [Added for Switch platform] HJW: I know it's sloppy to put this here... it'll get moved afterwards
 // Building with my env (msys2,gcc) requires this stub for some reason
+#if !defined(RMX_PLATFORM_PS3)
 #ifndef pathconf
 long pathconf(const char* path, int name)
 {
 	errno = ENOSYS;
 	return -1;
 }
+#endif
 #endif
 
 #if defined(PLATFORM_WINDOWS) & !defined(__GNUC__)
@@ -46,6 +55,30 @@ extern "C"
 
 int main(int argc, char** argv)
 {
+#if defined(RMX_PLATFORM_PS3)
+	sys_spu_initialize(6, 1);
+	cellSysmoduleInitialize();
+	cellSysmoduleLoadModule(CELL_SYSMODULE_FS);
+	cellSysmoduleLoadModule(CELL_SYSMODULE_GCM_SYS);
+	cellSysmoduleLoadModule(CELL_SYSMODULE_AUDIO);
+	cellSysmoduleLoadModule(CELL_SYSMODULE_IO);
+	cellSysmoduleLoadModule(CELL_SYSMODULE_SYSUTIL);
+	cellSysmoduleLoadModule(CELL_SYSMODULE_SYSUTIL_GAME);
+
+	if (argc > 0 && argv && argv[0] && argv[0][0])
+	{
+		char path_buf[256];
+		strncpy(path_buf, argv[0], sizeof(path_buf) - 1);
+		path_buf[sizeof(path_buf) - 1] = '\0';
+		char* slash = strrchr(path_buf, '/');
+		if (!slash) slash = strrchr(path_buf, '\\');
+		if (slash)
+		{
+			*slash = '\0';
+			ps3_set_usrdir(path_buf);
+		}
+	}
+#endif
 	EngineMain::earlySetup();
 	PlatformSpecifics::platformStartup();
 
@@ -87,7 +120,9 @@ int main(int argc, char** argv)
 	// Randomization is quite important for server communication
 	randomize();
 
+#if !defined(RMX_PLATFORM_PS3)
 	try
+#endif
 	{
 		// Create engine delegate and engine main instance
 		EngineDelegate myDelegate;
@@ -110,10 +145,12 @@ int main(int argc, char** argv)
 		// Now run the game
 		myMain.execute();
 	}
+#if !defined(RMX_PLATFORM_PS3)
 	catch (const std::exception& e)
 	{
 		RMX_ERROR("Caught unhandled exception in main loop: " << e.what(), );
 	}
+#endif
 
 	return 0;
 }

@@ -63,9 +63,17 @@ void GameMenuControlsDisplay::render(Drawer& drawer, float visibility)
 
 	// Right-aligned entries (in reverse order)
 	pos.x = 400 - 8;
+#if !defined(RMX_PLATFORM_PS3)
 	for (auto it = mControls.crbegin(); it != mControls.crend(); ++it)
+#else
+	for (int i = (int)mControls.size() - 1; i >= 0; --i)
+#endif
 	{
+#if !defined(RMX_PLATFORM_PS3)
 		const Control& control = *it;
+#else
+		const Control& control = mControls[i];
+#endif
 		if (!control.mSpriteKeys.empty() && control.mAlignRight)
 		{
 			drawControl(control, drawer, pos);

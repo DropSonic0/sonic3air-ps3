@@ -68,7 +68,11 @@ namespace rmx
 		static void log(LogLevel logLevel, const std::string& string);
 
 	private:
+#if !defined(RMX_PLATFORM_PS3)
 		static inline std::vector<LoggerBase*> mLoggers;
+#else
+		static std::vector<LoggerBase*> mLoggers;
+#endif
 	};
 
 }

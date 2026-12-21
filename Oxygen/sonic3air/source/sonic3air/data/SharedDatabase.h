@@ -218,6 +218,7 @@ private:
 	static void setupSettings();
 
 private:
+#if !defined(RMX_PLATFORM_PS3)
 	static inline bool mIsInitialized;
 	static inline std::vector<Zone> mAllZones;
 	static inline std::vector<Zone> mAvailableZones;
@@ -225,4 +226,13 @@ private:
 	static inline std::vector<Achievement> mAchievements;
 	static inline std::map<uint32, Achievement*> mAchievementMap;
 	static inline std::vector<Secret> mSecrets;
+#else
+	static bool mIsInitialized;
+	static std::vector<Zone> mAllZones;
+	static std::vector<Zone> mAvailableZones;
+	static std::unordered_map<uint32, Setting> mSettings;
+	static std::vector<Achievement> mAchievements;
+	static std::map<uint32, Achievement*> mAchievementMap;
+	static std::vector<Secret> mSecrets;
+#endif
 };

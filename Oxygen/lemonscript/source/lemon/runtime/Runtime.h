@@ -25,6 +25,10 @@ namespace lemon
 	class API_EXPORT MemoryAccessHandler
 	{
 	public:
+#if defined(RMX_PLATFORM_PS3)
+		virtual ~MemoryAccessHandler() {}
+#endif
+
 		struct SpecializationResult
 		{
 			enum class Result : uint8
@@ -48,6 +52,31 @@ namespace lemon
 		virtual void write32(uint64 address, uint32 value) = 0;
 		virtual void write64(uint64 address, uint64 value) = 0;
 
+#if defined(RMX_PLATFORM_PS3)
+
+		struct FastWindow
+		{
+			uint64 mStart = 0;
+			uint64 mSize = 0;
+			const uint8* mBase = nullptr;
+		};
+		uint64 mFastAddressMask = 0xffffffffffffffffull;
+		FastWindow mFastWindows[3];
+
+		FORCE_INLINE const uint8* findFast(uint64 address, size_t size) const
+		{
+			const uint64 a = address & mFastAddressMask;
+			for (int i = 0; i < 3; ++i)
+			{
+				const FastWindow& w = mFastWindows[i];
+				const uint64 off = a - w.mStart;
+				if (off < w.mSize && (w.mSize - off) >= size)
+					return w.mBase + off;
+			}
+			return nullptr;
+		}
+#endif
+
 		template<typename T> T read(uint64 address) { T::UNSUPPORTED_TYPE; }
 		template<typename T> void write(uint64 address, T value) { T::UNSUPPORTED_TYPE; }
 
@@ -69,6 +98,10 @@ namespace lemon
 	class API_EXPORT RuntimeDetailHandler
 	{
 	public:
+#if defined(RMX_PLATFORM_PS3)
+		virtual ~RuntimeDetailHandler() {}
+#endif
+
 		virtual void preExecuteExternalFunction(const NativeFunction& function, const ControlFlow& controlFlow)  {}
 		virtual void postExecuteExternalFunction(const NativeFunction& function, const ControlFlow& controlFlow) {}
 	};
@@ -97,6 +130,10 @@ namespace lemon
 
 		struct ExecuteConnector : public ExecuteResult
 		{
+#if defined(RMX_PLATFORM_PS3)
+			virtual ~ExecuteConnector() {}
+#endif
+
 			virtual bool handleCall(const Function* func, uint64 callTarget) = 0;
 			virtual bool handleReturn() = 0;
 			virtual bool handleExternalCall(uint64 address) = 0;
@@ -158,6 +195,15 @@ namespace lemon
 		AnyBaseValue getGlobalVariableValue(const GlobalVariable& variable);
 		void setGlobalVariableValue(const GlobalVariable& variable, AnyBaseValue value);
 		int64* accessGlobalVariableValue(const GlobalVariable& variable);
+#if defined(RMX_PLATFORM_PS3)
+		inline int64* accessGlobalVariableValueTyped(const GlobalVariable& variable, size_t sizeInBytes)
+		{
+			uint8* ptr = (uint8*)accessGlobalVariableValue(variable);
+			if (nullptr != ptr && sizeInBytes < 8)
+				ptr += (8 - sizeInBytes);
+			return (int64*)ptr;
+		}
+#endif
 
 		inline const ControlFlow& getMainControlFlow() const  { return *mControlFlows[0]; }
 		inline const ControlFlow& getSelectedControlFlow() const  { return *mSelectedControlFlow; }
@@ -185,8 +231,13 @@ namespace lemon
 		void setupGlobalVariables();
 
 	private:
+#if !defined(RMX_PLATFORM_PS3)
 		inline static ControlFlow* mActiveControlFlow = nullptr;
 		inline static const Environment* mActiveEnvironment = nullptr;
+#else
+		static ControlFlow* mActiveControlFlow;
+		static const Environment* mActiveEnvironment;
+#endif
 
 	private:
 		const Program* mProgram = nullptr;

@@ -13,6 +13,16 @@
 #include "oxygen/application/Configuration.h"
 #include "oxygen/resources/SpriteCollection.h"
 
+#if defined(RMX_PLATFORM_PS3)
+bool SharedDatabase::mIsInitialized = false;
+std::vector<SharedDatabase::Zone> SharedDatabase::mAllZones;
+std::vector<SharedDatabase::Zone> SharedDatabase::mAvailableZones;
+std::unordered_map<uint32, SharedDatabase::Setting> SharedDatabase::mSettings;
+std::vector<SharedDatabase::Achievement> SharedDatabase::mAchievements;
+std::map<uint32, SharedDatabase::Achievement*> SharedDatabase::mAchievementMap;
+std::vector<SharedDatabase::Secret> SharedDatabase::mSecrets;
+#endif
+
 
 void SharedDatabase::initialize()
 {
@@ -21,6 +31,7 @@ void SharedDatabase::initialize()
 
 	// Setup list of zones
 	{
+#if !defined(RMX_PLATFORM_PS3)
 		mAllZones.emplace_back("aiz", "zone01_aiz", "Angel Island Zone",	0x00, 2, 2);
 		mAllZones.emplace_back("hcz", "zone02_hcz", "Hydrocity Zone",		0x01, 2, 2);
 		mAllZones.emplace_back("mgz", "zone03_mgz", "Marble Garden Zone",	0x02, 2, 2);
@@ -35,6 +46,22 @@ void SharedDatabase::initialize()
 		mAllZones.emplace_back("ssz", "zone12_ssz", "Sky Sanctuary Zone",	0x0a, 1, 1);	// Only Act 1
 		mAllZones.emplace_back("dez", "zone13_dez", "Death Egg Zone",		0x0b, 2, 2);
 		mAllZones.emplace_back("ddz", "zone14_ddz", "Doomsday Zone",		0x0c, 1, 0);
+#else
+		mAllZones.push_back(Zone("aiz", "zone01_aiz", "Angel Island Zone",	0x00, 2, 2));
+		mAllZones.push_back(Zone("hcz", "zone02_hcz", "Hydrocity Zone",		0x01, 2, 2));
+		mAllZones.push_back(Zone("mgz", "zone03_mgz", "Marble Garden Zone",	0x02, 2, 2));
+		mAllZones.push_back(Zone("cnz", "zone04_cnz", "Carnival Night Zone",0x03, 2, 2));
+		mAllZones.push_back(Zone("icz", "zone05_icz", "IceCap Zone",		0x05, 2, 2));
+		mAllZones.push_back(Zone("lbz", "zone06_lbz", "Launch Base Zone",	0x06, 2, 2));
+		mAllZones.push_back(Zone("mhz", "zone07_mhz", "Mushroom Hill Zone",	0x07, 2, 2));
+		mAllZones.push_back(Zone("fbz", "zone08_fbz", "Flying Battery Zone",0x04, 2, 2));
+		mAllZones.push_back(Zone("soz", "zone09_soz", "Sandopolis Zone",	0x08, 2, 2));
+		mAllZones.push_back(Zone("lrz", "zone10_lrz", "Lava Reef Zone",		0x09, 2, 2));
+		mAllZones.push_back(Zone("hpz", "zone11_hpz", "Hidden Palace Zone",	0x16, 1, 0));
+		mAllZones.push_back(Zone("ssz", "zone12_ssz", "Sky Sanctuary Zone",	0x0a, 1, 1));
+		mAllZones.push_back(Zone("dez", "zone13_dez", "Death Egg Zone",		0x0b, 2, 2));
+		mAllZones.push_back(Zone("ddz", "zone14_ddz", "Doomsday Zone",		0x0c, 1, 0));
+#endif
 	}
 
 	// Setup gameplay settings

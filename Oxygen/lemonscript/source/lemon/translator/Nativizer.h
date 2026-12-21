@@ -9,7 +9,9 @@
 #pragma once
 
 #include "lemon/runtime/RuntimeOpcode.h"
+#if !defined(RMX_PLATFORM_PS3)
 #include <unordered_map>
+#endif
 
 
 namespace lemon
@@ -46,6 +48,7 @@ namespace lemon
 		{
 			struct ParameterInfo
 			{
+#if !defined(RMX_PLATFORM_PS3)
 				enum class Semantics
 				{
 					INTEGER,
@@ -55,6 +58,17 @@ namespace lemon
 					FIXED_MEMORY_ADDRESS
 				};
 
+#else
+				enum class Semantics
+				{
+					INTEGER,
+					LOCAL_VARIABLE,
+					GLOBAL_VARIABLE,
+					EXTERNAL_VARIABLE,
+					FIXED_MEMORY_ADDRESS,
+					TERMINATOR = 0xff
+				};
+#endif
 				uint16 mOffset = 0;
 				uint8 mOpcodeIndex = 0;
 				Semantics mSemantics = Semantics::INTEGER;

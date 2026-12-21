@@ -11,6 +11,12 @@
 #include "oxygen/rendering/utils/RenderUtils.h"
 #include "oxygen/simulation/EmulatorInterface.h"
 
+PatternManager::PatternManager()
+{
+#if defined(RMX_PLATFORM_PS3)
+	memset(mPatternCache, 0, sizeof(mPatternCache));
+#endif
+}
 
 void PatternManager::refresh()
 {

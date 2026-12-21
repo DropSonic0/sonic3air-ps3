@@ -1,0 +1,35 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="12.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <ClCompile Include="..\..\..\..\libs\tremor\block.c" />
+    <ClCompile Include="..\..\..\..\libs\tremor\codebook.c" />
+    <ClCompile Include="..\..\..\..\libs\tremor\floor0.c" />
+    <ClCompile Include="..\..\..\..\libs\tremor\floor1.c" />
+    <ClCompile Include="..\..\..\..\libs\tremor\info.c" />
+    <ClCompile Include="..\..\..\..\libs\tremor\mapping0.c" />
+    <ClCompile Include="..\..\..\..\libs\tremor\mdct.c" />
+    <ClCompile Include="..\..\..\..\libs\tremor\registry.c" />
+    <ClCompile Include="..\..\..\..\libs\tremor\res012.c" />
+    <ClCompile Include="..\..\..\..\libs\tremor\sharedbook.c" />
+    <ClCompile Include="..\..\..\..\libs\tremor\synthesis.c" />
+    <ClCompile Include="..\..\..\..\libs\tremor\vorbisfile.c" />
+    <ClCompile Include="..\..\..\..\libs\tremor\window.c" />
+    <ClCompile Include="..\..\..\..\..\framework\external\ogg-vorbis\libvorbis\lib\info.c" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="..\..\..\..\libs\tremor\block.h" />
+    <ClInclude Include="..\..\..\..\libs\tremor\codebook.h" />
+    <ClInclude Include="..\..\..\..\libs\tremor\codec_internal.h" />
+    <ClInclude Include="..\..\..\..\libs\tremor\config_types.h" />
+    <ClInclude Include="..\..\..\..\libs\tremor\ivorbiscodec.h" />
+    <ClInclude Include="..\..\..\..\libs\tremor\ivorbisfile.h" />
+    <ClInclude Include="..\..\..\..\libs\tremor\lsp_lookup.h" />
+    <ClInclude Include="..\..\..\..\libs\tremor\mdct.h" />
+    <ClInclude Include="..\..\..\..\libs\tremor\mdct_lookup.h" />
+    <ClInclude Include="..\..\..\..\libs\tremor\misc.h" />
+    <ClInclude Include="..\..\..\..\libs\tremor\os.h" />
+    <ClInclude Include="..\..\..\..\libs\tremor\registry.h" />
+    <ClInclude Include="..\..\..\..\libs\tremor\window.h" />
+    <ClInclude Include="..\..\..\..\libs\tremor\window_lookup.h" />
+  </ItemGroup>
+</Project>

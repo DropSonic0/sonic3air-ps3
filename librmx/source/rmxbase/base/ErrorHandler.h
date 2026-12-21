@@ -69,6 +69,9 @@ namespace rmx
 		class LoggerInterface
 		{
 		public:
+#if defined(RMX_PLATFORM_PS3)
+			virtual ~LoggerInterface() {}
+#endif
 			virtual void logMessage(ErrorSeverity errorSeverity, const std::string& message) = 0;
 		};
 
@@ -89,6 +92,9 @@ namespace rmx
 			};
 
 		public:
+#if defined(RMX_PLATFORM_PS3)
+			virtual ~MessageBoxInterface() {}
+#endif
 			virtual Result showMessageBox(DialogType dialogType, ErrorSeverity errorSeverity, const std::string& message, const char* filename, int line) = 0;
 		};
 
@@ -100,9 +106,17 @@ namespace rmx
 		static void setIgnoreAssertsWithHash(uint64 hash, bool ignore);
 
 	public:
+#if !defined(RMX_PLATFORM_PS3)
 		static inline LoggerInterface* mLogger = nullptr;
 		static inline MessageBoxInterface* mMessageBoxImplementation = nullptr;
 		static inline std::function<uint64()> mNativeWindowHandleProvider;
 		static inline bool mShowAssertMessageBox = true;
+#else
+		static LoggerInterface* mLogger;
+		static MessageBoxInterface* mMessageBoxImplementation;
+		typedef uint64 (*NativeWindowHandleProviderFn)();
+		static NativeWindowHandleProviderFn mNativeWindowHandleProvider;
+		static bool mShowAssertMessageBox;
+#endif
 	};
 }

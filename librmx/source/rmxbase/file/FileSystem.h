@@ -24,7 +24,11 @@ namespace rmx
 		FileSystem();
 		~FileSystem();
 
+#if defined(RMX_PLATFORM_PS3)
+		inline int getLastErrorCode() const  { return mLastErrorCode; }
+#else
 		inline const std::error_code& getLastErrorCode() const  { return mLastErrorCode; }
+#endif
 
 		bool exists(std::wstring_view filename);
 		bool isFile(std::wstring_view path);
@@ -99,7 +103,11 @@ namespace rmx
 		mutable std::wstring mTempPath;		// Only for temporary internal use
 		mutable std::wstring mTempPath2;	// Only for temporary internal use
 
+#if defined(RMX_PLATFORM_PS3)
+		int mLastErrorCode = 0;
+#else
 		std::error_code mLastErrorCode;
+#endif
 	};
 
 }

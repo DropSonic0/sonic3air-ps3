@@ -25,6 +25,9 @@
 // General includes
 #include "rmxbase.h"
 #include "rmxmedia_externals.h"
+#if defined(RMX_PLATFORM_PS3)
+#include "rmxmedia/opengl/PS3GLCompat.h"
+#endif
 
 // RMX modules
 #include "rmxmedia/file/FileProviderSDL.h"

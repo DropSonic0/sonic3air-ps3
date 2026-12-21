@@ -42,6 +42,7 @@ namespace rmx
 
 	bool VideoManager::setVideoMode(const VideoConfig& videoconfig)
 	{
+#if !defined(RMX_PLATFORM_PS3)
 		// Change video mode
 		uint32 flags = 0;
 	#ifdef RMX_WITH_OPENGL_SUPPORT
@@ -101,6 +102,7 @@ namespace rmx
 			glAlphaFunc(GL_GREATER, 0.001f);
 		#endif
 		}
+	#endif
 	#endif
 		return true;
 	}
@@ -211,11 +213,15 @@ namespace rmx
 	{
 		if (mVideoConfig.mAutoClearScreen)
 		{
+#if !defined(RMX_PLATFORM_PS3)
 		#ifdef RMX_WITH_OPENGL_SUPPORT
 			if (mVideoConfig.mRenderer == VideoConfig::Renderer::OPENGL)
 			{
 				glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 			}
+		#endif
+#else
+			glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 		#endif
 		}
 	}
@@ -224,11 +230,15 @@ namespace rmx
 	{
 		if (mVideoConfig.mAutoSwapBuffers)
 		{
+#if !defined(RMX_PLATFORM_PS3)
 		#ifdef RMX_WITH_OPENGL_SUPPORT
 			if (mVideoConfig.mRenderer == VideoConfig::Renderer::OPENGL)
 			{
 				SDL_GL_SwapWindow(mMainWindow);
 			}
+		#endif
+#else
+			SDL_GL_SwapWindow(mMainWindow);;
 		#endif
 		}
 		mReshaped = false;

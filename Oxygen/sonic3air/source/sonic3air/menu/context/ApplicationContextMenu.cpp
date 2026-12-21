@@ -29,11 +29,20 @@ void ApplicationContextMenu::initialize()
 
 	if (mItems.empty())
 	{
+#if !defined(RMX_PLATFORM_PS3)
 		mItems.emplace_back(Item { "Open saved data " PLATFORM_DIRECTORY_STRING, Item::Function::OPEN_SAVED_DATA_DIRECTORY });
 		mItems.emplace_back(Item { "Open mods " PLATFORM_DIRECTORY_STRING,		Item::Function::OPEN_MODS_DIRECTORY });
+#else
+		mItems.push_back(Item { "Open saved data " PLATFORM_DIRECTORY_STRING, Item::Function::OPEN_SAVED_DATA_DIRECTORY });
+		mItems.push_back(Item { "Open mods " PLATFORM_DIRECTORY_STRING,		Item::Function::OPEN_MODS_DIRECTORY });
+#endif
 	#if 0
 		// TODO: This does not work well on Windows
+#if !defined(RMX_PLATFORM_PS3)
 		mItems.emplace_back(Item { "Open log file",						Item::Function::OPEN_LOGFILE });
+#else
+		mItems.push_back(Item { "Open log file",						Item::Function::OPEN_LOGFILE });
+#endif
 	#endif
 
 		mBaseInnerRect.set(2, 24, 210, 24);

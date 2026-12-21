@@ -13,6 +13,11 @@
 #include "oxygen/application/Application.h"
 #include "oxygen/application/Configuration.h"
 
+#if defined(RMX_PLATFORM_PS3)
+#include <sys/time_util.h>
+#include <sys/sys_time.h>
+#include <stdio.h>
+#endif
 
 AudioOutBase::AudioOutBase() :
 	mAudioPlayer(mAudioCollection)

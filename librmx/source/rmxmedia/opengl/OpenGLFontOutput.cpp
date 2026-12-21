@@ -108,6 +108,10 @@ void OpenGLFontOutput::buildVertexGroups(VertexGroups& outVertexGroups, const st
 		vertices[4].mTexcoords.set(sprite.mUVEnd.x,   sprite.mUVStart.y);
 		vertices[5].mTexcoords.set(sprite.mUVStart.x, sprite.mUVStart.y);
 	}
+
+#if defined(RMX_PLATFORM_PS3)
+	mAtlas.flushTextureUpdates();
+#endif
 }
 
 bool OpenGLFontOutput::loadTexture(const Font::TypeInfo& typeInfo)

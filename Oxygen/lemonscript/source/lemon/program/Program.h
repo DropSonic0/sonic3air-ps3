@@ -15,6 +15,9 @@
 
 namespace lemon
 {
+#if defined(RMX_PLATFORM_PS3)
+	class ControlFlow;
+#endif
 	class MemoryAccessHandler;
 	class Module;
 	class NativizedOpcodeProvider;
@@ -63,6 +66,12 @@ namespace lemon
 		// Data types
 		const DataTypeDefinition* getDataTypeByID(uint16 dataTypeID) const;
 
+#if defined(RMX_PLATFORM_PS3)
+		typedef void (*FastCallFunc)(ControlFlow& flow);
+		void registerFastCall(FlyweightString name, size_t paramCount, FastCallFunc func);
+		FastCallFunc getFastCall(uint64 nameHash, size_t paramCount) const;
+#endif
+
 		inline int getOptimizationLevel() const  { return mOptimizationLevel; }
 		void setOptimizationLevel(int level)	 { mOptimizationLevel = level; }
 
@@ -94,6 +103,10 @@ namespace lemon
 
 		// Data types
 		std::vector<const DataTypeDefinition*> mDataTypes;
+
+#if defined(RMX_PLATFORM_PS3)
+		std::unordered_map<uint64, FastCallFunc> mFastCalls;
+#endif
 
 		int mOptimizationLevel = 3;
 	};

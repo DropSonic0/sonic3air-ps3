@@ -23,6 +23,35 @@
 #include <lemon/runtime/StandardLibrary.h>
 #include <lemon/utility/PragmaSplitter.h>
 
+#if defined(RMX_PLATFORM_PS3)
+#include <setjmp.h>
+
+namespace lemon
+{
+	static jmp_buf sCompilerJmpBuf;
+	static bool sCompilerJmpArmed = false;
+	static std::string sAbortMessage;
+	static uint32 sAbortLine = 0;
+	static int sAbortCode = 0;
+
+	void setCompilerAbortInfo(const std::string& message, uint32 lineNumber, int errorCode)
+	{
+		sAbortMessage = message;
+		sAbortLine = lineNumber;
+		sAbortCode = errorCode;
+	}
+
+	void abortCompilation()
+	{
+		if (sCompilerJmpArmed)
+		{
+			sCompilerJmpArmed = false;
+			longjmp(sCompilerJmpBuf, 1);
+		}
+		abort();
+	}
+}
+#endif
 
 struct ModuleAppendedInfo : public lemon::Module::AppendedInfo
 {
@@ -161,6 +190,10 @@ LemonScriptProgram::LoadScriptsResult LemonScriptProgram::loadScripts(std::wstri
 	{
 		mInternal.mProgram.addModule(*module);
 	}
+
+#if defined(RMX_PLATFORM_PS3)
+	EngineMain::getDelegate().registerNativizedCode(mInternal.mProgram);
+#endif
 
 	Configuration& config = Configuration::instance();
 
@@ -344,12 +377,12 @@ LemonScriptProgram::LoadingResult LemonScriptProgram::loadAllScriptModules(const
 			if (mInternal.mScriptModule.getScriptBasePath().empty())
 			{
 				// TODO: Make this more generic, and especially less specific for S3AIR
-				const std::vector<std::wstring> candidatePaths = { L"./scripts/", L"./bonus/sonic3air_dev/scripts/" };
-				for (const std::wstring& candidate : candidatePaths)
+				static const wchar_t* candidatePaths[] = { L"./scripts/", L"./bonus/sonic3air_dev/scripts/" };
+				for (size_t i = 0; i < sizeof(candidatePaths) / sizeof(candidatePaths[0]); ++i)
 				{
-					if (FTX::FileSystem->exists(candidate + L"main.lemon"))
+					if (FTX::FileSystem->exists(std::wstring(candidatePaths[i]) + L"main.lemon"))
 					{
-						mInternal.mScriptModule.setScriptBasePath(candidate);
+						mInternal.mScriptModule.setScriptBasePath(candidatePaths[i]);
 						break;
 					}
 				}
@@ -476,19 +509,42 @@ LemonScriptProgram::LoadingResult LemonScriptProgram::loadScriptModule(lemon::Mo
 	//options.mOutputCombinedSource = L"combined_source.lemon";	// Just for debugging preprocessor issues
 	//options.mOutputTranslatedSource = L"output.cpp";			// For testing translation
 	lemon::Compiler compiler(module, globalsLookup, options);
+	std::vector<lemon::Compiler::ErrorMessage> errors;
 
+#if !defined(RMX_PLATFORM_PS3)
 	try
 	{
 		const bool compileSuccess = compiler.loadScript(filename);
-		if (compileSuccess || compiler.getErrors().empty())
+		errors = compiler.getErrors();
+		if (compileSuccess || errors.empty())
 			return LoadingResult::SUCCESS;
 	}
 	catch (...)
 	{
 		RMX_ERROR("Script compilation failed due to an unhandled exception", );
 	}
+#else
+	lemon::sCompilerJmpArmed = true;
+	if (setjmp(lemon::sCompilerJmpBuf) == 0)
+	{
+		const bool compileSuccess = compiler.loadScript(filename);
+		lemon::sCompilerJmpArmed = false;
+		errors = compiler.getErrors();
+		if (compileSuccess || errors.empty())
+			return LoadingResult::SUCCESS;
+	}
+	else
+	{
+		lemon::sCompilerJmpArmed = false;
+		lemon::Compiler::ErrorMessage errorMessage;
+		errorMessage.mMessage = lemon::sAbortMessage;
+		errorMessage.mError.mLineNumber = lemon::sAbortLine;
+		errorMessage.mError.mCode = (lemon::CompilerError::Code)lemon::sAbortCode;
+		errors.push_back(errorMessage);
+	}
+#endif
 
-	for (const lemon::Compiler::ErrorMessage& error : compiler.getErrors())
+	for (const lemon::Compiler::ErrorMessage& error : errors)
 	{
 		String errorMessage;
 		if (nullptr != error.mSourceFileInfo)
@@ -498,7 +554,7 @@ LemonScriptProgram::LoadingResult LemonScriptProgram::loadScriptModule(lemon::Mo
 		LogDisplay::instance().addLogError(errorMessage);
 	}
 
-	const lemon::Compiler::ErrorMessage& error = compiler.getErrors().front();
+	const lemon::Compiler::ErrorMessage& error = errors.front();
 	std::string text = error.mMessage + ".";	// Because error messages usually don't end with a dot
 	switch (error.mError.mCode)
 	{

@@ -8,6 +8,33 @@
 
 #include "rmxbase.h"
 
+#if defined(RMX_PLATFORM_PS3)
+std::vector<rmx::LoggerBase*> rmx::Logging::mLoggers;
+#endif
+
+#if defined(RMX_PLATFORM_PS3)
+static char gPS3UsrDir[256] = "/dev_hdd0/game/SONIC3AIR/USRDIR";
+
+extern "C" void ps3_set_usrdir(const char* path)
+{
+	if (path && path[0])
+	{
+		strncpy(gPS3UsrDir, path, sizeof(gPS3UsrDir) - 1);
+		gPS3UsrDir[sizeof(gPS3UsrDir) - 1] = '\0';
+		size_t len = strlen(gPS3UsrDir);
+		if (len > 0 && (gPS3UsrDir[len - 1] == '/' || gPS3UsrDir[len - 1] == '\\'))
+		{
+			gPS3UsrDir[len - 1] = '\0';
+		}
+	}
+}
+
+extern "C" const char* ps3_get_usrdir()
+{
+	return gPS3UsrDir;
+}
+#endif
+
 #if defined(PLATFORM_WINDOWS)
 	#define WIN32_LEAN_AND_MEAN
 	#include "CleanWindowsInclude.h"
@@ -17,7 +44,9 @@
 	#include <psp2/kernel/clib.h>
 #endif
 
+#if !defined(RMX_PLATFORM_PS3)
 #include <chrono>
+#endif
 #include <ctime>
 #include <iomanip>
 #include <sstream>
@@ -154,7 +183,11 @@ namespace rmx
 
 	void Logging::addLogger(LoggerBase& logger)
 	{
+#if defined(RMX_PLATFORM_PS3)
+		mLoggers.push_back(&logger);
+#else
 		mLoggers.emplace_back(&logger);
+#endif
 	}
 
 	void Logging::log(LogLevel logLevel, const std::string& string)

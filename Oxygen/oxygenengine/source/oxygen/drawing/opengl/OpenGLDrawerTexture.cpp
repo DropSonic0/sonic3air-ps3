@@ -20,17 +20,36 @@ void OpenGLDrawerTexture::updateFromBitmap(const Bitmap& bitmap)
 	// Need to update these, as "loadBitmap" changed the OpenGL texture parameters
 	mSamplingMode = SamplingMode::POINT;
 	mWrapMode = TextureWrapMode::CLAMP;
+
+#if defined(RMX_PLATFORM_PS3)
+	mOwner.accessBitmap().clear();
+#endif
 }
 
 void OpenGLDrawerTexture::setupAsRenderTarget(const Vec2i& size)
 {
+#if defined(RMX_PLATFORM_PS3)
+	mTexture.setup(size, rmx::OpenGLHelper::FORMAT_RGBA);
+
+	glBindTexture(GL_TEXTURE_2D, mTexture.getHandle());
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_ALLOCATION_HINT_SCE, GL_TEXTURE_LINEAR_GPU_SCE);
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+	glTexImage2D(GL_TEXTURE_2D, 0, GL_ARGB_SCE, size.x, size.y, 0, GL_BGRA, GL_UNSIGNED_INT_8_8_8_8_REV, nullptr);
+#else
 	mTexture.setup(size, rmx::OpenGLHelper::FORMAT_RGB);
+#endif
 
 	if (mFrameBuffer.getHandle() == 0)
 	{
 		mFrameBuffer.create();
 		mFrameBuffer.attachTexture(GL_COLOR_ATTACHMENT0, mTexture.getHandle(), GL_TEXTURE_2D);
 		mFrameBuffer.finishCreation();
+#if defined(RMX_PLATFORM_PS3)
+		RMX_LOG_INFO("[FBO] game screen render target " << size.x << "x" << size.y << ", status = 0x" << std::hex << (unsigned int)glCheckFramebufferStatus(GL_FRAMEBUFFER) << std::dec);
+#endif
 		mFrameBuffer.unbind();
 	}
 }
@@ -39,7 +58,7 @@ void OpenGLDrawerTexture::writeContentToBitmap(Bitmap& outBitmap)
 {
 	outBitmap.create(mTexture.getSize().x, mTexture.getSize().y);
 
-#if !defined(RMX_USE_GLES2)
+#if !defined(RMX_USE_GLES2) && !defined(RMX_PLATFORM_PS3)
 	glActiveTexture(GL_TEXTURE0);
 	glBindTexture(GL_TEXTURE_2D, mTexture.getHandle());
 	glGetTexImage(GL_TEXTURE_2D, 0, GL_RGBA, GL_UNSIGNED_BYTE, outBitmap.getData());

@@ -57,6 +57,11 @@ public:
 
 	void convertToRGBA(Bitmap& output, const uint32* palette, size_t paletteSize) const;
 
+#if defined(RMX_PLATFORM_PS3)
+	void rescale(const PaletteBitmap& source, int wid, int hgt);
+	void rescale(int wid, int hgt);
+#endif
+
 	// Operators
 	inline uint8& operator[](size_t index)							{ return mData[index]; }
 	inline const uint8& operator[](size_t index) const				{ return mData[index]; }

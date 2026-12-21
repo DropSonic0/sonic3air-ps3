@@ -15,6 +15,12 @@ namespace lemon
 
 	ParserHelper::OperatorLookup ParserHelper::mOperatorLookup;
 
+#if defined(RMX_PLATFORM_PS3)
+	const ParserHelper::Lookup ParserHelper::mLookup;
+	const ParserHelper::DigitLookup ParserHelper::mDigitLookupHex = ParserHelper::DigitLookup(true);
+	const ParserHelper::DigitLookup ParserHelper::mDigitLookupDec = ParserHelper::DigitLookup(false);
+#endif
+
 	bool ParserHelper::OperatorLookup::isOperatorCharacter(char character)
 	{
 		if (!mInitialized)
@@ -78,12 +84,24 @@ namespace lemon
 
 	void ParserHelper::OperatorLookup::initialize()
 	{
+#if !defined(RMX_PLATFORM_PS3)
 		static_assert(sizeof(AnyBaseValue) == 8);	// This just needs to be placed anywhere, why not here
+#else
+		static_assert(sizeof(AnyBaseValue) == 8, "AnyBaseValue size must be 8");
+#endif
 
 		if (mInitialized)
 			return;
 
+#if !defined(RMX_PLATFORM_PS3)
 		const std::vector<std::pair<std::string_view, Operator>> operatorStrings =
+#else
+		struct OperatorPair {
+			std::string_view first;
+			Operator second;
+		};
+		const OperatorPair operatorStrings[] =
+#endif
 		{
 			{ "=",   Operator::ASSIGN },
 			{ "+=",  Operator::ASSIGN_PLUS },
@@ -427,7 +445,12 @@ namespace lemon
 				if (errorCheck & 0x80)
 					return result;
 
+
+#if !defined(RMX_PLATFORM_PS3)
 				doubleNumber += (double)fractionalPart * std::pow(0.1, fractionalString.length());
+#else
+				doubleNumber += (double)fractionalPart * std::pow(0.1, (double)fractionalString.length());
+#endif
 			}
 
 			if (!exponentString.empty())
@@ -450,7 +473,11 @@ namespace lemon
 				if (errorCheck & 0x80)
 					return result;
 
+#if !defined(RMX_PLATFORM_PS3)
 				doubleNumber *= std::pow(10.0, negativeExponent ? -exponentPart : exponentPart);
+#else
+				doubleNumber *= std::pow(10.0, (double)(negativeExponent ? -exponentPart : exponentPart));
+#endif
 			}
 
 			if (isFloat)

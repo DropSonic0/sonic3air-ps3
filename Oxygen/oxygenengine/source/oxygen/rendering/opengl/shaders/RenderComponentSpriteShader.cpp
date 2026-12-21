@@ -48,8 +48,12 @@ void RenderComponentSpriteShader::draw(const renderitems::ComponentSpriteInfo& s
 		if (nullptr == texture)
 			return;
 
+#if defined(RMX_PLATFORM_PS3)
+		mShader.setTexture("SpriteTexture", texture->getHandle(), GL_TEXTURE_2D);
+#else
 		glActiveTexture(GL_TEXTURE0);
 		glBindTexture(GL_TEXTURE_2D, texture->getHandle());
+#endif
 	}
 
 	// Update uniforms

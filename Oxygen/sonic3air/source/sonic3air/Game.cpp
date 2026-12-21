@@ -560,6 +560,21 @@ void Game::onPostUpdateFrame()
 
 void Game::onUpdateControls()
 {
+#if defined(RMX_PLATFORM_PS3)
+	if (mScriptPauseCooldown > 0)
+		--mScriptPauseCooldown;
+
+	if (mScriptPauseRequested)
+	{
+		mScriptPauseRequested = false;
+		mScriptPauseCooldown = 20;
+		++mScriptPauseAttempts;
+
+		ControlsIn::Gamepad& gamepad = ControlsIn::instance().getGamepad(0);
+		gamepad.mIgnoreInput &= ~(uint16)ControlsIn::Button::START;
+		ControlsIn::instance().injectInput(0, gamepad.mCurrentInput | (uint16)ControlsIn::Button::START);
+	}
+#else
 	if (mSkippableCutsceneFrames > 0 || mButtonYPressedDuringSkippableCutscene)	// Last check makes sure we'll ignore the press until it gets released
 	{
 		// Block input to the game
@@ -569,6 +584,7 @@ void Game::onUpdateControls()
 			ControlsIn::instance().injectEmptyInputs();
 		}
 	}
+#endif
 }
 
 void Game::updateSpecialInput(float timeElapsed)
@@ -638,6 +654,35 @@ bool Game::shouldPauseOnFocusLoss() const
 {
 	return (GameApp::hasInstance() && Application::instance().getSimulation().isRunning() && Application::instance().getSimulation().getSpeed() > 0.0f && !isInMainMenuMode());
 }
+#if defined(RMX_PLATFORM_PS3)
+
+bool Game::isScriptPaused() const
+{
+	return (nullptr != mEmulatorInterface) && (mEmulatorInterface->readMemory16(0xfffff63a) != 0);
+}
+
+void Game::requestScriptPause()
+{
+	if (isScriptPaused() || mScriptPauseRequested || mScriptPauseCooldown > 0 || mScriptPauseAttempts >= 3)
+		return;
+
+	const uint8 gameMode = mEmulatorInterface->readMemory8(0xfffff600) & 0x7f;
+	if (gameMode != 0x0c && gameMode != 0x34)
+		return;
+
+	if (gameMode == 0x0c && (int8)mEmulatorInterface->readMemory8(0xfffff711) == 0)
+		return;
+
+	mScriptPauseRequested = true;
+}
+
+void Game::resetScriptPauseRequest()
+{
+	mScriptPauseRequested = false;
+	mScriptPauseCooldown = 0;
+	mScriptPauseAttempts = 0;
+}
+#endif
 
 void Game::fillDebugVisualization(Bitmap& bitmap, int& mode)
 {

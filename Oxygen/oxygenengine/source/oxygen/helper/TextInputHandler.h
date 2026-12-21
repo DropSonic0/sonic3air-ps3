@@ -9,7 +9,18 @@
 #pragma once
 
 #include <rmxbase.h>
+#if !defined(RMX_PLATFORM_PS3)
 #include <optional>
+#else
+struct MarkedRangeStartFallback
+{
+	size_t mValue = 0xffffffff;
+	bool has_value() const { return mValue != 0xffffffff; }
+	size_t operator*() const { return mValue; }
+	void reset() { mValue = 0xffffffff; }
+	MarkedRangeStartFallback& operator=(size_t val) { mValue = val; return *this; }
+};
+#endif
 
 
 class TextInputHandler
@@ -20,7 +31,12 @@ public:
 
 	inline size_t getCursorPosition() const  { return mCursorPosition; }
 	void setCursorPosition(size_t position);
+
+#if !defined(RMX_PLATFORM_PS3)
 	const std::optional<size_t>& getMarkedRangeStart() const  { return mMarkedRangeStart; }
+#else
+	inline const MarkedRangeStartFallback& getMarkedRangeStart() const { return mMarkedRangeStart; }
+#endif
 
 	void keyboard(const rmx::KeyboardEvent& ev);
 	void textinput(const rmx::TextInputEvent& ev);
@@ -33,5 +49,9 @@ private:
 private:
 	std::wstring mText;
 	size_t mCursorPosition = 0;
+#if !defined(RMX_PLATFORM_PS3)
 	std::optional<size_t> mMarkedRangeStart;
+#else
+	MarkedRangeStartFallback mMarkedRangeStart;
+#endif
 };

@@ -1,0 +1,22 @@
+
+=== Build for Playstation 3 using Visual Studio ===
+
+
+PLEASE NOTE:
+
+>>> What you need
+
+PS3 SDK 4.75.
+ProDG v4.70.
+Visual Studio 2013 (Community or Professional edition) with the "Desktop development with C++"
+workload installed.
+
+>>> Build the manuan Visual Studio solution
+
+Open the "sonic3air-PS3.sln" right next to this text file. Choose "Solution'sonic3air-PS3'(13 projects)" as "Build Solution"
+wait for the sonic3air.elf in "PS3_Release" folder. That's all.
+
+
+>>> Build automatic solution
+
+Open the "mastering_ps3.bat" in "sonic3air\___internal\mastering" wait for the sonic3air.pkg That's all.

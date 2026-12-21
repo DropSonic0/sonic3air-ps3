@@ -9,6 +9,31 @@
 #include "rmxbase.h"
 #include <fstream>
 
+#if defined(RMX_PLATFORM_PS3)
+	#include <dirent.h>
+	#include <sys/stat.h>
+	#include <unistd.h>
+
+#ifndef S_ISDIR
+	#ifdef S_IFDIR
+		#ifdef S_IFMT
+			#define S_ISDIR(m) (((m) & S_IFMT) == S_IFDIR)
+		#else
+			#define S_ISDIR(m) (((m) & 0xF000) == S_IFDIR)
+		#endif
+	#else
+		#define S_ISDIR(m) (((m) & 0170000) == 0040000)
+	#endif
+#endif
+
+extern "C" int stat(const char* path, struct stat* buf);
+
+static inline int rmx_stat(const char* path, struct stat* buf)
+{
+	return stat(path, buf);
+}
+#endif
+
 #ifdef PLATFORM_WINDOWS
 	#include <filesystem>
 	namespace std_filesystem = std::filesystem;
@@ -41,6 +66,10 @@
 
 namespace rmx
 {
+#if defined(RMX_PLATFORM_PS3)
+	int FileIO::mLastErrorCode = 0;
+#endif
+
 	namespace
 	{
 		bool createDir(const WString& path, bool recursive)
@@ -55,6 +84,10 @@ namespace rmx
 				while (pos < path.length())
 				{
 					pos = path.findChars(L"/\\", pos + 1, +1);
+#if defined(RMX_PLATFORM_PS3)
+					if (pos < 0)
+						pos = path.length();
+#endif
 					subpath.makeSubString(path, 0, pos);
 					if (!std_filesystem::exists(*subpath))
 					{
@@ -74,6 +107,32 @@ namespace rmx
 			#else
 				#error "Unsupported platform"
 			#endif
+			}
+		#elif defined(RMX_PLATFORM_PS3)
+			if (recursive)
+			{
+				WString subpath;
+				subpath.expand(path.length() + 1);
+				int pos = 0;
+				while (pos < path.length())
+				{
+					pos = path.findChars(L"/\\", pos + 1, +1);
+					if (pos < 0)
+						pos = path.length();
+					subpath.makeSubString(path, 0, pos);
+					const std::string subpathUTF8 = rmx::convertToUTF8(*subpath);
+					struct stat st;
+					if (rmx_stat(subpathUTF8.c_str(), &st) != 0)
+					{
+						if (mkdir(subpathUTF8.c_str(), 0777) != 0)
+							return false;
+					}
+				}
+				return true;
+			}
+			else
+			{
+				return (mkdir(*path.toUTF8(), 0777) == 0);
 			}
 		#else
 			// TODO
@@ -162,7 +221,11 @@ namespace rmx
 					continue;
 
 				struct stat fileinfo;
+#if defined(RMX_PLATFORM_PS3)
+				if (rmx_stat((basePathUTF8 + name).c_str(), &fileinfo) != 0)
+#else
 				if (stat((basePathUTF8 + name).c_str(), &fileinfo) != 0)
+#endif
 					continue;
 
 				if (S_ISDIR(fileinfo.st_mode))
@@ -170,7 +233,11 @@ namespace rmx
 					// Directory
 					if (recursive || nullptr != outSubDirectories)
 					{
+#if defined(RMX_PLATFORM_PS3)
+						subDirectories.push_back(*String(name).toWString());
+#else
 						subDirectories.emplace_back(*String(name).toWString());
+#endif
 					}
 				}
 				else
@@ -245,6 +312,11 @@ namespace rmx
 		static FileNameCharacterValidityLookup mFileNameCharacterValidityLookup(false);
 		static FileNameCharacterValidityLookup mFilePathCharacterValidityLookup(true);
 
+#if defined(RMX_PLATFORM_PS3)
+		inline void clearErrorCode(int& ec)               { ec = 0; }
+#else
+		inline void clearErrorCode(std::error_code& ec)  { ec.clear(); }
+#endif
 	}
 
 
@@ -253,6 +325,10 @@ namespace rmx
 	#ifdef USE_STD_FILESYSTEM
 		const std_filesystem::path fspath(path.data());
 		return std_filesystem::exists(fspath);
+	#elif defined(RMX_PLATFORM_PS3)
+		const std::string pathUTF8 = rmx::convertToUTF8(path);
+		struct stat st;
+		return (rmx_stat(pathUTF8.c_str(), &st) == 0);
 	#else
 		RMX_ASSERT(false, "Not implemented: FileIO::exists");
 		return false;
@@ -264,6 +340,14 @@ namespace rmx
 	#ifdef USE_STD_FILESYSTEM
 		const std_filesystem::path fspath(path.data());
 		return std_filesystem::is_regular_file(fspath);
+	#elif defined(RMX_PLATFORM_PS3)
+		const std::string pathUTF8 = rmx::convertToUTF8(path);
+		struct stat st;
+		if (rmx_stat(pathUTF8.c_str(), &st) == 0)
+		{
+			return !S_ISDIR(st.st_mode);
+		}
+		return false;
 	#else
 		RMX_ASSERT(false, "Not implemented: FileIO::isFile");
 		return false;
@@ -275,6 +359,14 @@ namespace rmx
 	#ifdef USE_STD_FILESYSTEM
 		const std_filesystem::path fspath(path.data());
 		return std_filesystem::is_directory(fspath);
+	#elif defined(RMX_PLATFORM_PS3)
+		const std::string pathUTF8 = rmx::convertToUTF8(path);
+		struct stat st;
+		if (rmx_stat(pathUTF8.c_str(), &st) == 0)
+		{
+			return S_ISDIR(st.st_mode);
+		}
+		return false;
 	#else
 		RMX_ASSERT(false, "Not implemented: FileIO::isDirectory");
 		return false;
@@ -283,7 +375,11 @@ namespace rmx
 
 	bool FileIO::getFileSize(std::wstring_view filename, uint64& outSize)
 	{
+#if defined(RMX_PLATFORM_PS3)
+		clearErrorCode(mLastErrorCode);
+#else
 		mLastErrorCode.clear();
+#endif
 
 	#if defined(USE_STD_FILESYSTEM) && !defined(PLATFORM_MAC)
 		const std_filesystem::path fspath(filename.data());
@@ -303,7 +399,11 @@ namespace rmx
 
 	bool FileIO::getFileTime(std::wstring_view filename, time_t& outTime)
 	{
+#if defined(RMX_PLATFORM_PS3)
+		clearErrorCode(mLastErrorCode);
+#else
 		mLastErrorCode.clear();
+#endif
 
 	#if defined(USE_STD_FILESYSTEM)
 		const std_filesystem::path fspath(filename.data());
@@ -315,6 +415,15 @@ namespace rmx
 		const std::chrono::system_clock::time_point timePoint = std::chrono::time_point_cast<std::chrono::system_clock::duration>(time - std_filesystem::file_time_type::clock::now() + std::chrono::system_clock::now());
 		outTime = std::chrono::system_clock::to_time_t(timePoint);
 		return true;
+	#elif defined(RMX_PLATFORM_PS3)
+		const std::string pathUTF8 = rmx::convertToUTF8(filename);
+		struct stat st;
+		if (rmx_stat(pathUTF8.c_str(), &st) == 0)
+		{
+			outTime = st.st_mtime;
+			return true;
+		}
+		return false;
 	#else
 		RMX_ASSERT(false, "Not implemented: FileIO::getFileTime");
 		return false;
@@ -391,13 +500,21 @@ namespace rmx
 
 	bool FileIO::renameFile(const std::wstring& oldFilename, const std::wstring& newFilename)
 	{
+#if defined(RMX_PLATFORM_PS3)
+		clearErrorCode(mLastErrorCode);
+#else
 		mLastErrorCode.clear();
+#endif
 
 	#if defined(USE_STD_FILESYSTEM)
 		const std_filesystem::path fspathOld(oldFilename.data());
 		const std_filesystem::path fspathNew(newFilename.data());
 		std_filesystem::rename(fspathOld, fspathNew, mLastErrorCode);
 		return !mLastErrorCode;
+	#elif defined(RMX_PLATFORM_PS3)
+		const std::string oldUTF8 = rmx::convertToUTF8(oldFilename);
+		const std::string newUTF8 = rmx::convertToUTF8(newFilename);
+		return (rename(oldUTF8.c_str(), newUTF8.c_str()) == 0);
 	#else
 		RMX_ASSERT(false, "Not implemented: FileIO::renameFile");
 		return false;
@@ -406,13 +523,21 @@ namespace rmx
 
 	bool FileIO::renameDirectory(const std::wstring& oldFilename, const std::wstring& newFilename)
 	{
+#if defined(RMX_PLATFORM_PS3)
+		clearErrorCode(mLastErrorCode);
+#else
 		mLastErrorCode.clear();
+#endif
 
 	#if defined(USE_STD_FILESYSTEM)
 		const std_filesystem::path fspathOld(oldFilename.data());
 		const std_filesystem::path fspathNew(newFilename.data());
 		std_filesystem::rename(fspathOld, fspathNew, mLastErrorCode);
 		return !mLastErrorCode;
+	#elif defined(RMX_PLATFORM_PS3)
+		const std::string oldUTF8 = rmx::convertToUTF8(oldFilename);
+		const std::string newUTF8 = rmx::convertToUTF8(newFilename);
+		return (rename(oldUTF8.c_str(), newUTF8.c_str()) == 0);
 	#else
 		RMX_ASSERT(false, "Not implemented: FileIO::renameDirectory");
 		return false;
@@ -421,12 +546,19 @@ namespace rmx
 
 	bool FileIO::removeFile(std::wstring_view path)
 	{
+#if defined(RMX_PLATFORM_PS3)
+		clearErrorCode(mLastErrorCode);
+#else
 		mLastErrorCode.clear();
+#endif
 
 	#if defined(USE_STD_FILESYSTEM)
 		const std_filesystem::path fspath(path);
 		std_filesystem::remove(fspath, mLastErrorCode);
 		return !mLastErrorCode;
+	#elif defined(RMX_PLATFORM_PS3)
+		const std::string pathUTF8 = rmx::convertToUTF8(path);
+		return (unlink(pathUTF8.c_str()) == 0);
 	#else
 		RMX_ASSERT(false, "Not implemented: FileIO::removeFile");
 		return false;
@@ -435,12 +567,19 @@ namespace rmx
 
 	bool FileIO::removeDirectory(std::wstring_view path)
 	{
+#if defined(RMX_PLATFORM_PS3)
+		clearErrorCode(mLastErrorCode);
+#else
 		mLastErrorCode.clear();
+#endif
 
 	#if defined(USE_STD_FILESYSTEM)
 		const std_filesystem::path fspath(path);
 		std_filesystem::remove_all(fspath, mLastErrorCode);
 		return !mLastErrorCode;
+	#elif defined(RMX_PLATFORM_PS3)
+		const std::string pathUTF8 = rmx::convertToUTF8(path);
+		return (rmdir(pathUTF8.c_str()) == 0);
 	#else
 		RMX_ASSERT(false, "Not implemented: FileIO::removeDirectory");
 		return false;
@@ -512,10 +651,14 @@ namespace rmx
 		if (path.empty())
 			return path;
 
-	#ifdef PLATFORM_VITA
+	#if defined(PLATFORM_VITA)
 		// Assume that the path is always normal when it begins with ux0:/data
 		const WString t(path);
 		if (t.startsWith(L"ux0:/data/") || t.startsWith(L"ux0:data/"))
+			return path;
+	#elif defined(RMX_PLATFORM_PS3)
+		const WString t(path);
+		if (t.startsWith(L"/dev_hdd0/game/SONIC3AIR/USRDIR/") || t.startsWith(L"/dev_hdd0/"))
 			return path;
 	#endif
 
@@ -671,6 +814,8 @@ namespace rmx
 	{
 	#ifdef USE_STD_FILESYSTEM
 		return std_filesystem::current_path().wstring();
+	#elif defined(RMX_PLATFORM_PS3)
+		return rmx::convertFromUTF8(ps3_get_usrdir());
 	#else
 		return L"";
 	#endif
@@ -681,6 +826,8 @@ namespace rmx
 	#ifdef USE_STD_FILESYSTEM
 		const std_filesystem::path fspath(path.data());
 		std_filesystem::current_path(fspath);
+	#elif defined(RMX_PLATFORM_PS3)
+		(void)path;
 	#endif
 	}
 

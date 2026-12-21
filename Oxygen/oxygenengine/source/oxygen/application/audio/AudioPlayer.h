@@ -12,7 +12,9 @@
 #include "oxygen/application/audio/AudioSourceManager.h"
 #include "oxygen/application/audio/AudioCollection.h"
 
+#if !defined(RMX_PLATFORM_PS3)
 #include <optional>
+#endif
 
 
 class AudioPlayer

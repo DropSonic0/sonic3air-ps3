@@ -12,6 +12,9 @@
 #include "oxygen_netcore/serverclient/NetplaySetupPackets.h"
 #include "oxygen_netcore/serverclient/ProtocolVersion.h"
 
+#if defined(RMX_PLATFORM_PS3)
+#include <netex/libnetctl.h>
+#endif
 
 EngineServerClient::SocketUsage EngineServerClient::getSocketUsage()
 {
@@ -53,6 +56,10 @@ EngineServerClient::~EngineServerClient()
 
 bool EngineServerClient::setupClient(bool useIPv6)
 {
+#if defined(RMX_PLATFORM_PS3)
+	useIPv6 = false;
+#endif
+
 	mUseIPv6 = useIPv6;
 	Sockets::startupSockets();
 
@@ -60,7 +67,9 @@ bool EngineServerClient::setupClient(bool useIPv6)
 	{
 		// Setup socket & connection manager
 		if (!mUDPSocket.bindToAnyPort(mUseIPv6 ? Sockets::ProtocolFamily::IPv6 : Sockets::ProtocolFamily::IPv4))
+		{
 			RMX_ERROR("Socket bind to any port failed", return false);
+		}
 	}
 
 	mConnectionState = ConnectionState::NOT_CONNECTED;
@@ -78,6 +87,32 @@ void EngineServerClient::shutdownClient()
 
 void EngineServerClient::updateClient(float timeElapsed)
 {
+#if defined(RMX_PLATFORM_PS3)
+	const uint64 updateStartTimestamp = ConnectionManager::getCurrentTimestamp();
+	{
+		int netState = 0;
+		if (cellNetCtlGetState(&netState) == CELL_OK)
+		{
+			const bool netUp = (netState == CELL_NET_CTL_STATE_IPObtained);
+			if (!netUp && mNetworkUp && mConnectionState != ConnectionState::NOT_CONNECTED)
+			{
+				if (mServerConnection.getState() != NetConnection::State::EMPTY)
+					mServerConnection.disconnect(NetConnection::DisconnectReason::UNKNOWN);
+				mConnectionState = ConnectionState::FAILED;
+			}
+			else if (netUp && !mNetworkUp && mConnectionState != ConnectionState::NOT_CONNECTED)
+			{
+				mServerConnection.disconnect(NetConnection::DisconnectReason::UNKNOWN);
+				mUDPSocket.bindToAnyPort(Sockets::ProtocolFamily::IPv4);
+
+				const uint64 now = ConnectionManager::getCurrentTimestamp();
+				mLastConnectionAttemptTimestamp = (now > 28000) ? (now - 28000) : 0;
+			}
+			mNetworkUp = netUp;
+		}
+	}
+#endif
+
 	// First update the server connection
 	if (mServerConnection.getState() != NetConnection::State::EMPTY)
 	{
@@ -85,7 +120,11 @@ void EngineServerClient::updateClient(float timeElapsed)
 		{
 			// Try connecting once again after 30 seconds
 			mConnectionState = ConnectionState::FAILED;
+#if defined(RMX_PLATFORM_PS3)
+			if (mNetworkUp && ConnectionManager::getCurrentTimestamp() > mLastConnectionAttemptTimestamp + 30000)
+#else
 			if (ConnectionManager::getCurrentTimestamp() > mLastConnectionAttemptTimestamp + 30000)
+#endif
 			{
 				startConnectingToServer();
 			}
@@ -117,6 +156,10 @@ void EngineServerClient::updateClient(float timeElapsed)
 					{
 						// Ready for actual online feature use
 						mConnectionState = ConnectionState::READY;
+#if defined(RMX_PLATFORM_PS3)
+						mCachedServerIPFailures = 0;
+						mLastKeepAliveTimestamp = ConnectionManager::getCurrentTimestamp();
+#endif
 						break;
 					}
 
@@ -133,6 +176,19 @@ void EngineServerClient::updateClient(float timeElapsed)
 				}
 				break;
 			}
+#if defined(RMX_PLATFORM_PS3)
+
+			case ConnectionState::READY:
+			{
+				const uint64 now = ConnectionManager::getCurrentTimestamp();
+				if (now >= mLastKeepAliveTimestamp + 15000)
+				{
+					mLastKeepAliveTimestamp = now;
+					mServerConnection.sendRequest(mKeepAliveRequest);
+				}
+				break;
+			}
+#endif
 
 			default:
 				break;
@@ -141,6 +197,12 @@ void EngineServerClient::updateClient(float timeElapsed)
 
 	// Now update netplay
 	mNetplayManager.updateConnections(timeElapsed);
+#if defined(RMX_PLATFORM_PS3)
+
+	const uint64 updateDuration = ConnectionManager::getCurrentTimestamp() - updateStartTimestamp;
+	if (updateDuration > 50)
+		RMX_LOG_INFO("EngineServerClient::updateClient took " << updateDuration << " ms");
+#endif
 }
 
 void EngineServerClient::connectToServer()
@@ -185,11 +247,29 @@ void EngineServerClient::startConnectingToServer()
 	{
 		const Configuration::GameServerBase& config = Configuration::instance().mGameServerBase;
 		std::string serverIP;
+#if defined(RMX_PLATFORM_PS3)
+		if (!mCachedServerIP.empty() && mCachedServerIPFailures < 3)
+		{
+			serverIP = mCachedServerIP;
+			++mCachedServerIPFailures;
+		}
+		else
+		{
+			if (!resolveGameServerHostName(config.mServerHostName, serverIP, mUseIPv6))
+			{
+				mConnectionState = ConnectionState::FAILED;
+				return;
+			}
+			mCachedServerIP = serverIP;
+			mCachedServerIPFailures = 0;
+		}
+#else
 		if (!resolveGameServerHostName(config.mServerHostName, serverIP, mUseIPv6))
 		{
 			mConnectionState = ConnectionState::FAILED;
 			return;
 		}
+#endif
 
 		switch (getSocketUsage())
 		{

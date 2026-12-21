@@ -8,7 +8,11 @@
 
 #pragma once
 
+#if !defined(RMX_PLATFORM_PS3)
 #include <chrono>
+#else
+#include <sys/sys_time.h>
+#endif
 
 
 class HighResolutionTimer
@@ -20,11 +24,21 @@ public:
 	inline bool isRunning() const  { return mRunning; }
 	double getSecondsSinceStart() const;
 
-protected:
+public:
+#if !defined(RMX_PLATFORM_PS3)
 	typedef std::chrono::time_point<std::chrono::high_resolution_clock> TimePoint;
 	typedef std::chrono::duration<double> Duration;
+#else
+	typedef uint64 TimePoint;
+	typedef double Duration;
+#endif
 
+protected:
+#if !defined(RMX_PLATFORM_PS3)
 	TimePoint mStart;
+#else
+	TimePoint mStart = 0;
+#endif
 	bool mRunning = false;
 };
 

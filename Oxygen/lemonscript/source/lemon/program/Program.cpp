@@ -66,8 +66,16 @@ namespace lemon
 		}
 
 		// Callable function addresses
+#if !defined(RMX_PLATFORM_PS3)
 		for (const auto& [address, nameHash] : module.mCallableFunctions)
+#else
+		for (const auto& pair : module.mCallableFunctions)
+#endif
 		{
+#if defined(RMX_PLATFORM_PS3)
+			const uint32 address = pair.first;
+			const uint64 nameHash = pair.second;
+#endif
 			const Function* function = getFunctionBySignature(nameHash + Function::getVoidSignatureHash());
 			if (nullptr != function)
 				mCallableFunctionsByAddress[address] = function;
@@ -185,6 +193,9 @@ namespace lemon
 		mScriptFunctions.clear();
 		mFunctionsBySignature.clear();
 		mFunctionsByName.clear();
+#if defined(RMX_PLATFORM_PS3)
+		mCallableFunctionsByAddress.clear();
+#endif
 
 		// Variables
 		mGlobalVariables.clear();
@@ -200,4 +211,28 @@ namespace lemon
 		mDataTypes.clear();
 	}
 
+#if defined(RMX_PLATFORM_PS3)
+	void Program::registerFastCall(FlyweightString name, size_t paramCount, FastCallFunc func)
+	{
+		const uint64 key = name.getHash() + (uint64)paramCount;
+		mFastCalls[key] = func;
+		if (mFastCalls.find(name.getHash()) == mFastCalls.end())
+		{
+			mFastCalls[name.getHash()] = func;
+		}
+}
+
+	Program::FastCallFunc Program::getFastCall(uint64 nameHash, size_t paramCount) const
+	{
+		if (paramCount > 0)
+		{
+			const auto itWithCount = mFastCalls.find(nameHash + (uint64)paramCount);
+			if (itWithCount != mFastCalls.end())
+				return itWithCount->second;
+		}
+
+		const auto it = mFastCalls.find(nameHash);
+		return (it != mFastCalls.end()) ? it->second : nullptr;
+	}
+#endif
 }

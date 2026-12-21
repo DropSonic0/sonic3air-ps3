@@ -11,6 +11,10 @@
 
 #pragma once
 
+#if defined(RMX_PLATFORM_PS3)
+#include <memory>
+#endif
+
 class FontProcessor;
 class FontSource;
 
@@ -36,7 +40,7 @@ struct StringReader
 
 struct FontSourceKey
 {
-	FontSource* mFontSource = nullptr;	// Only used in case a certain font source is ínjected into a font instance
+	FontSource* mFontSource = nullptr;	// Only used in case a certain font source is injected into a font instance
 	String mName;
 	float mSize = -1.0f;
 

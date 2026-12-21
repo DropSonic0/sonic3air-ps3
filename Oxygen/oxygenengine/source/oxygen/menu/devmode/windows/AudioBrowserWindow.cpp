@@ -50,7 +50,7 @@ void AudioBrowserWindow::buildContent()
 		const auto& audioDefinitions = audioCollection.getAudioDefinitions();
 		for (const auto& [key, audioDefinition] : audioDefinitions)
 		{
-			mAudioDefinitions.emplace_back(&audioDefinition);
+			mAudioDefinitions.push_back(&audioDefinition);
 		}
 
 		std::sort(mAudioDefinitions.begin(), mAudioDefinitions.end(),

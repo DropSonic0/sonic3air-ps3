@@ -10,11 +10,16 @@
 #include "oxygen/application/audio/AudioPlayer.h"
 #include "oxygen/application/audio/EmulationAudioSource.h"
 
+#if defined(RMX_PLATFORM_PS3)
+#define AUTOSTREAM_MAX_MB 12.0f
+#endif
 
 AudioPlayer::SoundIterator::SoundIterator(std::vector<PlayingSound>& sounds) :
 	mSounds(sounds)
 {
 }
+
+
 
 void AudioPlayer::SoundIterator::filterContext(int contextId)
 {
@@ -241,9 +246,22 @@ void AudioPlayer::updatePlayback(float timeElapsed)
 	}
 
 	// Update auto-streamers
+#if defined(RMX_PLATFORM_PS3)
+	const bool autoStreamBudgetExceeded = (((float)getMemoryUsage() / 1048576.0f) >= AUTOSTREAM_MAX_MB);
+#endif
 	for (size_t i = 0; i < mAutoStreamers.size(); ++i)
 	{
 		AutoStreamer& autoStreamer = mAutoStreamers[i];
+
+#if defined(RMX_PLATFORM_PS3)
+		if (autoStreamBudgetExceeded)
+		{
+			mAutoStreamers.erase(mAutoStreamers.begin() + i);
+			--i;
+			continue;
+		}
+#endif
+
 		autoStreamer.mTime += timeElapsed * autoStreamer.mSpeed;
 		autoStreamer.mAudioSource->updateReadTime(autoStreamer.mTime);
 
@@ -524,7 +542,19 @@ void AudioPlayer::disableAudioModifier(int channelId, int contextId)
 
 size_t AudioPlayer::getMemoryUsage() const
 {
+#if defined(RMX_PLATFORM_PS3)
+	static size_t sCachedUsage = 0;
+	static float sCachedTime = -1000.0f;
+	const float now = FTX::getTime();
+	if (now - sCachedTime >= 0.25f || now < sCachedTime)
+	{
+		sCachedUsage = mAudioSourceManager.getMemoryUsage();
+		sCachedTime = now;
+	}
+	return sCachedUsage;
+#else
 	return mAudioSourceManager.getMemoryUsage();
+#endif
 }
 
 void AudioPlayer::loadPlaybackState(const SavedPlaybackState& playbackState)
@@ -944,6 +974,11 @@ void AudioPlayer::applyAudioModifierSingle(SoundIterator& iterator, std::string_
 
 void AudioPlayer::startAutoStreamer(AudioSourceBase& audioSource, float currentTime, float speed)
 {
+#if defined(RMX_PLATFORM_PS3)
+	if (audioSource.isDynamic())
+		return;
+#endif
+
 	// Check if one is already active for that audio source ID
 	for (size_t i = 0; i < mAutoStreamers.size(); ++i)
 	{

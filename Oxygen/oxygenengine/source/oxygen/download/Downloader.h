@@ -9,8 +9,10 @@
 #pragma once
 
 #include <rmxbase.h>
+#if !defined(RMX_PLATFORM_PS3)
 #include <atomic>
 #include <thread>
+#endif
 
 #ifdef PLATFORM_WEB
 struct emscripten_fetch_t;
@@ -51,14 +53,27 @@ private:
 
 private:
 	std::string mURL;
+#if !defined(RMX_PLATFORM_PS3)
 	std::thread* mThread = nullptr;
+#else
+	void* mThread = nullptr;
+#endif
 	State mState = State::NONE;
 	std::wstring mOutputFilename;
 	FileHandle mOutputFile;
+#if !defined(RMX_PLATFORM_PS3)
 	std::atomic<uint64> mBytesDownloaded = 0;
 	std::atomic<bool> mThreadRunning = false;
+#else
+	uint64 mBytesDownloaded = 0;
+	bool mThreadRunning = false;
+#endif
 
 #ifdef PLATFORM_WEB
 	emscripten_fetch_t* mFetch = nullptr;
+#endif
+
+#if defined(RMX_PLATFORM_PS3)
+	friend class DownloaderPS3;
 #endif
 };

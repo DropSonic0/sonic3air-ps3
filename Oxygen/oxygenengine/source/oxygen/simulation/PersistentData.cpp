@@ -9,7 +9,9 @@
 #include "oxygen/pch.h"
 #include "oxygen/simulation/PersistentData.h"
 #include "oxygen/application/Configuration.h"
-
+#if defined(RMX_PLATFORM_PS3)
+#include "oxygen/platform/ps3/Ps3SaveData.h"
+#endif
 
 namespace
 {
@@ -98,6 +100,9 @@ void PersistentData::updatePersistentData()
 		}
 	}
 	mPendingFileSaves.clear();
+#if defined(RMX_PLATFORM_PS3)
+	Ps3SaveData::update();
+#endif
 }
 
 const std::vector<uint8>& PersistentData::getData(uint64 filePathHash, uint64 keyHash) const
@@ -274,6 +279,28 @@ bool PersistentData::removeFile(File& file)
 	return FTX::FileSystem->removeFile(getFullFilePath(file));
 }
 
+
+#if defined(RMX_PLATFORM_PS3)
+#include <pthread.h>
+
+struct AsyncSaveTask
+{
+	std::wstring mPath;
+	std::vector<uint8> mContent;
+};
+
+static void* asyncSaveThreadWorker(void* arg)
+{
+	AsyncSaveTask* task = static_cast<AsyncSaveTask*>(arg);
+	if (nullptr != task)
+	{
+		FTX::FileSystem->saveFile(task->mPath, task->mContent);
+		delete task;
+	}
+	return nullptr;
+}
+#endif
+
 bool PersistentData::saveFile(File& file)
 {
 	std::vector<uint8> content;
@@ -281,7 +308,28 @@ bool PersistentData::saveFile(File& file)
 	if (!serializeFile(file, serializer))
 		return false;
 
-	return FTX::FileSystem->saveFile(getFullFilePath(file), content);
+	std::wstring fullPath = getFullFilePath(file);
+
+#if defined(RMX_PLATFORM_PS3)
+	AsyncSaveTask* task = new AsyncSaveTask();
+	task->mPath = fullPath;
+	task->mContent = std::move(content);
+
+	pthread_t thread;
+	pthread_attr_t attr;
+	pthread_attr_init(&attr);
+	pthread_attr_setdetachstate(&attr, PTHREAD_CREATE_DETACHED);
+	pthread_attr_setstacksize(&attr, 256 * 1024);
+	if (pthread_create(&thread, &attr, asyncSaveThreadWorker, task) != 0)
+	{
+		FTX::FileSystem->saveFile(task->mPath, task->mContent);
+		delete task;
+	}
+	pthread_attr_destroy(&attr);
+	return true;
+#else
+	return FTX::FileSystem->saveFile(fullPath, content);
+#endif
 }
 
 bool PersistentData::serializeFile(File& file, VectorBinarySerializer& serializer)

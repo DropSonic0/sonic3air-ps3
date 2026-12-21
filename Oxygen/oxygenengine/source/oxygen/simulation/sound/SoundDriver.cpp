@@ -1679,7 +1679,8 @@ private:
 		a = read8(hl);
 
 	#ifdef VERIFY_AGAINST_DUMPS
-		*(uint16*)&mRam[0x05ec] = hl;	// Actually only needed for verification (thanks to self-modifying code in the original)
+		mRam[0x05ec] = (uint8)(hl & 0xff);
+		mRam[0x05ed] = (uint8)(hl >> 8);
 	#endif
 
 		zSongBank = a;
@@ -3569,14 +3570,60 @@ private:
 		// ---------------------------------
 		uint8 ModulationDelta;		// S&K: 26h
 		uint8 ModulationSteps;		// S&K: 27h
+#if defined(RMX_PLATFORM_PS3)
+		uint8 LoopCounters[2];
+		uint8 VoicesLow;
+		uint8 VoicesHigh;
+		uint8 Stack_top[4];
+#else
 		uint16 LoopCounters;		// S&K: 28h		; Might overflow into the following data
 		uint8 VoicesLow;			// S&K: 2Ah		; Low byte of pointer to track's voices, used only if zUpdatingSFX is set
 		uint8 VoicesHigh;			// S&K: 2Bh		; High byte of pointer to track's voices, used only if zUpdatingSFX is set
 		uint32 Stack_top;			// S&K: 2Ch-2Fh	; Track stack; can be used by LoopCounters
+#endif
 	};
 
 private:
+#if defined(RMX_PLATFORM_PS3)
+	struct ZRamUint16
+	{
+		uint8* ptr;
+		ZRamUint16(uint8* p) : ptr(p) {}
+		operator uint16() const
+		{
+			return (uint16)ptr[0] | ((uint16)ptr[1] << 8);
+		}
+		ZRamUint16& operator=(uint16 val)
+		{
+			ptr[0] = (uint8)(val & 0xff);
+			ptr[1] = (uint8)(val >> 8);
+			return *this;
+		}
+		ZRamUint16& operator+=(uint16 val)
+		{
+			*this = (uint16)*this + val;
+			return *this;
+		}
+	};
+#endif
+
 	uint8 mRegisters[0x20] = { 0 };
+#if defined(RMX_PLATFORM_PS3)
+	uint8& a = mRegisters[0];
+	uint8& f = mRegisters[1];
+	uint16& af = *(uint16*)&mRegisters[0];
+	uint8& b = mRegisters[2];
+	uint8& c = mRegisters[3];
+	uint16& bc = *(uint16*)&mRegisters[2];
+	uint8& d = mRegisters[4];
+	uint8& e = mRegisters[5];
+	uint16& de = *(uint16*)&mRegisters[4];
+	uint8& h = mRegisters[6];
+	uint8& l = mRegisters[7];
+	uint16& hl = *(uint16*)&mRegisters[6];
+	uint16& ix = *(uint16*)&mRegisters[8];
+	uint16& iy = *(uint16*)&mRegisters[10];
+#else
 	uint8& f = mRegisters[0];
 	uint8& a = mRegisters[1];
 	uint16& af = *(uint16*)&mRegisters[0];
@@ -3591,6 +3638,7 @@ private:
 	uint16& hl = *(uint16*)&mRegisters[6];
 	uint16& ix = *(uint16*)&mRegisters[8];
 	uint16& iy = *(uint16*)&mRegisters[10];
+#endif
 
 	const uint8* mFixedContentData = nullptr;
 	uint32 mFixedContentSize = 0;
@@ -3626,7 +3674,11 @@ private:
 	uint8& zSpindashRev		  = mRam[0x1c27];
 	uint8& zRingSpeaker		  = mRam[0x1c28];
 	uint8& zFadeInTimeout	  = mRam[0x1c29];
+#if defined(RMX_PLATFORM_PS3)
+	ZRamUint16 zVoiceTblPtrSave = ZRamUint16(&mRam[0x1c2a]);
+#else
 	uint16& zVoiceTblPtrSave  = *(uint16*)&mRam[0x1c2a];
+#endif
 	uint8& zCurrentTempoSave  = mRam[0x1c2c];
 	uint8& zSongBankSave	  = mRam[0x1c2d];
 	uint8& zTempoSpeedupSave  = mRam[0x1c2e];
@@ -3634,10 +3686,17 @@ private:
 	uint8& zDACIndex		  = mRam[0x1c30];
 	uint8& zContSFXLoopCnt	  = mRam[0x1c31];
 	uint8& zSFXSaveIndex	  = mRam[0x1c32];
+#if defined(RMX_PLATFORM_PS3)
+	ZRamUint16 zSongPosition = ZRamUint16(&mRam[0x1c33]);
+	ZRamUint16 zTrackInitPos = ZRamUint16(&mRam[0x1c35]);
+	ZRamUint16 zVoiceTblPtr = ZRamUint16(&mRam[0x1c37]);
+	ZRamUint16 zSFXVoiceTblPtr = ZRamUint16(&mRam[0x1c39]);
+#else
 	uint16& zSongPosition	  = *(uint16*)&mRam[0x1c33];
 	uint16& zTrackInitPos	  = *(uint16*)&mRam[0x1c35];
 	uint16& zVoiceTblPtr	  = *(uint16*)&mRam[0x1c37];
 	uint16& zSFXVoiceTblPtr	  = *(uint16*)&mRam[0x1c39];
+#endif
 	uint8& zSFXTempoDivider	  = mRam[0x1c3b];
 	uint8& zSongBank		  = mRam[0x1c3e];	//mRam[0x1c3f];			// Bits 15 to 22 of M68K bank address
 	uint8 zFadeToPrevFlag = 0;

@@ -10,7 +10,9 @@
 
 #include <vector>
 #include <map>
+#if !defined(RMX_PLATFORM_PS3)
 #include <unordered_map>
+#endif
 
 
 // Check if an std::vector, std::list, etc. contains a certain element
@@ -32,7 +34,11 @@ bool containsByPredicate(const T& container, PRED predicate)
 template<typename T>
 T& vectorAdd(std::vector<T>& vec)
 {
+#if defined(RMX_PLATFORM_PS3)
+	vec.push_back(T());
+#else
 	vec.emplace_back();
+#endif
 	return vec.back();
 }
 

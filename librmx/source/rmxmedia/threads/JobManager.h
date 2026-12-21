@@ -11,6 +11,9 @@
 
 #pragma once
 
+#if defined(RMX_PLATFORM_PS3)
+#include <ppu_intrinsics.h>
+#endif
 
 namespace rmx
 {
@@ -30,6 +33,9 @@ namespace rmx
 		void insertJob(JobBase& job);
 		void insertJob(JobBase& job, float priority);
 		void removeJob(JobBase& job);
+#if defined(RMX_PLATFORM_PS3)
+		void finishJob(JobBase& job);
+#endif
 
 		int getJobCount()  { return (int)mJobs.size(); }
 		int getFinishedCount();
@@ -107,6 +113,29 @@ namespace rmx
 			DONE		// Job finished, nothing left to do
 		};
 
+#if defined(RMX_PLATFORM_PS3)
+		class AtomicJobState
+		{
+		public:
+			AtomicJobState(JobState state) : mValue((int)state) {}
+			inline void operator=(JobState state)
+			{
+				__lwsync();
+				mValue = (int)state;
+				__lwsync();
+			}
+			inline operator JobState() const
+			{
+				const int v = mValue;
+				__lwsync();
+				return (JobState)v;
+			}
+		private:
+			volatile int mValue;
+		};
+#endif
+
+#if !defined(RMX_PLATFORM_PS3)
 	private:
 		JobManager* mRegisteredAtManager = nullptr;	// Job manager instance this is registered at (should actually always be FTX::JobManager or nullptr)
 		JobState mJobState = JobState::INACTIVE;	// Current state
@@ -114,6 +143,15 @@ namespace rmx
 		float mJobPriority = 0.0f;					// Priority, higher values will be preferred; jobs with negative priorities won't get processed at all
 		uint32 mJobDelayUntilTicks = 0;				// SDL ticks value until when the job should get delayed; 0 if no delay active (which is the default)
 	};
+#else
+	private:
+		JobManager* mRegisteredAtManager = nullptr;
+		AtomicJobState mJobState = AtomicJobState(JobState::INACTIVE);
+		bool mJobShouldBeRunning = false;
+		float mJobPriority = 0.0f;
+		uint32 mJobDelayUntilTicks = 0;
+	};
+#endif
 
 
 
@@ -122,6 +160,9 @@ namespace rmx
 	{
 	public:
 		JobWorkerThread(JobManager& jobManager, int index);
+#if defined(RMX_PLATFORM_PS3)
+		virtual ~JobWorkerThread() {}
+#endif
 		void threadFunc();
 
 	public:

@@ -21,6 +21,11 @@
 #endif
 
 // General includes
+#if defined(RMX_PLATFORM_PS3)
+#include <stdlib.h>
+#include <string.h>
+#include <stdio.h>
+#endif
 #include <vorbis/codec.h>
 #include <rmxmedia.h>
 

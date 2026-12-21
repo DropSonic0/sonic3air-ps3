@@ -155,7 +155,11 @@ void PlayerRecorder::initRecording(const std::wstring& filename, uint16 zoneAndA
 		const uint32 value = ConfigurationImpl::instance().mActiveGameSettings->getValue(pair.first);
 		if (setting.mSerializationType != SharedDatabase::Setting::SerializationType::NONE && value != setting.mDefaultValue)
 		{
+#if !defined(RMX_PLATFORM_PS3)
 			mCurrentRecording.mSettings.emplace_back(pair.first, value);
+#else
+			mCurrentRecording.mSettings.push_back(std::make_pair(pair.first, value));
+#endif
 		}
 	}
 }
@@ -304,7 +308,11 @@ void PlayerRecorder::updateRecording(Recording& recording, uint16 frameNumber)
 	{
 		EmulatorInterface& emulatorInterface = *mEmulatorInterface;
 
+#if !defined(RMX_PLATFORM_PS3)
 		recording.mFrames.emplace_back();
+#else
+		recording.mFrames.push_back(Frame());
+#endif
 		Frame& frame = recording.mFrames.back();
 
 		// Collect data

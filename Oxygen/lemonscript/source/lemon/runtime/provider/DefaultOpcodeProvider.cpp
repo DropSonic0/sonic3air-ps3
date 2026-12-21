@@ -34,7 +34,7 @@ namespace lemon
 			case BaseType::FLOAT:		runtimeOpcode.mExecFunc = &_function_<float>;	break; \
 			case BaseType::DOUBLE:		runtimeOpcode.mExecFunc = &_function_<double>;	break; \
 			default: \
-				throw std::runtime_error("Invalid opcode data type"); \
+				RMX_ERROR("Invalid opcode data type", ); \
 		} \
 	}
 
@@ -52,7 +52,7 @@ namespace lemon
 			case BaseType::UINT_64:		runtimeOpcode.mExecFunc = &_function_<uint64>;	break; \
 			case BaseType::INT_CONST:	runtimeOpcode.mExecFunc = &_function_<uint64>;	break; \
 			default: \
-				throw std::runtime_error("Invalid opcode data type"); \
+				RMX_ERROR("Invalid opcode data type", ); \
 		} \
 	}
 
@@ -69,7 +69,7 @@ namespace lemon
 			case BaseType::FLOAT:		runtimeOpcode.mExecFunc = &_function_<float>;	break; \
 			case BaseType::DOUBLE:		runtimeOpcode.mExecFunc = &_function_<double>;	break; \
 			default: \
-				throw std::runtime_error("Invalid opcode data type"); \
+				RMX_ERROR("Invalid opcode data type", ); \
 		} \
 	}
 
@@ -359,7 +359,11 @@ namespace lemon
 
 		static void exec_NOT_HANDLED(const RuntimeOpcodeContext context)
 		{
+#if !defined(RMX_PLATFORM_PS3)
 			throw std::runtime_error("Unhandled opcode");
+#else
+			RMX_ERROR("Unhandled opcode", );
+#endif
 		}
 	};
 
@@ -416,11 +420,32 @@ namespace lemon
 				break;
 		}
 
+#if !defined(RMX_PLATFORM_PS3)
 		RuntimeOpcode& runtimeOpcode = buffer.addOpcode(parameterSize);
 		if (parameterSize >= 8)
 			runtimeOpcode.setParameter(opcode.mParameter);		// Default usage, parameter might be used differently depending on the opcode type
 		runtimeOpcode.mExecFunc = &OpcodeExec::exec_NOT_HANDLED;
 		runtimeOpcode.mOpcodeType = opcode.mType;
+#else
+		RuntimeOpcode& runtimeOpcode = buffer.addOpcode(parameterSize);
+		if (parameterSize >= 8)
+		{
+			runtimeOpcode.setParameter(opcode.mParameter);      // Default usage, parameter might be used differently depending on the opcode type
+			switch (opcode.mType)
+			{
+			case Opcode::Type::MOVE_STACK:
+			case Opcode::Type::MOVE_VAR_STACK:
+			{
+				runtimeOpcode.setParameter((int16)opcode.mParameter);
+				break;
+			}
+			default:
+				break;
+			}
+		}
+		runtimeOpcode.mExecFunc = &OpcodeExec::exec_NOT_HANDLED;
+		runtimeOpcode.mOpcodeType = opcode.mType;
+#endif
 
 		switch (opcode.mType)
 		{
@@ -458,7 +483,11 @@ namespace lemon
 					case Variable::Type::GLOBAL:
 					{
 						const GlobalVariable& variable = runtime.getProgram().getGlobalVariableByID(variableId).as<GlobalVariable>();
+#if !defined(RMX_PLATFORM_PS3)
 						int64* value = const_cast<Runtime&>(runtime).accessGlobalVariableValue(variable);
+#else
+						int64* value = const_cast<Runtime&>(runtime).accessGlobalVariableValueTyped(variable, BaseTypeHelper::getSizeOfBaseType(opcode.mDataType));
+#endif
 						runtimeOpcode.setParameter(value);
 
 						switch (BaseTypeHelper::getSizeOfBaseType(opcode.mDataType))
@@ -473,6 +502,9 @@ namespace lemon
 
 					case Variable::Type::USER:
 					{
+#if defined(RMX_PLATFORM_PS3)
+						runtimeOpcode.setParameter(variableId);
+#endif
 						runtimeOpcode.mExecFunc = &OpcodeExec::exec_GET_VARIABLE_VALUE_USER;
 						break;
 					}
@@ -512,7 +544,11 @@ namespace lemon
 					case Variable::Type::GLOBAL:
 					{
 						const GlobalVariable& variable = runtime.getProgram().getGlobalVariableByID(variableId).as<GlobalVariable>();
+#if !defined(RMX_PLATFORM_PS3)
 						int64* value = const_cast<Runtime&>(runtime).accessGlobalVariableValue(variable);
+#else
+						int64* value = const_cast<Runtime&>(runtime).accessGlobalVariableValueTyped(variable, BaseTypeHelper::getSizeOfBaseType(opcode.mDataType));
+#endif
 						runtimeOpcode.setParameter(value);
 
 						switch (BaseTypeHelper::getSizeOfBaseType(opcode.mDataType))
@@ -527,6 +563,9 @@ namespace lemon
 
 					case Variable::Type::USER:
 					{
+#if defined(RMX_PLATFORM_PS3)
+						runtimeOpcode.setParameter(variableId);
+#endif
 						runtimeOpcode.mExecFunc = &OpcodeExec::exec_SET_VARIABLE_VALUE_USER;
 						break;
 					}
@@ -640,7 +679,11 @@ namespace lemon
 					case BaseCastType::DOUBLE_TO_FLOAT:   runtimeOpcode.mExecFunc = &OpcodeExec::exec_CAST_VALUE<double, float>;   break;
 
 					default:
+#if !defined(RMX_PLATFORM_PS3)
 						throw std::runtime_error("Unrecognized cast type");
+#else
+						RMX_ERROR("Unrecognized cast type", );
+#endif
 				}
 				break;
 			}
@@ -710,7 +753,11 @@ namespace lemon
 					if (nullptr != function && function->isA<NativeFunction>() && function->hasFlag(Function::Flag::ALLOW_INLINE_EXECUTION))
 					{
 						runtimeOpcode.mExecFunc = &OpcodeExec::exec_INLINE_NATIVE_CALL;
+#if !defined(RMX_PLATFORM_PS3)
 						runtimeOpcode.setParameter((uint64)function);
+#else
+						runtimeOpcode.setParameter(static_cast<const NativeFunction*>(function));
+#endif
 						return;
 					}
 				}
