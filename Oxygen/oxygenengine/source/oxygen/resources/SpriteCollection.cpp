@@ -95,6 +95,7 @@ namespace
 #define TILED_SPRITE_TILE_SIZE		256
 #define TILED_SPRITE_MIN_PIXELS		4000000
 #define TILED_SPRITE_MIN_FILE_BYTES	(256 * 1024)
+#define TILED_SPRITE_PROBE_FILE_BYTES	(16 * 1024)
 
 	struct TileBuilder
 	{
@@ -1138,7 +1139,7 @@ void SpriteCollection::loadSpriteDefinitions(const std::wstring& path, const Mod
 bool SpriteCollection::setupTiledSprite(Item& parent, uint64 spriteKey, const std::wstring& fullpath, const Vec2i& center, const Mod* mod)
 {
 	const long long fileBytes = (long long)FTX::FileSystem->getFileSize(fullpath);
-	if (fileBytes < TILED_SPRITE_MIN_FILE_BYTES)
+	if (fileBytes < TILED_SPRITE_PROBE_FILE_BYTES)
 		return false;
 
 	Vec2i imageSize;
@@ -1156,7 +1157,8 @@ bool SpriteCollection::setupTiledSprite(Item& parent, uint64 spriteKey, const st
 	}
 	if (imageSize.x <= 0 || imageSize.y <= 0)
 		return false;
-	if (imageSize.x <= 4096 && imageSize.y <= 4096 && (long long)imageSize.x * (long long)imageSize.y < TILED_SPRITE_MIN_PIXELS)
+	const bool exceedsTextureLimit = (imageSize.x > 4096 || imageSize.y > 4096);
+	if (!exceedsTextureLimit && (fileBytes < TILED_SPRITE_MIN_FILE_BYTES || (long long)imageSize.x * (long long)imageSize.y < TILED_SPRITE_MIN_PIXELS))
 		return false;
 
 	const int tileSize = TILED_SPRITE_TILE_SIZE;

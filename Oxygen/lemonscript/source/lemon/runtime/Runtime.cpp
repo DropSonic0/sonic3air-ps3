@@ -7,6 +7,7 @@
 */
 
 #include "lemon/pch.h"
+#include <algorithm>
 #include "lemon/runtime/Runtime.h"
 #include "lemon/runtime/RuntimeFunction.h"
 #include "lemon/runtime/RuntimeOpcodeContext.h"
@@ -679,8 +680,33 @@ namespace lemon
 						const uint64 targetAddress = *mSelectedControlFlow->mValueStackPtr;
 						++result.mStepsExecuted;
 
+#if defined(RMX_PLATFORM_PS3)
+						const size_t depthBeforeCall = mSelectedControlFlow->mCallStack.count;
+#endif
 						if (result.handleExternalCall(targetAddress))
 						{
+#if defined(RMX_PLATFORM_PS3)
+							const std::vector<uint64>& names = ControlFlow::externalFastCalls();
+							if (!names.empty() && nullptr != mProgram && mSelectedControlFlow->mCallStack.count == depthBeforeCall + 1)
+							{
+								const RuntimeFunction* runtimeFunction = mSelectedControlFlow->mCallStack.back().mRuntimeFunction;
+								const ScriptFunction* scriptFunc = runtimeFunction->mFunction;
+								const uint64 nameHash = scriptFunc->getName().getHash();
+								if (std::find(names.begin(), names.end(), nameHash) != names.end())
+								{
+									Program::FastCallFunc fastFunc = mProgram->getFastCall(nameHash, scriptFunc->getParameters().size());
+									const auto itSig = mRuntimeFunctionsBySignature.find(scriptFunc->getNameAndSignatureHash());
+									if (nullptr != fastFunc && itSig != mRuntimeFunctionsBySignature.end() && runtimeFunction == itSig->second.back())
+									{
+										mSelectedControlFlow->mFastCallStatus = ControlFlow::FASTCALL_EXTERNAL;
+										fastFunc(*mSelectedControlFlow);
+										if (mSelectedControlFlow->mFastCallStatus == ControlFlow::FASTCALL_HANDLED_NO_CACHE)
+											returnFromFunction();
+										mSelectedControlFlow->mFastCallStatus = ControlFlow::FASTCALL_NORMAL;
+									}
+								}
+							}
+#endif
 							// Restart the outer loop now that the running function has changed
 							stayInsideInnerLoop = false;
 							break;
@@ -769,9 +795,27 @@ namespace lemon
 						const bool isBaseFunction = (itSig != mRuntimeFunctionsBySignature.end() && runtimeFunction == itSig->second.back());
 						if (isBaseFunction)
 						{
-							runtimeOpcodeMutable.setParameter(fastFunc);
-							runtimeOpcodeMutable.mFlags.set(RuntimeOpcode::Flag::FAST_PATH);
+							mSelectedControlFlow->mFastCallStatus = ControlFlow::FASTCALL_RESOLVING;
 							fastFunc(*mSelectedControlFlow);
+							const int status = mSelectedControlFlow->mFastCallStatus;
+							mSelectedControlFlow->mFastCallStatus = ControlFlow::FASTCALL_NORMAL;
+
+							if (status == ControlFlow::FASTCALL_NORMAL || status == ControlFlow::FASTCALL_RESOLVING)
+							{
+								runtimeOpcodeMutable.setParameter(fastFunc);
+								runtimeOpcodeMutable.mFlags.set(RuntimeOpcode::Flag::FAST_PATH);
+								return runtimeFunction->mFunction;
+							}
+							if (status == ControlFlow::FASTCALL_HANDLED_NO_CACHE)
+							{
+								return runtimeFunction->mFunction;
+							}
+							if (status == ControlFlow::FASTCALL_USE_SCRIPT)
+							{
+								runtimeOpcodeMutable.setParameter(runtimeFunction);
+								runtimeOpcodeMutable.mFlags.set(RuntimeOpcode::Flag::CALL_TARGET_RUNTIME_FUNC);
+							}
+							callRuntimeFunction(*runtimeFunction, baseCallIndex);
 							return runtimeFunction->mFunction;
 						}
 					}

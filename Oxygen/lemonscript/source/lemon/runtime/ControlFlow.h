@@ -54,6 +54,25 @@ namespace lemon
 
 		void reset();
 
+#if defined(RMX_PLATFORM_PS3)
+		enum
+		{
+			FASTCALL_NORMAL = 0,
+			FASTCALL_RESOLVING,
+			FASTCALL_HANDLED_NO_CACHE,
+			FASTCALL_RUN_SCRIPT,
+			FASTCALL_USE_SCRIPT,
+			FASTCALL_EXTERNAL
+		};
+		int mFastCallStatus = FASTCALL_NORMAL;
+
+		static std::vector<uint64>& externalFastCalls()
+		{
+			static std::vector<uint64> list;
+			return list;
+		}
+#endif
+
 		inline const ControlFlow::State& getState() const  { return mCallStack.back(); }
 		inline const CArray<ControlFlow::State>& getCallStack() const  { return mCallStack; }
 
